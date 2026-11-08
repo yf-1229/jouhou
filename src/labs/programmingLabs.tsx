@@ -5,7 +5,22 @@ import { useState } from 'react'
 import { Segmented } from '@/components/Segmented'
 import { Btn, Canvas, CellTrack, FigureFrame, GArrow, GBox, GCircle, MUTED, Note, Readout, Slider, TINT } from '@/figures/parts'
 import fig from '@/figures/figures.module.css'
-import { fibCalls, grade, rollDice, seededRng, sumTo, binarySearchTrace, selectionSortPasses } from './sim'
+import {
+  binarySearchTrace,
+  type DeviceRole,
+  fibCalls,
+  fiveDeviceRole,
+  grade,
+  insertionSortPasses,
+  isAlgorithmRepresentation,
+  isFiveDevice,
+  linearSearchComparisons,
+  queueTrial,
+  rollDice,
+  seededRng,
+  selectionSortPasses,
+  sumTo,
+} from './sim'
 import s from './labs.module.css'
 
 /* ---------- 繰り返しの合計 ---------- */
@@ -502,6 +517,263 @@ export function SelectionSortLab() {
         ]}
       />
       <Note>選択ソートは、残りの範囲から最小値を選んで先頭と交換する。パスごとに整列済みの部分が増える。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 逐次探索の比較回数（q-pro-8） ---------- */
+
+const LINEAR_VALUES = [42, 7, 85, 13, 59, 61, 24, 90]
+
+export function LinearSearchLab() {
+  const [targetIndex, setTargetIndex] = useState(6)
+  const target = LINEAR_VALUES[targetIndex] ?? LINEAR_VALUES[0]!
+  const found = LINEAR_VALUES.indexOf(target) + 1
+  const comparisons = linearSearchComparisons(LINEAR_VALUES, target)
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="逐次探索で、先頭から1個ずつ比べる"
+      status={`${target}を探すと、先頭から${comparisons}個めで見つかる（壊しても配列は並べ替えない）。`}
+    >
+      <Slider
+        label="探す値の位置"
+        value={targetIndex}
+        min={0}
+        max={LINEAR_VALUES.length - 1}
+        onChange={setTargetIndex}
+        fmt={(v) => `${v + 1}個め`}
+      />
+      <Canvas label="配列を先頭から調べるようす" interactive>
+        <CellTrack
+          values={LINEAR_VALUES}
+          compact
+          wrap
+          ariaLabel={`配列。${target}は${found}個め`}
+        />
+      </Canvas>
+      <Readout
+        items={[
+          { k: '探す値', v: `${target}`, strong: true },
+          { k: '比較回数', v: `${comparisons}回` },
+          { k: 'データ数', v: `${LINEAR_VALUES.length}個` },
+          { k: '並べ替え', v: '不要' },
+        ]}
+      />
+      <Note>逐次探索は先頭から順に1個ずつ比べる。位置によっては1回で見つかることも、最後までかかることもある（平均 n/2 回）。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 挿入ソート（q-pro-11） ---------- */
+
+const INSERT_VALUES = [3, 1, 4, 1, 5]
+
+export function InsertionSortLab() {
+  const { passes, positions } = insertionSortPasses(INSERT_VALUES)
+  const [step, setStep] = useState(0)
+  const done = step >= passes.length
+  const current = passes[Math.min(step, passes.length - 1)]!
+  const pos = positions[Math.min(step, positions.length - 1)]!
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="挿入ソートで、1個ずつ正しい位置へ入れる"
+      step={Math.min(step, passes.length - 1)}
+      total={passes.length}
+      status={
+        done
+          ? `完成。${INSERT_VALUES.join(', ')} が ${current.join(', ')} に整列した。`
+          : `${step + 1}パス目: ${pos}個めの値を、左の整列済みの部分の正しい位置へ挿入する。`
+      }
+      statusKind={done ? 'ok' : 'plain'}
+      onPrev={() => setStep((v) => Math.max(0, v - 1))}
+      onNext={() => setStep((v) => Math.min(passes.length - 1, v + 1))}
+      onReset={() => setStep(0)}
+    >
+      <Canvas label="各パスの配列" interactive>
+        <CellTrack values={current} compact ariaLabel={`パス${Math.min(step, passes.length - 1) + 1}後の配列`} />
+        <ul className={s.checks} aria-label="パスの記録">
+          {passes.map((p, i) => (
+            <li key={i} className={`${s.check} ${i === Math.min(step, passes.length - 1) ? s.checkOn : ''}`}>
+              <span className={s.checkMark} aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>
+                {p.join(', ')}（{positions[i]}個めの値を挿入）
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Canvas>
+      <Note>挿入ソートは「右の値を、左の整列済み部分の正しい位置に入れる」を繰り返す。選択ソート（最小値を探して交換）との違いに注意。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 五大装置（q-pro-13） ---------- */
+
+const DEVICE_CANDIDATES = [
+  '入力装置',
+  '出力装置',
+  '記憶装置',
+  '制御装置',
+  '演算装置',
+  '通信装置',
+  '放送装置',
+  '電源装置',
+]
+const DEVICE_ROLE_LABEL: Record<DeviceRole, string> = {
+  input: '入力',
+  output: '出力',
+  storage: '記憶',
+  control: '制御',
+  alu: '演算',
+  other: '五大装置ではない',
+}
+
+export function FivePartsLab() {
+  const [picked, setPicked] = useState<string[]>([])
+  const toggle = (name: string) =>
+    setPicked((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]))
+  const correct = picked.filter(isFiveDevice)
+  const complete = correct.length === 5 && picked.length === 5
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="コンピュータの五大装置を選ぶ"
+      status={
+        complete
+          ? '正解。制御装置と演算装置を合わせてCPUと呼ぶ。'
+          : `五大装置は5つ。今 ${picked.length}個 選んでいる（うち構成は ${correct.length}個）。`
+      }
+      statusKind={complete ? 'ok' : 'plain'}
+    >
+      <div className={s.checks} role="group" aria-label="装置の候補">
+        {DEVICE_CANDIDATES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className={`${s.check} ${picked.includes(name) ? s.checkOn : ''}`}
+            aria-pressed={picked.includes(name)}
+            onClick={() => toggle(name)}
+          >
+            <span className={s.checkMark} aria-hidden="true">
+              {picked.includes(name) ? '✓' : ''}
+            </span>
+            <span>
+              {name}
+              {picked.includes(name) && <span className={s.verdictReason}> － {DEVICE_ROLE_LABEL[fiveDeviceRole(name)]}</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+      <Note>五大装置は入力・出力・記憶・制御・演算。「通信装置」や「電源装置」は含まれない。制御装置＋演算装置＝CPU。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 待ち行列のシミュレーション（q-pro-17） ---------- */
+
+const QUEUE_CUSTOMERS = 30
+const QUEUE_INTERVAL = 3
+
+export function QueueSimLab() {
+  const [service, setService] = useState(4)
+  /* 初回は決定的な乱数。押すたびに結果が変わる */
+  const [seed, setSeed] = useState(() => 11)
+  const trials = Array.from({ length: 12 }, (_, t) =>
+    queueTrial(QUEUE_CUSTOMERS, QUEUE_INTERVAL, service, 2, seededRng(seed + t * 13)),
+  )
+  const maxima = trials.map((t) => t.maxInLine)
+  const avgMax = Math.round((maxima.reduce((a, b) => a + b, 0) / maxima.length) * 10) / 10
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="待ち行列のシミュレーションをくり返す"
+      status={`来館者は${QUEUE_INTERVAL}分ごと（±1分）、1人${service}分で対応。12回の試行で「並ぶ人数の最大値」の平均は ${avgMax}人。`}
+    >
+      <Slider label="1人への対応時間" value={service} min={2} max={6} onChange={setService} fmt={(v) => `${v}分`} />
+      <div className={fig.ctrl}>
+        <Btn on onClick={() => setSeed(Math.floor(Math.random() * 100000))}>
+          12回やり直す
+        </Btn>
+        <span className={fig.note}>押すたびに結果が変わります</span>
+      </div>
+      <Canvas label="12回の試行の「並ぶ人数の最大値」" interactive>
+        <ul className={s.valueList} aria-label="試行ごとの最大待ち人数">
+          {maxima.map((m, i) => (
+            <li key={i}>{i + 1}回目: {m}人</li>
+          ))}
+        </ul>
+      </Canvas>
+      <Readout
+        items={[
+          { k: '最大値の平均', v: `${avgMax}人`, strong: true },
+          { k: '最大値の最小', v: `${Math.min(...maxima)}人` },
+          { k: '最大値の最大', v: `${Math.max(...maxima)}人` },
+          { k: '待ち時間の合計（1回目）', v: `${Math.round(trials[0]!.totalWait)}分` },
+        ]}
+      />
+      <Note>1回の結果だけでは断定できない。何回もくり返して傾向を読むのがシミュレーションの使い方。対応時間を短くすると、最大待ち人数は小さい側へ移動しやすい。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- アルゴリズムの表現（q-pro-18） ---------- */
+
+const NOTATION_OPTIONS = [
+  { value: 'flow', label: 'フローチャート' },
+  { value: 'pseudo', label: '疑似言語' },
+  { value: 'program', label: 'プログラム言語' },
+  { value: 'ledger', label: '会計帳簿' },
+] as const
+
+const NOTATION_NAMES: Record<(typeof NOTATION_OPTIONS)[number]['value'], string> = {
+  flow: 'フローチャート',
+  pseudo: '疑似言語',
+  program: 'プログラム言語',
+  ledger: '会計帳簿',
+}
+
+export function AlgorithmNotationLab() {
+  const [choice, setChoice] = useState<(typeof NOTATION_OPTIONS)[number]['value']>('flow')
+  const name = NOTATION_NAMES[choice]
+  const ok = isAlgorithmRepresentation(name)
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="処理の手順を表す方法を選ぶ"
+      status={ok ? `「${name}」はアルゴリズムの表現方法として使える。` : `「${name}」は処理の手順を表すものではない。`}
+      statusKind={ok ? 'ok' : 'ng'}
+    >
+      <Segmented label="表し方" value={choice} options={NOTATION_OPTIONS} onChange={setChoice} />
+      <Canvas label="表し方の例" interactive>
+        {choice === 'flow' && (
+          <p className={s.cipherBox}>
+            開始 → 『点数を入力』 → △（点数≧60？） →はい→「合格」表示 → 終了 ／ いいえ→「不合格」表示 → 終了
+          </p>
+        )}
+        {choice === 'pseudo' && (
+          <p className={s.cipherBox}>
+            点数 ← 入力する<br />
+           もし 点数 ≧ 70 ならば「合格」と表示する<br />
+            そうでなければ「不合格」と表示する
+          </p>
+        )}
+        {choice === 'program' && (
+          <p className={s.cipherBox}>
+            if (score &gt;= 70) &#123; show(&quot;合格&quot;) &#125; else &#123; show(&quot;不合格&quot;) &#125;
+          </p>
+        )}
+        {choice === 'ledger' && <p className={s.cipherBox}>4月1日 文房具 500円 ／ 4月3日 昼食 380円 ／ …</p>}
+      </Canvas>
+      <Note>アルゴリズムの表現には、フローチャート・疑似言語・プログラム言語・流れ図などがある。帳簿は記録であって手順ではない。</Note>
     </FigureFrame>
   )
 }

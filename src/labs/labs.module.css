@@ -404,3 +404,29 @@
     transition: none;
   }
 }
+
+/* --- 集計表（ピボットテーブル） --- */
+.matrixTable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.matrixTable th,
+.matrixTable td {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.matrixTable th {
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.matrixTable td:first-child,
+.matrixTable th[scope='row'] {
+  text-align: left;
+}

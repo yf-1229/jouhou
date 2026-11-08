@@ -51,6 +51,8 @@ export type TermReview = z.infer<typeof termReviewSchema>
 
 export const settingsSchema = z.object({
   theme: z.enum(['system', 'light', 'dark']),
+  /** 文字サイズ（未設定なら default。昔のデータもそのまま読み込める） */
+  textSize: z.enum(['default', 'large']).optional(),
 })
 export type Settings = z.infer<typeof settingsSchema>
 
@@ -96,6 +98,7 @@ type StoreContextValue = {
   reviewTerm: (termId: string, confidence: 'known' | 'unsure') => void
   toggleLater: (questionId: string) => void
   setTheme: (theme: Settings['theme']) => void
+  setTextSize: (size: NonNullable<Settings['textSize']>) => void
   exportJson: () => string
   importJson: (json: string) => { ok: true } | { ok: false; error: string }
   resetData: () => void
@@ -122,6 +125,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       document.documentElement.dataset.theme = settings.theme
     }
   }, [settings.theme])
+
+  /* 文字サイズを <html data-text-size> に反映（未設定・default は CSS の基本サイズ） */
+  useEffect(() => {
+    if (settings.textSize === 'large') {
+      document.documentElement.dataset.textSize = 'large'
+    } else {
+      delete document.documentElement.dataset.textSize
+    }
+  }, [settings.textSize])
 
   const today = todayJst()
 
@@ -165,6 +177,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => ({ ...prev, theme }))
   }, [])
 
+  const setTextSize = useCallback((textSize: NonNullable<Settings['textSize']>) => {
+    setSettings((prev) => ({ ...prev, textSize }))
+  }, [])
+
   const exportJson = useCallback(() => JSON.stringify(store, null, 2), [store])
 
   const importJson = useCallback((json: string) => {
@@ -206,6 +222,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       reviewTerm,
       toggleLater,
       setTheme,
+      setTextSize,
       exportJson,
       importJson,
       resetData,
@@ -221,6 +238,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       reviewTerm,
       toggleLater,
       setTheme,
+      setTextSize,
       exportJson,
       importJson,
       resetData,

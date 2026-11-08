@@ -68,6 +68,11 @@
   --fig-font-title: 15px;
 }
 
+/* 文字サイズ設定（設定画面で「大きめ」を選んだときに html[data-text-size="large"] を付ける） */
+:root[data-text-size="large"] {
+  font-size: 118%;
+}
+
 /* システム設定のダークモード（明示的にライト指定されていない場合） */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {

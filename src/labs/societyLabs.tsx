@@ -6,7 +6,18 @@ import { CheckIcon, CrossIcon } from '@/components/Icons'
 import { Segmented } from '@/components/Segmented'
 import { Canvas, FigureFrame, GBox, Note, Readout, Slider } from '@/figures/parts'
 import fig from '@/figures/figures.module.css'
-import { contrastRatio, nyquistOk, rleEncode, soundBytes } from './sim'
+import {
+  contrastRatio,
+  INFO_SYSTEM_ELEMENTS,
+  isInfoSystemElement,
+  nyquistOk,
+  quotationOk,
+  rleEncode,
+  slanderResponseOk,
+  SOLVE_STEPS,
+  soundBytes,
+  stepAt,
+} from './sim'
 import s from './labs.module.css'
 
 /* ---------- 著作権の保護期間 ---------- */
@@ -661,6 +672,207 @@ export function SurveyDesignLab() {
         </span>
       </div>
       <Note>選択肢は重ならず漏れなく、中立な聞き方で、偏りのない相手に聞く。1つでも欠けると結果がゆがむ。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 著作権と利用のしかた（q-soc-2） ---------- */
+
+const USAGE_OPTIONS = [
+  { value: 'quote', label: '引用する（出典を明示し、必要な範囲で使う）' },
+  { value: 'as-is', label: 'URLを添えて、文章をそのまま掲載する' },
+  { value: 'remix', label: '見つけた写真を加工し、自分の作品として発表する' },
+  { value: 'search', label: '検索で見つけたので、許諾されているとみなして使う' },
+] as const
+
+const USAGE_REASONS: Record<(typeof USAGE_OPTIONS)[number]['value'], string> = {
+  quote: '引用の要件（出所の明示・公正な慣行・必要な範囲）を満たせば、許諾なしでも使える場合がある。',
+  'as-is': 'URLを添えるだけでは引用にならない。そのまま掲載するには原則として許諾が要る。',
+  remix: '加工して自分の作品として発表するのは、原則として許諾が必要な利用（翻案）にあたる。',
+  search: '検索結果に出てきたことが、利用の許諾を意味するわけではない。',
+}
+
+export function UseRightsLab() {
+  const [usage, setUsage] = useState<(typeof USAGE_OPTIONS)[number]['value']>('as-is')
+  const ok = quotationOk(usage)
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="その使い方、許諾なしで大丈夫？"
+      status={`選んだ使い方: ${USAGE_OPTIONS.find((o) => o.value === usage)!.label}。${
+        ok ? '引用の要件を満たせば、使える場合がある。' : '原則として著作権者の許諾が必要。'
+      }`}
+      statusKind={ok ? 'ok' : 'ng'}
+    >
+      <Segmented label="使い方" value={usage} options={USAGE_OPTIONS} onChange={setUsage} />
+      <div className={`${s.verdict} ${ok ? s.verdictOk : s.verdictNg}`} role="group" aria-label="判定">
+        <span className={s.verdictMark} aria-hidden="true">
+          {ok ? <CheckIcon size={22} /> : <CrossIcon size={22} />}
+        </span>
+        <span>
+          {ok ? '使える可能性がある' : '許諾が必要'}
+          <span className={s.verdictReason}>{USAGE_REASONS[usage]}</span>
+        </span>
+      </div>
+      <Note>著作物は無断で利用するのが原則禁止。例外として認められるのが「引用」で、要件を満たすことが条件。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 情報システムの構成要素（q-soc-9） ---------- */
+
+const SYSTEM_CANDIDATES = ['人', '機器', '技術', '手順', '法規', '入力装置', 'サーバー', 'プロトコル', '開発工程']
+
+export function SystemPartsLab() {
+  const [picked, setPicked] = useState<string[]>([])
+  const toggle = (name: string) =>
+    setPicked((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]))
+  const correct = picked.filter(isInfoSystemElement)
+  const missing = INFO_SYSTEM_ELEMENTS.filter((n) => !picked.includes(n))
+  const wrong = picked.filter((n) => !isInfoSystemElement(n))
+  const done = missing.length === 0 && wrong.length === 0
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="情報システムを構成する要素を選ぶ"
+      status={
+        done
+          ? '正解。情報システムは「人・機器・技術・手順・法規」で構成される。'
+          : `構成要素はあと${missing.length}個。選び直してみよう。`
+      }
+      statusKind={done ? 'ok' : 'plain'}
+    >
+      <div className={s.checks} role="group" aria-label="情報システムの構成要素の候補">
+        {SYSTEM_CANDIDATES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className={`${s.check} ${picked.includes(name) ? s.checkOn : ''}`}
+            aria-pressed={picked.includes(name)}
+            onClick={() => toggle(name)}
+          >
+            <span className={s.checkMark} aria-hidden="true">
+              <CheckIcon />
+            </span>
+            <span>{name}</span>
+          </button>
+        ))}
+      </div>
+      <Readout
+        items={[
+          { k: '選んだ要素', v: `${picked.length}個` },
+          { k: 'そのうち構成要素', v: `${correct.length}/5個`, strong: true },
+          { k: '構成要素でないもの', v: wrong.length ? wrong.join('・') : 'なし', ng: wrong.length > 0 },
+        ]}
+      />
+      <Note>「入力装置」はハードウェア、「サーバー・プロトコル」はネットワーク、「開発工程」はソフトウェア開発の話。情報システム全体は人・機器・技術・手順・法規で成り立つ。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 問題解決のプロセス（q-soc-10） ---------- */
+
+const SOLVE_POOL = ['実行', '評価・改善', '課題把握', '調査', '立案']
+
+export function SolveStepsLab() {
+  const [placed, setPlaced] = useState<string[]>([])
+  const [wrong, setWrong] = useState<string | null>(null)
+  const expected = SOLVE_STEPS[placed.length]
+  const pick = (step: string) => {
+    if (stepAt(SOLVE_STEPS, placed.length, step)) {
+      setPlaced((prev) => [...prev, step])
+      setWrong(null)
+    } else {
+      setWrong(step)
+    }
+  }
+  const done = placed.length === SOLVE_STEPS.length
+  const remaining = SOLVE_POOL.filter((step) => !placed.includes(step))
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="問題解決の流れを、順番に組み立てる"
+      status={
+        done
+          ? '完成。課題把握 → 調査 → 立案 → 実行 → 評価・改善の順で進める。'
+          : `${placed.length + 1}番目は「${expected}」。下のボタンから選ぼう。`
+      }
+      statusKind={done ? 'ok' : wrong ? 'ng' : 'plain'}
+    >
+      <Canvas label="組み立てた問題解決の流れ" interactive>
+        <ol className={s.checks} aria-label="並べた手順">
+          {placed.map((step, i) => (
+            <li key={step} className={`${s.check} ${s.checkOn}`}>
+              <span className={s.checkMark} aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </Canvas>
+      <div className={s.checks} role="group" aria-label="残りの手順">
+        {remaining.map((step) => (
+          <button key={step} type="button" className={s.check} onClick={() => pick(step)}>
+            <span className={s.checkMark} aria-hidden="true">
+              ＋
+            </span>
+            <span>{step}</span>
+          </button>
+        ))}
+      </div>
+      {wrong && (
+        <div className={`${s.verdict} ${s.verdictNg}`} role="status">
+          <span className={s.verdictMark} aria-hidden="true">
+            <CrossIcon size={22} />
+          </span>
+          <span>
+            「{wrong}」はこの位置ではない。
+            <span className={s.verdictReason}>評価・改善が最後にあることがポイント。実行したら終わりではない。</span>
+          </span>
+        </div>
+      )}
+      <Note>問題解決は「課題把握 → 調査 → 立案 → 実行 → 評価・改善」。繰り返しながら進めるのが普通。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 誹謗中傷への対応（q-soc-12） ---------- */
+
+const SLANDER_OPTIONS = [
+  { value: 'record', label: 'URLや日時を記録し、運営者へ通報・相談する' },
+  { value: 'revenge', label: '仕返しに、こちらも匿名で書き込む' },
+  { value: 'spread', label: '多くの人に知ってもらうため拡散する' },
+  { value: 'ignore', label: '自分が書いたのではないので無視する' },
+] as const
+
+export function SlanderResponseLab() {
+  const [action, setAction] = useState<(typeof SLANDER_OPTIONS)[number]['value']>('record')
+  const ok = slanderResponseOk(action)
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="SNSでの中傷に、どう動く？"
+      status={ok ? '記録 → 通報 → 相談は、状況を悪化させずに済む対応。' : 'この対応は状況を悪化させる可能性がある。'}
+      statusKind={ok ? 'ok' : 'ng'}
+    >
+      <Segmented label="選ぶ対応" value={action} options={SLANDER_OPTIONS} onChange={setAction} />
+      <div className={`${s.verdict} ${ok ? s.verdictOk : s.verdictNg}`} role="group" aria-label="判定">
+        <span className={s.verdictMark} aria-hidden="true">
+          {ok ? <CheckIcon size={22} /> : <CrossIcon size={22} />}
+        </span>
+        <span>
+          {ok ? '適切な対応' : '望ましくない対応'}
+          <span className={s.verdictReason}>
+            証拠（URL・日時・内容の保存）を残して、運営者への通報や大人への相談につなげるのが基本。仕返しや拡散は被害を広げ、無視は加害を見過ごすことになる。
+          </span>
+        </span>
+      </div>
+      <Note>中傷は「消えていく」前に記録を。削除請求や相談は、保存した証拠があると動きやすい。</Note>
     </FigureFrame>
   )
 }

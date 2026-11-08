@@ -27,6 +27,8 @@ export function json(data: unknown, status = 200): Response {
       'content-type': 'application/json; charset=utf-8',
       // 管理系の応答（報告一覧など）がブラウザや中間キャッシュに残らないようにする
       'cache-control': 'no-store',
+      // _headers は静的アセットにのみ適用され、Functions の応答には付かないためここで付与する
+      'x-content-type-options': 'nosniff',
     },
   })
 }

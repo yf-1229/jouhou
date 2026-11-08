@@ -393,3 +393,190 @@ export function leastSquares(points: readonly { x: number; y: number }[]): { slo
   return { slope, intercept: my - slope * mx }
 }
 
+/* ---------- 追加17本の実験で使う計算 ---------- */
+
+/** 使い方のパターン（許諾なしで使えるかどうかの判定に使う） */
+export type UsageKind = 'quote' | 'as-is' | 'remix' | 'search'
+/** 許諾なしで使えるのは、要件を満たした引用のみ */
+export function quotationOk(usage: UsageKind): boolean {
+  return usage === 'quote'
+}
+
+/** 情報システムの構成要素（人・機器・技術・手順・法規） */
+export const INFO_SYSTEM_ELEMENTS = ['人', '機器', '技術', '手順', '法規'] as const
+export function isInfoSystemElement(name: string): boolean {
+  return (INFO_SYSTEM_ELEMENTS as readonly string[]).includes(name)
+}
+
+/** 問題解決のプロセス（正しい順） */
+export const SOLVE_STEPS = ['課題把握', '調査', '立案', '実行', '評価・改善'] as const
+/** データ分析のプロセス（正しい順） */
+export const ANALYSIS_STEPS = ['仮説を立てる', '収集・整理', '分析', '解釈・結論', '仮説の見直し'] as const
+/** 手順がその位置で正しいか（順番当てゲームの判定） */
+export function stepAt(steps: readonly string[], index: number, step: string): boolean {
+  return steps[index] === step
+}
+
+/** 誹謗中傷を見つけたときの対応（適切なのは記録して通報・相談） */
+export function slanderResponseOk(action: 'record' | 'revenge' | 'spread' | 'ignore'): boolean {
+  return action === 'record'
+}
+
+/** 用途とプロトコルの正しい対応 */
+export const PROTOCOL_ROLES = {
+  web: 'HTTP',
+  mail: 'SMTP',
+  dns: 'DNS',
+  dhcp: 'DHCP',
+} as const
+export type ProtocolTask = keyof typeof PROTOCOL_ROLES
+export function protocolAnswer(task: ProtocolTask): string {
+  return PROTOCOL_ROLES[task]
+}
+
+/** 攻撃の説明に対応する名前 */
+export type AttackDesc = 'phish' | 'dos' | 'mitm' | 'brute'
+export function attackNameFor(desc: AttackDesc): string {
+  switch (desc) {
+    case 'phish':
+      return 'フィッシング'
+    case 'dos':
+      return 'DoS攻撃'
+    case 'mitm':
+      return '中間者攻撃'
+    case 'brute':
+      return '総当たり攻撃'
+  }
+}
+
+/** 無線LANの暗号化の強さ（0=なし 1=WEP 2=WPA2 3=WPA3） */
+export type WifiEnc = 'none' | 'wep' | 'wpa2' | 'wpa3'
+export function wifiLevel(enc: WifiEnc): number {
+  return { none: 0, wep: 1, wpa2: 2, wpa3: 3 }[enc]
+}
+
+/** 逐次探索の比較回数（見つからなければ n 回） */
+export function linearSearchComparisons(values: readonly number[], target: number): number {
+  const index = values.indexOf(target)
+  return index >= 0 ? index + 1 : values.length
+}
+
+/** 挿入ソートの各パス後の配列と、そのパスで挿入した位置（1始まり） */
+export function insertionSortPasses(values: readonly number[]): {
+  passes: number[][]
+  positions: number[]
+} {
+  const a = [...values]
+  const passes: number[][] = []
+  const positions: number[] = []
+  for (let i = 1; i < a.length; i++) {
+    const v = a[i]!
+    let j = i - 1
+    while (j >= 0 && a[j]! > v) {
+      a[j + 1] = a[j]!
+      j -= 1
+    }
+    a[j + 1] = v
+    positions.push(j + 2)
+    passes.push([...a])
+  }
+  return { passes, positions }
+}
+
+/** 五大装置の役割（other は五大装置に含まれない） */
+export type DeviceRole = 'input' | 'output' | 'storage' | 'control' | 'alu' | 'other'
+export function fiveDeviceRole(name: string): DeviceRole {
+  switch (name) {
+    case '入力装置':
+      return 'input'
+    case '出力装置':
+      return 'output'
+    case '記憶装置':
+      return 'storage'
+    case '制御装置':
+      return 'control'
+    case '演算装置':
+      return 'alu'
+    default:
+      return 'other'
+  }
+}
+export function isFiveDevice(name: string): boolean {
+  return fiveDeviceRole(name) !== 'other'
+}
+
+/**
+ * 待ち行列（1つの窓口）のシミュレーション。来館者は interval 分ごとに1人（jitter でずらす）、
+ * 1人あたり service 分で対応する。戻り値は「並んでいる人数の最大値」と「待ち時間の合計」。
+ */
+export function queueTrial(
+  customers: number,
+  interval: number,
+  service: number,
+  jitter: number,
+  rng: Rng,
+): { maxInLine: number; totalWait: number } {
+  const arrivals = Array.from({ length: customers }, (_, i) =>
+    Math.max(0, i * interval + (rng() - 0.5) * jitter),
+  )
+  const finish: number[] = []
+  let totalWait = 0
+  let maxInLine = 0
+  for (let i = 0; i < customers; i++) {
+    const arrive = arrivals[i]!
+    const start = Math.max(arrive, finish[i - 1] ?? 0)
+    totalWait += start - arrive
+    let inLine = 1
+    for (let j = 0; j < i; j++) if (finish[j]! > arrive) inLine += 1
+    maxInLine = Math.max(maxInLine, inLine)
+    finish.push(start + service)
+  }
+  return { maxInLine, totalWait }
+}
+
+/** アルゴリズムの表現方法かどうか（表・帳簿は処理手順を表さない） */
+export const ALGORITHM_NOTATIONS = ['フローチャート', '疑似言語', 'プログラム言語', '流れ図'] as const
+export function isAlgorithmRepresentation(name: string): boolean {
+  return (ALGORITHM_NOTATIONS as readonly string[]).includes(name)
+}
+
+/** 値がどの階級に入るか（offset は階級の起点のずれ） */
+export function classIndexOf(value: number, offset: number, width: number): number {
+  return Math.floor((value - offset) / Math.max(1, width))
+}
+
+/** 相関の結果に対する考察として正しいもの（因果の断定と偶然は誤り） */
+export type CausationClaim = 'certain' | 'reverse' | 'third' | 'chance'
+export function causationClaimOk(claim: CausationClaim): boolean {
+  return claim === 'reverse' || claim === 'third'
+}
+
+/** ピボットテーブル（行・列の見出しで集計する） */
+export type SalesRecord = { item: string; month: number; sales: number }
+export function pivotSum(
+  records: readonly SalesRecord[],
+  by: 'item' | 'month',
+): { rows: string[]; cols: string[]; sums: number[][]; rowTotals: number[]; colTotals: number[] } {
+  const rows = by === 'item'
+    ? [...new Set(records.map((r) => r.item))]
+    : [...new Set(records.map((r) => String(r.month)))].sort()
+  const cols = by === 'item'
+    ? [...new Set(records.map((r) => String(r.month)))].sort()
+    : [...new Set(records.map((r) => r.item))]
+  const sums = rows.map(() => cols.map(() => 0))
+  for (const r of records) {
+    const ri = rows.indexOf(by === 'item' ? r.item : String(r.month))
+    const ci = cols.indexOf(by === 'item' ? String(r.month) : r.item)
+    sums[ri]![ci]! += r.sales
+  }
+  const rowTotals = sums.map((row) => row.reduce((a, b) => a + b, 0))
+  const colTotals = cols.map((_, ci) => sums.reduce((acc, row) => acc + row[ci]!, 0))
+  return { rows, cols, sums, rowTotals, colTotals }
+}
+
+/** 前の期間との差（時系列データの読み取りに使う） */
+export function changeFromPrevious(values: readonly number[], index: number): number | null {
+  if (index <= 0 || index >= values.length) return null
+  return values[index]! - values[index - 1]!
+}
+

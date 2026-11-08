@@ -14,9 +14,16 @@ const THEME_OPTIONS: readonly { value: Theme; label: string }[] = [
   { value: 'dark', label: 'ダーク' },
 ]
 
+type TextSize = 'default' | 'large'
+
+const TEXT_SIZE_OPTIONS: readonly { value: TextSize; label: string }[] = [
+  { value: 'default', label: 'ふつう' },
+  { value: 'large', label: '大きめ' },
+]
+
 export default function SettingsPage() {
   usePageTitle('設定')
-  const { store, settings, setTheme, exportJson, importJson, resetData } = useStore()
+  const { store, settings, setTheme, setTextSize, exportJson, importJson, resetData } = useStore()
   const [message, setMessage] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -59,9 +66,16 @@ export default function SettingsPage() {
       <div className={`${ui.page} ${s.page}`}>
         <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="set-theme">
           <h2 className={ui.sectionTitle} id="set-theme">
-            表示（テーマ）
+            表示（テーマ）と文字サイズ
           </h2>
           <Segmented label="テーマ" value={settings.theme} options={THEME_OPTIONS} onChange={setTheme} />
+          <p className={s.stats}>文字サイズを「大きめ」にすると、問題文や図解が読みやすくなります。</p>
+          <Segmented
+            label="文字サイズ"
+            value={settings.textSize ?? 'default'}
+            options={TEXT_SIZE_OPTIONS}
+            onChange={setTextSize}
+          />
         </section>
 
         <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="set-data">

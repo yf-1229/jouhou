@@ -7,15 +7,21 @@ import { Segmented } from '@/components/Segmented'
 import { BitGrid, Btn, Canvas, FigureFrame, GBox, Note, Readout, Slider } from '@/figures/parts'
 import fig from '@/figures/figures.module.css'
 import {
+  attackNameFor,
   bitOp,
   bitsToValue,
   checksum,
+  type AttackDesc,
   networkAddress,
   parityOk,
   passwordCombinations,
+  type ProtocolTask,
+  protocolAnswer,
   subnetHosts,
   subnetMask,
   transferSeconds,
+  type WifiEnc,
+  wifiLevel,
 } from './sim'
 import s from './labs.module.css'
 
@@ -678,6 +684,178 @@ export function NatLab() {
         ]}
       />
       <Note>NAT（NAPT）は、プライベートIPとポートをグローバルIPのポートに対応づけ、1つのIPを複数台で共有する。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- プロトコルの役割（q-net-9） ---------- */
+
+const PROTOCOL_TASKS = [
+  { value: 'web', label: 'Webページを取得する' },
+  { value: 'mail', label: 'メールを送信する' },
+  { value: 'dns', label: 'ドメイン名からIPを調べる' },
+  { value: 'dhcp', label: 'IPアドレスを自動で割り当てる' },
+] as const
+
+const PROTOCOL_CHOICES = ['HTTP', 'DHCP', 'SMTP', 'DNS', 'FTP'] as const
+
+export function ProtocolRolesLab() {
+  const [task, setTask] = useState<ProtocolTask>('web')
+  const [answer, setAnswer] = useState<string>('')
+  const correct = answer === protocolAnswer(task)
+  const answered = answer !== ''
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="用途に合うプロトコルを選ぶ"
+      status={
+        answered
+          ? correct
+            ? `正解。${protocolAnswer(task)} を使う。`
+            : `違う。この用途には ${protocolAnswer(task)} が使われる。`
+          : '下の用途を選んで、使われるプロトコルを押してみよう。'
+      }
+      statusKind={answered ? (correct ? 'ok' : 'ng') : 'plain'}
+    >
+      <Segmented label="用途" value={task} options={PROTOCOL_TASKS} onChange={setTask} />
+      <div className={s.checks} role="group" aria-label="プロトコルの候補">
+        {PROTOCOL_CHOICES.map((proto) => (
+          <button
+            key={proto}
+            type="button"
+            className={`${s.check} ${answer === proto ? s.checkOn : ''}`}
+            aria-pressed={answer === proto}
+            onClick={() => setAnswer(proto)}
+          >
+            <span className={s.checkMark} aria-hidden="true">
+              {answer === proto ? <CheckIcon /> : ''}
+            </span>
+            <span>{proto}</span>
+          </button>
+        ))}
+      </div>
+      {answered && (
+        <div className={`${s.verdict} ${correct ? s.verdictOk : s.verdictNg}`} role="group" aria-label="判定">
+          <span className={s.verdictMark} aria-hidden="true">
+            {correct ? <CheckIcon size={22} /> : <CrossIcon size={22} />}
+          </span>
+          <span>
+            {correct ? '良い組み合わせ' : '組み合わせが違う'}
+            <span className={s.verdictReason}>
+              HTTP はWebページの取得、SMTP はメールの送信、DNS は名前解決、DHCP はIPアドレスなどの自動割り当てに使う。
+            </span>
+          </span>
+        </div>
+      )}
+      <Note>プロトコルは「通信の手順を決めた約束」。どの約束で動くかで、できる仕事が決まる。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 攻撃の説明と名前（q-net-15） ---------- */
+
+const ATTACK_DESCRIPTIONS = [
+  { value: 'phish', label: '本物そっくりの偽サイトに誘い、IDとパスワードを盗む' },
+  { value: 'dos', label: '大量のリクエストを送り、サービスを応答不能にする' },
+  { value: 'mitm', label: '通信の途中でデータを盗聴・改ざんする' },
+  { value: 'brute', label: 'パスワードを1つずつ試して当てる' },
+] as const
+
+const ATTACK_CHOICES: readonly AttackDesc[] = ['phish', 'dos', 'mitm', 'brute']
+
+export function AttackCardsLab() {
+  const [desc, setDesc] = useState<AttackDesc>('phish')
+  const [answer, setAnswer] = useState<AttackDesc | null>(null)
+  const correct = answer === desc
+  const answered = answer != null
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="攻撃の手口に、名前をつける"
+      status={
+        answered
+          ? correct
+            ? `正解。「${attackNameFor(desc)}」。`
+            : `この手口は「${attackNameFor(desc)}」。`
+          : '下の説明を選んで、対応する攻撃名を押そう。'
+      }
+      statusKind={answered ? (correct ? 'ok' : 'ng') : 'plain'}
+    >
+      <Segmented label="手口の説明" value={desc} options={ATTACK_DESCRIPTIONS} onChange={setDesc} />
+      <div className={s.checks} role="group" aria-label="攻撃名の候補">
+        {ATTACK_CHOICES.map((key) => (
+          <button
+            key={key}
+            type="button"
+            className={`${s.check} ${answer === key ? s.checkOn : ''}`}
+            aria-pressed={answer === key}
+            onClick={() => setAnswer(key)}
+          >
+            <span className={s.checkMark} aria-hidden="true">
+              {answer === key ? <CheckIcon /> : ''}
+            </span>
+            <span>{attackNameFor(key)}</span>
+          </button>
+        ))}
+      </div>
+      <Note>手口と名前をセットで覚える。防御のしかたも、手口ごとに違う（偽サイト確認、アクセス制限、暗号化、回数制限など）。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 無線LANの暗号化（q-net-18） ---------- */
+
+const WIFI_OPTIONS = [
+  { value: 'none', label: '暗号化なし（オープン）' },
+  { value: 'wep', label: 'WEP' },
+  { value: 'wpa2', label: 'WPA2' },
+  { value: 'wpa3', label: 'WPA3' },
+] as const
+
+const WIFI_COMMENTS: Record<WifiEnc, string> = {
+  none: '通信がそのまま見える可能性がある。個人情報の入力は避ける。',
+  wep: '短い鍵で、現在は容易に解読できるとされる。使わない。',
+  wpa2: '現在教育でも広く使われる基準。WPA3があればそちらを優先。',
+  wpa3: '現在の主要な方式。公衆無線LANでも、これ以上の方式を確認したい。',
+}
+
+export function WifiChoiceLab() {
+  const [enc, setEnc] = useState<WifiEnc>('wpa2')
+  const level = wifiLevel(enc)
+  const safe = level >= 2
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="公衆無線LANの暗号化を選ぶ"
+      status={`${WIFI_OPTIONS.find((o) => o.value === enc)!.label} → ${WIFI_COMMENTS[enc]}`}
+      statusKind={safe ? 'ok' : 'ng'}
+    >
+      <Segmented label="暗号化の方式" value={enc} options={WIFI_OPTIONS} onChange={setEnc} />
+      <div className={s.bars} aria-hidden="true">
+        <div className={s.barRow}>
+          <div className={s.barHead}>
+            <span>暗号化の強さ</span>
+            <strong>{level}/3</strong>
+          </div>
+          <div className={s.barTrack}>
+            <div
+              className={`${s.barFill} ${safe ? s.barBinary : s.barLinear}`}
+              style={{ width: `${(level / 3) * 100}%` }}
+            />
+          </div>
+        </div>
+      </div>
+      <Readout
+        items={[
+          { k: '方式', v: WIFI_OPTIONS.find((o) => o.value === enc)!.label },
+          { k: '強さの目安', v: `${level}/3`, strong: true, ok: safe, ng: !safe },
+          { k: '推奨', v: safe ? 'WPA2以上を選ぶ' : '別のネットワークを選ぶ', ok: safe, ng: !safe },
+        ]}
+      />
+      <Note>公衆無線LANは不特定多数が使う。接続前に暗号化方式（WPA2・WPA3）を確認し、古いWEPや暗号化なしは避ける。</Note>
     </FigureFrame>
   )
 }

@@ -5,7 +5,27 @@ import { useState } from 'react'
 import { Segmented } from '@/components/Segmented'
 import { Btn, Canvas, CellTrack, FigureFrame, Note, Readout, Slider } from '@/figures/parts'
 import fig from '@/figures/figures.module.css'
-import { fillMissing, histogram, leastSquares, mean, median, mode, movingAverage, pearson, quantile, stddev, type MissingMode } from './sim'
+import {
+  ANALYSIS_STEPS,
+  type CausationClaim,
+  causationClaimOk,
+  changeFromPrevious,
+  classIndexOf,
+  fillMissing,
+  histogram,
+  leastSquares,
+  mean,
+  median,
+  mode,
+  movingAverage,
+  pearson,
+  type SalesRecord,
+  pivotSum,
+  quantile,
+  stddev,
+  stepAt,
+  type MissingMode,
+} from './sim'
 import s from './labs.module.css'
 
 /* ---------- ヒストグラムの階級幅 ---------- */
@@ -690,6 +710,323 @@ export function ChartChoiceLab() {
         ]}
       />
       <Note>割合は円・帯、時系列は折れ線、分布はヒストグラム、2変数の関係は散布図。目的に合う形を選ぶ。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 階級への割り当て（q-dat-12） ---------- */
+
+const HEIGHTS = [148, 151, 153, 155, 158, 158, 160, 162, 164, 166, 167, 169, 171, 173]
+
+export function ClassAssignLab() {
+  const [offset, setOffset] = useState(0)
+  const width = 5
+  const indexes = HEIGHTS.map((v) => classIndexOf(v, offset, width))
+  const minIndex = Math.min(...indexes)
+  const maxIndex = Math.max(...indexes)
+  const bins: { start: number; count: number }[] = []
+  for (let i = minIndex; i <= maxIndex; i++) bins.push({ start: i * width + offset, count: 0 })
+  for (const i of indexes) bins[i - minIndex]!.count += 1
+  const maxCount = Math.max(...bins.map((b) => b.count), 1)
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="階級の区切りをずらすと、どこに入るかが変わる"
+      status={`区切りを${offset}cmにずらすと、${bins[0]!.start}cm〜${bins[bins.length - 1]!.start + width}cm の階級に分かれ、各区間の人数（度数）が棒の高さで表せる。`}
+    >
+      <Slider label="階級の区切りの基準" value={offset} min={0} max={4} onChange={setOffset} fmt={(v) => `${v}cm`} />
+      <Canvas label={`${HEIGHTS.length}人の身長のヒストグラム`} interactive>
+        <svg
+          viewBox="0 0 320 116"
+          className={fig.svg}
+          role="img"
+          aria-label={`階級の区切りを${offset}cmにずらしたヒストグラム。${bins
+            .map((b) => `${b.start}〜${b.start + width}cmが${b.count}人`)
+            .join('、')}`}
+        >
+          <line x1={16} y1={86} x2={304} y2={86} stroke="var(--color-border)" />
+          {bins.map((bin, i) => {
+            const bw = 288 / bins.length
+            const h = (bin.count / maxCount) * 64
+            return (
+              <g key={bin.start}>
+                <rect
+                  x={16 + i * bw + 1}
+                  y={86 - h}
+                  width={Math.max(1, bw - 2)}
+                  height={h}
+                  rx={2}
+                  fill="var(--color-accent-tint)"
+                  stroke="var(--color-accent)"
+                />
+                <text x={16 + i * bw + bw / 2} y={86 - h - 4} fontSize={11} textAnchor="middle" fill="var(--color-secondary-label)">
+                  {bin.count}
+                </text>
+                <text x={16 + i * bw + bw / 2} y={102} fontSize={10} textAnchor="middle" fill="var(--color-secondary-label)">
+                  {bin.start}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      </Canvas>
+      <Readout
+        items={[
+          { k: '階級の幅', v: `${width}cm` },
+          { k: '階級の数', v: `${bins.length}個` },
+          { k: `${HEIGHTS.length}人のうち160cm未満`, v: `${HEIGHTS.filter((v) => v < 160).length}人` },
+        ]}
+      />
+      <Note>ヒストグラムは、連続した値を区間（階級）に分け、各区間の度数を棒の高さで表したグラフ。区切り方で、どの階級に入るかが変わる。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 分析のプロセス（q-dat-13） ---------- */
+
+const ANALYSIS_POOL = ['解釈・結論', '収集・整理', '分析', '仮説を立てる', '仮説の見直し']
+
+export function AnalysisStepsLab() {
+  const [placed, setPlaced] = useState<string[]>([])
+  const [wrong, setWrong] = useState<string | null>(null)
+  const expected = ANALYSIS_STEPS[placed.length]
+  const pick = (step: string) => {
+    if (stepAt(ANALYSIS_STEPS, placed.length, step)) {
+      setPlaced((prev) => [...prev, step])
+      setWrong(null)
+    } else {
+      setWrong(step)
+    }
+  }
+  const done = placed.length === ANALYSIS_STEPS.length
+  const remaining = ANALYSIS_POOL.filter((step) => !placed.includes(step))
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="データ分析の流れを、順番に組み立てる"
+      status={
+        done
+          ? '完成。仮説 → 収集・整理 → 分析 → 解釈・結論 → 仮説の見直し。'
+          : `${placed.length + 1}番目は「${expected}」。残りのボタンから選ぼう。`
+      }
+      statusKind={done ? 'ok' : wrong ? 'ng' : 'plain'}
+    >
+      <Canvas label="組み立てた分析の流れ" interactive>
+        <ol className={s.checks} aria-label="並べた手順">
+          {placed.map((step, i) => (
+            <li key={step} className={`${s.check} ${s.checkOn}`}>
+              <span className={s.checkMark} aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </Canvas>
+      <div className={s.checks} role="group" aria-label="残りの手順">
+        {remaining.map((step) => (
+          <button key={step} type="button" className={s.check} onClick={() => pick(step)}>
+            <span className={s.checkMark} aria-hidden="true">
+              ＋
+            </span>
+            <span>{step}</span>
+          </button>
+        ))}
+      </div>
+      {wrong && (
+        <div className={`${s.verdict} ${s.verdictNg}`} role="status">
+          <span>{`「${wrong}」はこの位置ではない。仮説に合うデータだけを集めると、客観性を失う。`}</span>
+        </div>
+      )}
+      <Note>分析は「仮説 → 収集・整理 → 分析 → 解釈・結論」で進め、結果が仮説と合わなければ条件や仮説を見直す。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 相関と因果（q-dat-15） ---------- */
+
+const STUDY_POINTS = [
+  { x: 0.5, y: 42 }, { x: 1, y: 45 }, { x: 1.5, y: 50 }, { x: 2, y: 52 }, { x: 2.5, y: 58 },
+  { x: 3, y: 60 }, { x: 3.5, y: 63 }, { x: 4, y: 66 }, { x: 4.5, y: 70 }, { x: 5, y: 74 },
+]
+
+const CLAIM_OPTIONS = [
+  { value: 'certain', label: '学習時間を増やせば、必ず得点は上がる' },
+  { value: 'reverse', label: '得点が高い生徒ほど学習時間を確保する、という逆の向きもある' },
+  { value: 'third', label: '家庭環境など、両方に影響する別の要因があるのかもしれない' },
+  { value: 'chance', label: '相関は偶然で、2つの値に関係はない' },
+] as const
+
+export function CausationCheckLab() {
+  const [claim, setClaim] = useState<CausationClaim>('certain')
+  const ok = causationClaimOk(claim)
+  const r = pearson(STUDY_POINTS)
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="正の相関から、読めることはどこまで？"
+      status={`相関係数 r = ${r.toFixed(2)} の散布図。選んだ考察は${ok ? '妥当な読み取り。' : '断定しすぎ／消極すぎる読み取り。'}`}
+      statusKind={ok ? 'ok' : 'ng'}
+    >
+      <Canvas label="学習時間と得点の散布図" interactive>
+        <svg viewBox="0 0 320 120" className={fig.svg} role="img" aria-label={`学習時間と得点の散布図。相関係数${r.toFixed(2)}`}>
+          <line x1={16} y1={100} x2={304} y2={100} stroke="var(--color-border)" />
+          <line x1={16} y1={10} x2={16} y2={100} stroke="var(--color-border)" />
+          {STUDY_POINTS.map((p, i) => (
+            <circle key={i} cx={16 + p.x * 55} cy={100 - (p.y - 40) * 2} r={4} fill="var(--color-accent)" />
+          ))}
+          <text x={160} y={114} fontSize={11} textAnchor="middle" fill="var(--color-secondary-label)">
+            1日の学習時間（時間）
+          </text>
+        </svg>
+      </Canvas>
+      <Segmented label="考察" value={claim} options={CLAIM_OPTIONS} onChange={setClaim} />
+      <div className={`${s.verdict} ${ok ? s.verdictOk : s.verdictNg}`} role="group" aria-label="判定">
+        <span>
+          {ok ? 'この読み取りは妥当' : 'この断定はできない'}
+          <span className={s.verdictReason}>
+            相関は「同じ方向に動く」ことを示すだけ。因果の向きは、このデータだけでは決められない。逆の向きや第3の要因を検討するのが妥当な考察。
+          </span>
+        </span>
+      </div>
+      <Note>相関 ≠ 因果。断定せずに「可能性がある」と述べ、別の説明も考えるのがデータ分析での考察。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- ピボットテーブル（q-dat-16） ---------- */
+
+const SALES: SalesRecord[] = [
+  { item: '鉛筆', month: 4, sales: 30 },
+  { item: '鉛筆', month: 5, sales: 25 },
+  { item: '鉛筆', month: 6, sales: 40 },
+  { item: 'ノート', month: 4, sales: 12 },
+  { item: 'ノート', month: 5, sales: 18 },
+  { item: 'ノート', month: 6, sales: 15 },
+  { item: '消しゴム', month: 4, sales: 20 },
+  { item: '消しゴム', month: 5, sales: 22 },
+  { item: '消しゴム', month: 6, sales: 17 },
+]
+
+export function PivotTableLab() {
+  const [by, setBy] = useState<'item' | 'month'>('item')
+  const { rows, cols, sums, rowTotals } = pivotSum(SALES, by)
+  const rowLabel = by === 'item' ? '商品' : '月'
+  const colLabel = by === 'item' ? '月' : '商品'
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="ピボットテーブルで、見出しを入れ替える"
+      status={`行＝${rowLabel}、列＝${colLabel} で売上を合計。同じデータでも、見出しを入れ替えると読み方の中心が変わる。`}
+    >
+      <Segmented
+        label="行の見出し"
+        value={by}
+        options={[
+          { value: 'item', label: '商品別' },
+          { value: 'month', label: '月別' },
+        ]}
+        onChange={setBy}
+      />
+      <Canvas label="売上の集計表" interactive>
+        <table className={s.matrixTable}>
+          <thead>
+            <tr>
+              <th scope="col">{rowLabel}＼{colLabel}</th>
+              {cols.map((c) => (
+                <th key={c} scope="col">
+                  {by === 'item' ? `${c}月` : c}
+                </th>
+              ))}
+              <th scope="col">合計</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, ri) => (
+              <tr key={r}>
+                <th scope="row">{by === 'item' ? r : `${r}月`}</th>
+                {cols.map((c, ci) => (
+                  <td key={c}>{sums[ri]![ci]}</td>
+                ))}
+                <td>
+                  <strong>{rowTotals[ri]}</strong>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Canvas>
+      <Readout
+        items={[
+          { k: '最も売れた商品', v: rows[rowTotals.indexOf(Math.max(...rowTotals))]!, strong: true },
+          { k: '全体の売上', v: `${rowTotals.reduce((a, b) => a + b, 0)}個` },
+          { k: '集計のしかた', v: '行ごと・列ごとの合計' },
+        ]}
+      />
+      <Note>ピボットテーブルは、行と列の見出しを選んで集計（合計・平均・度数など）する表。項目を入れ替えるだけで、違う角度からデータを読める。</Note>
+    </FigureFrame>
+  )
+}
+
+/* ---------- 時系列データ（q-dat-18） ---------- */
+
+const VISITORS = [120, 135, 128, 150, 163, 158, 170, 181, 176, 190, 205, 198]
+
+export function TimeTrendLab() {
+  const [index, setIndex] = useState(6)
+  const delta = changeFromPrevious(VISITORS, index) ?? 0
+  const i = Math.max(1, Math.min(VISITORS.length - 1, index))
+  const month = (m: number) => `${m + 1}月`
+
+  return (
+    <FigureFrame
+      badge="実験"
+      title="時系列データで、前の月との差を読む"
+      status={`${month(i)}は ${VISITORS[i]}人。前の月（${month(i - 1)}）より ${delta >= 0 ? '+' : ''}${delta}人。月ごとの変化を比べると、${delta >= 0 ? '増えている' : '減っている'}時期がわかる。`}
+      statusKind={delta >= 0 ? 'plain' : 'ng'}
+    >
+      <Slider
+        label="見る月"
+        value={i}
+        min={1}
+        max={VISITORS.length - 1}
+        onChange={setIndex}
+        fmt={(v) => month(v)}
+      />
+      <Canvas label="月ごとの来館者の折れ線グラフ" interactive>
+        <svg viewBox="0 0 320 120" className={fig.svg} role="img" aria-label={`月ごとの来館者数の折れ線グラフ。${month(i)}は${VISITORS[i]}人で、前月比${delta}人`}>
+          <polyline
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeWidth="2"
+            points={VISITORS.map((v, m) => `${16 + m * 26},${104 - (v - 110) * 0.62}`).join(' ')}
+          />
+          {VISITORS.map((v, m) => (
+            <circle
+              key={m}
+              cx={16 + m * 26}
+              cy={104 - (v - 110) * 0.62}
+              r={m === i ? 5 : 2.5}
+              fill={m === i ? 'var(--color-accent)' : 'var(--color-secondary-label)'}
+            />
+          ))}
+          <text x={16 + i * 26} y={104 - (VISITORS[i]! - 110) * 0.62 - 12} fontSize={11} textAnchor="middle" fill="var(--color-label)">
+            {VISITORS[i]}
+          </text>
+        </svg>
+      </Canvas>
+      <Readout
+        items={[
+          { k: `今見ている月（${month(i)}）`, v: `${VISITORS[i]}人`, strong: true },
+          { k: '前月との差', v: `${delta >= 0 ? '+' : ''}${delta}人` },
+          { k: '期間全体', v: `初月 ${VISITORS[0]}人 → ${month(VISITORS.length - 1)} ${VISITORS[VISITORS.length - 1]}人` },
+        ]}
+      />
+      <Note>時系列データは、時間順に並んだ値の列。全体の傾向と、隣接する期間どうしの増減を比べて特徴を考察する。</Note>
     </FigureFrame>
   )
 }

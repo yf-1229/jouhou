@@ -4,18 +4,29 @@ import { describe, expect, it } from 'vitest'
 import { LABS, labById, labsByField, pickTodaysLab } from '../src/labs'
 import { LAB_COMPONENTS } from '../src/labs/components'
 import {
+  ANALYSIS_STEPS,
+  attackNameFor,
   binarySearchTrace,
   bitOp,
   bitsToValue,
   caesarShift,
+  causationClaimOk,
+  changeFromPrevious,
   checksum,
+  classIndexOf,
   comparisonCounts,
   contrastRatio,
   fibCalls,
   fillMissing,
+  fiveDeviceRole,
   grade,
   histogram,
+  insertionSortPasses,
+  isAlgorithmRepresentation,
+  isFiveDevice,
+  isInfoSystemElement,
   leastSquares,
+  linearSearchComparisons,
   mean,
   median,
   mode,
@@ -25,21 +36,30 @@ import {
   parityOk,
   passwordCombinations,
   pearson,
+  pivotSum,
+  protocolAnswer,
+  quotationOk,
   quantile,
+  queueTrial,
   rleEncode,
   rollDice,
   seededRng,
   selectionSortPasses,
   simulatePackets,
+  slanderResponseOk,
+  SOLVE_STEPS,
   soundBytes,
   stddev,
+  stepAt,
   subnetHosts,
   subnetMask,
   sumTo,
   transferSeconds,
   type Rng,
+  type SalesRecord,
+  wifiLevel,
 } from '../src/labs/sim'
-import { questionById } from '../src/content/questions'
+import { questionById, questions } from '../src/content/questions'
 
 const fixedRng = (values: number[]): Rng => {
   let i = 0
@@ -279,6 +299,13 @@ describe('実験の一覧', () => {
     expect(Object.keys(LAB_COMPONENTS).sort()).toEqual(LABS.map((lab) => lab.id).sort())
   })
 
+  it('すべての問題に実験が1本以上紐づいている', () => {
+    const linked = new Set(LABS.map((lab) => lab.questionId))
+    for (const question of questions) {
+      expect(linked.has(question.id), `${question.id} に対応する実験がない`).toBe(true)
+    }
+  })
+
   it('どの実験もSSRで描画できる', () => {
     for (const lab of LABS) {
       const html = renderToStaticMarkup(createElement(LAB_COMPONENTS[lab.id]!))
@@ -290,5 +317,133 @@ describe('実験の一覧', () => {
 
   it('今日の実験は一覧から選ばれる', () => {
     expect(LABS).toContain(pickTodaysLab())
+  })
+})
+
+describe('追加分（17本）の計算', () => {
+  it('引用として使えるのは引用の要件を満たす使い方のみ', () => {
+    expect(quotationOk('quote')).toBe(true)
+    expect(quotationOk('as-is')).toBe(false)
+    expect(quotationOk('remix')).toBe(false)
+    expect(quotationOk('search')).toBe(false)
+  })
+
+  it('情報システムの構成要素を判定する', () => {
+    for (const name of ['人', '機器', '技術', '手順', '法規']) {
+      expect(isInfoSystemElement(name), name).toBe(true)
+    }
+    expect(isInfoSystemElement('入力装置')).toBe(false)
+    expect(isInfoSystemElement('サーバー')).toBe(false)
+  })
+
+  it('問題解決・データ分析のプロセスの順番を判定する', () => {
+    expect(SOLVE_STEPS).toEqual(['課題把握', '調査', '立案', '実行', '評価・改善'])
+    expect(ANALYSIS_STEPS).toEqual(['仮説を立てる', '収集・整理', '分析', '解釈・結論', '仮説の見直し'])
+    expect(stepAt(SOLVE_STEPS, 0, '課題把握')).toBe(true)
+    expect(stepAt(SOLVE_STEPS, 0, '実行')).toBe(false)
+    expect(stepAt(SOLVE_STEPS, 4, '評価・改善')).toBe(true)
+  })
+
+  it('誹謗中傷への対応の当否を返す', () => {
+    expect(slanderResponseOk('record')).toBe(true)
+    expect(slanderResponseOk('revenge')).toBe(false)
+    expect(slanderResponseOk('spread')).toBe(false)
+    expect(slanderResponseOk('ignore')).toBe(false)
+  })
+
+  it('用途に対応するプロトコルと攻撃名を返す', () => {
+    expect(protocolAnswer('web')).toBe('HTTP')
+    expect(protocolAnswer('mail')).toBe('SMTP')
+    expect(protocolAnswer('dns')).toBe('DNS')
+    expect(protocolAnswer('dhcp')).toBe('DHCP')
+    expect(attackNameFor('phish')).toBe('フィッシング')
+    expect(attackNameFor('dos')).toBe('DoS攻撃')
+  })
+
+  it('無線LANの暗号化の強さを返す', () => {
+    expect(wifiLevel('none')).toBe(0)
+    expect(wifiLevel('wep')).toBe(1)
+    expect(wifiLevel('wpa2')).toBe(2)
+    expect(wifiLevel('wpa3')).toBe(3)
+  })
+
+  it('逐次探索の比較回数を返す', () => {
+    expect(linearSearchComparisons([42, 7, 85], 42)).toBe(1)
+    expect(linearSearchComparisons([42, 7, 85], 85)).toBe(3)
+    expect(linearSearchComparisons([42, 7, 85], 99)).toBe(3)
+  })
+
+  it('挿入ソートのパスごとの配列と挿入位置を返す', () => {
+    const { passes, positions } = insertionSortPasses([3, 1, 4, 1, 5])
+    expect(passes[0]).toEqual([1, 3, 4, 1, 5])
+    expect(passes[1]).toEqual([1, 3, 4, 1, 5])
+    expect(passes[2]).toEqual([1, 1, 3, 4, 5])
+    expect(passes[passes.length - 1]).toEqual([1, 1, 3, 4, 5])
+    expect(positions[0]).toBe(1)
+    expect(insertionSortPasses([1, 2]).passes).toEqual([[1, 2]])
+  })
+
+  it('五大装置の役割を判定する', () => {
+    expect(fiveDeviceRole('入力装置')).toBe('input')
+    expect(fiveDeviceRole('演算装置')).toBe('alu')
+    expect(fiveDeviceRole('通信装置')).toBe('other')
+    for (const name of ['入力装置', '出力装置', '記憶装置', '制御装置', '演算装置']) {
+      expect(isFiveDevice(name), name).toBe(true)
+    }
+    expect(isFiveDevice('放送装置')).toBe(false)
+  })
+
+  it('待ち行列のシミュレーションは決定的な乱数で再現できる', () => {
+    const call = () => queueTrial(5, 3, 4, 2, seededRng(7))
+    expect(call()).toEqual(call())
+    // 対応時間が短ければ並びは発生しない（jitter ありでも1人ずつ）
+    const calm = queueTrial(10, 3, 1, 2, seededRng(3))
+    expect(calm.maxInLine).toBe(1)
+    expect(calm.totalWait).toBe(0)
+    // 対応時間が到着間隔より長ければ列が伸びる
+    const busy = queueTrial(10, 3, 4, 0, seededRng(3))
+    expect(busy.maxInLine).toBeGreaterThan(1)
+    expect(busy.totalWait).toBeGreaterThan(0)
+  })
+
+  it('アルゴリズムの表現方法を判定する', () => {
+    expect(isAlgorithmRepresentation('フローチャート')).toBe(true)
+    expect(isAlgorithmRepresentation('疑似言語')).toBe(true)
+    expect(isAlgorithmRepresentation('プログラム言語')).toBe(true)
+    expect(isAlgorithmRepresentation('会計帳簿')).toBe(false)
+  })
+
+  it('階級への割り当て・相関の考察・前月との差を返す', () => {
+    expect(classIndexOf(158, 0, 5)).toBe(31)
+    expect(classIndexOf(158, 1, 5)).toBe(31)
+    expect(classIndexOf(159, 0, 5)).toBe(31)
+    expect(classIndexOf(161, 0, 5)).toBe(32)
+    expect(causationClaimOk('certain')).toBe(false)
+    expect(causationClaimOk('reverse')).toBe(true)
+    expect(causationClaimOk('third')).toBe(true)
+    expect(causationClaimOk('chance')).toBe(false)
+    expect(changeFromPrevious([100, 120, 110], 1)).toBe(20)
+    expect(changeFromPrevious([100, 120, 110], 2)).toBe(-10)
+    expect(changeFromPrevious([100, 120, 110], 0)).toBeNull()
+  })
+
+  it('ピボットテーブルの集計を返す', () => {
+    const records: SalesRecord[] = [
+      { item: '鉛筆', month: 4, sales: 30 },
+      { item: '鉛筆', month: 5, sales: 10 },
+      { item: 'ノート', month: 4, sales: 5 },
+      { item: 'ノート', month: 5, sales: 7 },
+    ]
+    const byItem = pivotSum(records, 'item')
+    expect(byItem.rows).toEqual(['鉛筆', 'ノート'])
+    expect(byItem.cols).toEqual(['4', '5'])
+    expect(byItem.sums[0]).toEqual([30, 10])
+    expect(byItem.sums[1]).toEqual([5, 7])
+    expect(byItem.rowTotals).toEqual([40, 12])
+    expect(byItem.colTotals).toEqual([35, 17])
+    const byMonth = pivotSum(records, 'month')
+    expect(byMonth.rows).toEqual(['4', '5'])
+    expect(byMonth.cols).toEqual(['鉛筆', 'ノート'])
+    expect(byMonth.sums[0]).toEqual([30, 5])
   })
 })

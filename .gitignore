@@ -4,3 +4,18 @@ dist/
 .dev.vars
 .DS_Store
 
+
+# スマホアプリ（Capacitor）のビルド成果物
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+ios/App/build/
+ios/App/Pods/
+ios/App/output/
+ios/App/App/public/
+ios/App/App/public/build/
+DerivedData/
+*.keystore
+!debug.keystore

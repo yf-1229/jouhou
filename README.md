@@ -12,6 +12,7 @@
 - スタイルは **CSS カスタムプロパティ + CSS Modules**、図解は **SVG + DOM**（Canvas不使用）
 - コンテンツは zod でスキーマ検証（`npm test` / CI で必須項目の欠落を検出）
 - ホスティングは **Cloudflare Pages**（PRごとのプレビューURLを監修に利用）と **GitHub Pages**（暫定公開。通報機能なし）。PWA は `manifest.json` のみ、Service Worker は未導入
+- スマホアプリは **Capacitor**（`android/` `ios/` にネイティブプロジェクト。既存のビルド成果物 `dist/` をそのままネイティブのシェルで動かす。両ストア配布・オフライン動作）
 - 報告機能は **Pages Functions + D1**（Cloudflare Pages のみ。ボット対策に **hCaptcha**。詳細は「報告APIの仕様」）
 
 ## セットアップ
@@ -26,6 +27,9 @@ npm run check:figures  # 図解のSVG構造チェック（移行中の文字サ�
 npm run questions:build # question.md → src/content/questions.ts を再生成
 npm run questions:check # question.md と questions.ts の一致を確認（差分あれば終了コード1）
 npm run check:functions # Pages Functions の型チェック
+npm run app:build       # アプリ用にビルド（通報機能なし）して Capacitor へ同期
+npm run app:android     # Android Studio で開く（npm run app:build を含む）
+npm run app:ios         # Xcode で開く（Mac が必要。npm run app:build を含む）
 ```
 
 ### 報告機能・管理者ページのセットアップ（D1 + Secrets + hCaptcha）
@@ -68,6 +72,18 @@ npx wrangler pages dev dist                                    # Functions + 静
 - Cloudflare Pages と GitHub Pages は別オリジンなので、localStorage の学習記録は引き継がれない。設定画面のエクスポート／インポートで移行する
 - ローカル確認: `PAGES_BASE_PATH=/jouhou/ VITE_REPORTS_ENABLED=false npm run build` のあと `cp dist/index.html dist/404.html` し、`PAGES_BASE_PATH=/jouhou/ npm run preview` で `/jouhou/` を開く
 
+## スマホアプリ（Android / iOS、Capacitor）
+
+既存の Web ビルド（`dist/`）をそのままネイティブのシェルで動かす **Capacitor** 方式。PWA だけでは iOS でストア配布・通知・安定したオフライン保証が難しいため、両ストア（Google Play / App Store）に出せるネイティブラッパーを採用した。Web のコードはそのまま使うので、二重実装にならない。
+
+- 設定は `capacitor.config.ts`（`appId: jp.yuta65504.jouhou`、`webDir: dist`）
+- `npm run app:build` で「通報機能なし」のビルドを作って `dist/` をネイティブ側へコピーする（`VITE_REPORTS_ENABLED=false`。Pages Functions はアプリ内では動かないため、GitHub Pages と同じ扱い）
+- Android: `npm run app:android`（Android Studio が開く。`npm run app:run:android` でエミュレータ・実機へ）
+- iOS: `npm run app:ios`（要Mac。`npm run app:run:ios` でシミュレータ・実機へ）
+- ネイティブプロジェクト（`android/` `ios/`）はリポジトリで管理する。ビルド成果物は `.gitignore` で除外済み
+- ストア提出時の署名（Android のリリースキーストア、iOS の証明書）はローカルで管理し、コミットしない
+- アプリ内の学習記録は Web View の localStorage に保存される（ブラウザ版とは別管理）。設定画面のエクスポート／インポートで持ち出せる
+
 ## ディレクトリ構成
 
 ```
@@ -94,7 +110,7 @@ src/
     index.ts      実験の一覧（ID・分野・関連問題）と「今日の実験」の選択
     components.tsx  実験ID → 本体の対応（実験ページでのみ読み込む）
     experiments.tsx  最初の5本（パケットロス／シーザー暗号／引用チェック／探索比較／平均と中央値）
-    societyLabs.tsx / networkLabs.tsx / programmingLabs.tsx / dataLabs.tsx  分野別の実験
+    societyLabs.tsx / networkLabs.tsx / programmingLabs.tsx / dataLabs.tsx  分野別の実験（各18本。全72問に1本以上紐づく）
     sim.ts        実験の計算部分（乱数は差し替え可能。テストは決定的な乱数を使う）
   pages/          画面（ホーム／実験／分野／演習／用語／記録／設定／管理者）
   styles/
@@ -108,6 +124,8 @@ functions/
 scripts/
   build-questions.ts  question.md → src/content/questions.ts の生成/一致確認
 d1/schema.sql      報告テーブル（reports）のDDL
+capacitor.config.ts  スマホアプリ（Capacitor）の設定
+android/ ios/      ネイティブプロジェクト（Capacitor が生成。ビルド成果物はGit管理外）
 .github/workflows/deploy-pages.yml  GitHub Pages へのデプロイ（通報機能なし）
 public/_headers    セキュリティヘッダ（CSP など。Cloudflare Pages が dist/ 直下へ反映）
 question.md        問題の一次ソース（問題バンク。下記「問題バンクの編集」参照）
@@ -129,6 +147,7 @@ question.md        問題の一次ソース（問題バンク。下記「問題�
 ## 実験（動かして学ぶ）
 
 - `/labs` に、問題から独立した実験を置く。ホームと下部タブ（モバイル）／サイドバー（デスクトップ）から直接開ける
+- 全72問に1本以上の実験を紐づけている（分野ごとに18本。`npm test` で「どの問題にも実験があること」も検証する）
 - 実験は「値を変える・押す・入力する」と、その場で図や数値が変わる。初回表示は決定的な乱数を使い、再送ボタンを押したときだけ結果が変わる
 - 各実験には関連する演習問題を1問紐づけ、実験のあとに問題で確かめられる
 - 一覧は分野ごとに表示し、ホームでは「今日の実験」と他3分野の代表1本ずつを並べる
@@ -177,10 +196,10 @@ question.md        問題の一次ソース（問題バンク。下記「問題�
 
 ## セキュリティ
 
-- **セキュリティヘッダ**: `public/_headers` で CSP（`script-src`/`frame-src` は hCaptcha のみ許可）・`X-Content-Type-Options`・`X-Frame-Options`・`Referrer-Policy`・`Permissions-Policy` を付与する
+- **セキュリティヘッダ**: `public/_headers` で CSP（`script-src`/`frame-src` は hCaptcha のみ許可）・`X-Content-Type-Options`・`X-Frame-Options`・`Referrer-Policy`・`Strict-Transport-Security`・`Cross-Origin-Opener-Policy`・`Permissions-Policy` を付与する。`_headers` は静的アセットにのみ適用されるため、Functions の応答には `json()` で `X-Content-Type-Options: nosniff` を付ける
 - **管理APIの保護**: `ADMIN_TOKEN` は 32文字以上のランダム値を Secrets に設定する。照合は内容によらず一定回数比較する（早期リターンしない）。`GET/PATCH /api/reports` は同一IPあたり1分30回、`POST /api/reports` は10分10回に制限する
   - レート制限は Workers isolate 内のメモリで保持するベストエフォート実装（isolate 入れ替わりでリセットされる）。大規模な攻撃が想定される場合は Cloudflare WAF のレート制限ルールを併用する
-- **CAPTCHA**: `POST /api/reports` は siteverify 成功時のみ保存する。`HCAPTCHA_HOSTNAME` を設定すると hostname も検証する
+- **CAPTCHA**: `POST /api/reports` は siteverify 成功時のみ保存する。`HCAPTCHA_HOSTNAME` を設定すると hostname も検証する。`questionId` は `q-<分野>-<番号>` の形式のみ受け付け、不正な文字列を D1 に保存しない
 - **保存するのはトークンではなくセッション**: 管理トークンは sessionStorage に保存し、旧バージョンが localStorage に残した値を起動時に削除する
 - **インジェクション対策**: D1 へのアクセスはすべてプレースホルダ束縛、UI は React のエスケープに依存（`dangerouslySetInnerHTML` は不使用）、`question.md` からのコード生成は `\`・`'`・改行・CR・U+2028/2029 をエスケープする
 - **依存関係**: 実行時依存は `npm audit --omit=dev` で 0 件。開発用ツール（vitest/vite 系）の指摘はビルド成果物には含まれない
@@ -200,7 +219,7 @@ question.md        問題の一次ソース（問題バンク。下記「問題�
 - `sessions`: 日別・分野別の解答数（{ date, fieldId, correct, total }）
 - `attempts`: 1問ごとの解答履歴
 - `termReviews`: 用語ごとの復習状態（known / unsure）
-- 「後で解く」フラグ・テーマは別キーで保存。設定画面からJSONでエクスポート／インポート可能
+- 「後で解く」フラグ・テーマ・文字サイズは別キーで保存。設定画面からJSONでエクスポート／インポート可能
 
 ## コンテンツの執筆・監修フロー
 

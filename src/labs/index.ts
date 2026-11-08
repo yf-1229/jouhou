@@ -129,6 +129,42 @@ export const LABS: Lab[] = [
     takeaway: '選択肢は重ならず漏れなく、中立な聞き方で、偏りのない相手に聞く。1つでも欠けると結果がゆがむ。',
     questionId: 'q-soc-11',
   },
+  {
+    id: 'use-rights',
+    fieldId: 'society',
+    title: 'その使い方、許諾なしで大丈夫？',
+    summary: '使い方を切り替えて、許諾が要るか引用にあたるかを判定する',
+    takeaway:
+      '他人の著作物は原則として許諾が必要。例外は「引用」で、出所の明示・公正な慣行・必要な範囲の要件を満たすことが条件。',
+    questionId: 'q-soc-2',
+  },
+  {
+    id: 'system-parts',
+    fieldId: 'society',
+    title: '情報システムを構成する要素を選ぶ',
+    summary: '候補から要素を選んで、情報システムの5要素を揃える',
+    takeaway:
+      '情報システムは「人・機器・技術・手順・法規」で構成される。装置やプロトコル、開発工程とは区別する。',
+    questionId: 'q-soc-9',
+  },
+  {
+    id: 'solve-steps',
+    fieldId: 'society',
+    title: '問題解決の流れを組み立てる',
+    summary: '手順を正しい順に並べて、評価・改善までの一連の流れを作る',
+    takeaway:
+      '問題解決は「課題把握 → 調査 → 立案 → 実行 → 評価・改善」の順。実行したら終わりではなく、評価して改善する。',
+    questionId: 'q-soc-10',
+  },
+  {
+    id: 'slander-response',
+    fieldId: 'society',
+    title: 'SNSでの中傷に、どう動く？',
+    summary: '対応のしかたを切り替えて、状況を悪化させない行動を確かめる',
+    takeaway:
+      '中傷を見つけたら、URL・日時・内容を記録し、運営者への通報や大人への相談につなげる。仕返しや拡散は被害を広げる。',
+    questionId: 'q-soc-12',
+  },
 
   /* ---------- ネットワーク ---------- */
   {
@@ -257,6 +293,33 @@ export const LABS: Lab[] = [
       'NAT（NAPT）は、プライベートIPとポートをグローバルIPのポートに対応づけ、1つのIPを複数台で共有する。',
     questionId: 'q-net-17',
   },
+  {
+    id: 'protocol-roles',
+    fieldId: 'network',
+    title: '用途に合うプロトコルを選ぶ',
+    summary: '用途を切り替えて、使われるプロトコルの対応を確かめる',
+    takeaway:
+      'HTTP はWebページの取得、SMTP はメールの送信、DNS は名前解決、DHCP はIPアドレスの自動割り当てに使う。',
+    questionId: 'q-net-9',
+  },
+  {
+    id: 'attack-cards',
+    fieldId: 'network',
+    title: '攻撃の手口に、名前をつける',
+    summary: '手口の説明を選んで、フィッシングやDoSなどの名前と結びつける',
+    takeaway:
+      'フィッシングは偽サイトで情報を盗み、DoS攻撃は大量のリクエストで停止させ、中間者攻撃は途中で盗聴・改ざんし、総当たり攻撃はパスワードを1つずつ試す。',
+    questionId: 'q-net-15',
+  },
+  {
+    id: 'wifi-choice',
+    fieldId: 'network',
+    title: '公衆無線LANの暗号化を選ぶ',
+    summary: '暗号化の方式を変えて、安全に使える条件を比べる',
+    takeaway:
+      '公衆無線LANでは暗号化方式を確認する。WPA2・WPA3は使え、古いWEPや暗号化なしが危ない。',
+    questionId: 'q-net-18',
+  },
 
   /* ---------- プログラミング ---------- */
   {
@@ -364,6 +427,51 @@ export const LABS: Lab[] = [
     takeaway: '選択ソートは、残りの範囲から最小値を選んで先頭と交換する。パスごとに整列済みの部分が増える。',
     questionId: 'q-pro-10',
   },
+  {
+    id: 'linear-search',
+    fieldId: 'programming',
+    title: '逐次探索で、先頭から1個ずつ比べる',
+    summary: '探す値の位置を変えて、比較回数が変わる様子を見る',
+    takeaway:
+      '逐次探索は先頭から1個ずつ比べる。位置によっては1回で見つかることも、n回かかることもある（平均 n/2 回）。並べ替えは不要。',
+    questionId: 'q-pro-8',
+  },
+  {
+    id: 'insertion-sort',
+    fieldId: 'programming',
+    title: '挿入ソートで、正しい位置へ入れる',
+    summary: 'パスを進めて、整列済みの部分へ値が挿入される様子を見る',
+    takeaway:
+      '挿入ソートは「右の値を、左の整列済み部分の正しい位置に入れる」を繰り返す。2番目の値1を挿入し終えた時点では 1, 3, 4, 1, 5 になる。',
+    questionId: 'q-pro-11',
+  },
+  {
+    id: 'five-parts',
+    fieldId: 'programming',
+    title: 'コンピュータの五大装置を選ぶ',
+    summary: '候補から装置を選んで、五大装置を揃える',
+    takeaway:
+      '五大装置は入力・出力・記憶・制御・演算。制御装置と演算装置を合わせてCPUと呼ぶ。通信装置は含まれない。',
+    questionId: 'q-pro-13',
+  },
+  {
+    id: 'queue-sim',
+    fieldId: 'programming',
+    title: '待ち行列のシミュレーションをくり返す',
+    summary: '対応時間を変えて、並ぶ人数の最大値の分布が動く様子を見る',
+    takeaway:
+      'シミュレーションは確率的なので1回の結果では断定できない。くり返して傾向を読む。対応時間を短くすると最大待ち人数は小さい側へ移動する。',
+    questionId: 'q-pro-17',
+  },
+  {
+    id: 'algorithm-notation',
+    fieldId: 'programming',
+    title: '処理の手順を表す方法を選ぶ',
+    summary: '表し方を切り替えて、アルゴリズムの表現方法を確かめる',
+    takeaway:
+      'アルゴリズムはフローチャート・疑似言語・プログラム言語などで表す。帳簿のような記録とは区別する。',
+    questionId: 'q-pro-18',
+  },
 
   /* ---------- データ活用 ---------- */
   {
@@ -470,6 +578,51 @@ export const LABS: Lab[] = [
     summary: '伝えたいことを切り替えて、向くグラフを確かめる',
     takeaway: '割合は円・帯、時系列は折れ線、分布はヒストグラム、2変数の関係は散布図。目的に合う形を選ぶ。',
     questionId: 'q-dat-14',
+  },
+  {
+    id: 'class-assign',
+    fieldId: 'data',
+    title: '階級の区切りをずらすと、どこに入るかが変わる',
+    summary: '区切りを動かして、値の階級への割り当てと度数を見る',
+    takeaway:
+      'ヒストグラムは連続した値を階級に分け、各区間の度数を棒の高さで表したグラフ。区切り方で度数の見え方が変わる。',
+    questionId: 'q-dat-12',
+  },
+  {
+    id: 'analysis-steps',
+    fieldId: 'data',
+    title: 'データ分析の流れを組み立てる',
+    summary: '手順を正しい順に並べて、分析の進め方を作る',
+    takeaway:
+      '分析は「仮説 → 収集・整理 → 分析 → 解釈・結論」の流れ。結果が仮説と合わなければ、条件や仮説を見直して再検討する。',
+    questionId: 'q-dat-13',
+  },
+  {
+    id: 'causation-check',
+    fieldId: 'data',
+    title: '正の相関から、読めることはどこまで？',
+    summary: '散布図を見て、相関に対する考察の当否を判定する',
+    takeaway:
+      '相関は「同じ方向に動く」ことを示すだけ。因果の向きの逆や、両方に影響する第3の要因も検討して初めて妥当な考察になる。',
+    questionId: 'q-dat-15',
+  },
+  {
+    id: 'pivot-table',
+    fieldId: 'data',
+    title: 'ピボットテーブルで、見出しを入れ替える',
+    summary: '行と列の見出しを入れ替えて、集計表の読み方を変える',
+    takeaway:
+      'ピボットテーブルは行と列の見出しを選んで合計・平均・度数などを集計する表。同じデータを違う角度から読める。',
+    questionId: 'q-dat-16',
+  },
+  {
+    id: 'time-trend',
+    fieldId: 'data',
+    title: '時系列データで、前の月との差を読む',
+    summary: '見る月を動かして、隣接する期間どうしの増減を比べる',
+    takeaway:
+      '時系列データは時間順に並んだ値の列。折れ線グラフで全体の傾向を読み、隣接する期間の差から変化を考察する。',
+    questionId: 'q-dat-18',
   },
 ]
 

@@ -41,7 +41,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     captchaToken?: unknown
   }
 
-  if (typeof questionId !== 'string' || questionId.length === 0 || questionId.length > 64) {
+  // 問題IDは q-<分野>-<番号> の形式のみ保存する（見知らぬ文字列の混入を防ぐ）
+  if (typeof questionId !== 'string' || !/^q-(soc|net|pro|dat)-\d{1,3}$/.test(questionId)) {
     return json({ error: '問題IDが正しくありません。' }, 400)
   }
   if (!isCategory(category)) {

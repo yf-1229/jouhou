@@ -24,6 +24,10 @@ import {
   PatentTermLab,
   SurveyDesignLab,
   TapTargetLab,
+  SlanderResponseLab,
+  SolveStepsLab,
+  SystemPartsLab,
+  UseRightsLab,
 } from './societyLabs'
 import {
   BinaryConvertLab,
@@ -39,6 +43,9 @@ import {
   ProtocolStackLab,
   SubnetLab,
   TransferTimeLab,
+  WifiChoiceLab,
+  ProtocolRolesLab,
+  AttackCardsLab,
 } from './networkLabs'
 import {
   ArrayIndexLab,
@@ -53,6 +60,11 @@ import {
   SelectionSortLab,
   SumLoopLab,
   SwapLab,
+  LinearSearchLab,
+  InsertionSortLab,
+  FivePartsLab,
+  QueueSimLab,
+  AlgorithmNotationLab,
 } from './programmingLabs'
 import {
   BoxPlotLab,
@@ -67,6 +79,11 @@ import {
   ScaleLevelLab,
   SqlLab,
   StandardDeviationLab,
+  ClassAssignLab,
+  AnalysisStepsLab,
+  CausationCheckLab,
+  PivotTableLab,
+  TimeTrendLab,
 } from './dataLabs'
 
 export const LAB_COMPONENTS: Record<string, FC> = {
@@ -84,6 +101,10 @@ export const LAB_COMPONENTS: Record<string, FC> = {
   resolution: ResolutionLab,
   'patent-term': PatentTermLab,
   'survey-design': SurveyDesignLab,
+  'use-rights': UseRightsLab,
+  'system-parts': SystemPartsLab,
+  'solve-steps': SolveStepsLab,
+  'slander-response': SlanderResponseLab,
   'packet-loss': PacketLossLab,
   caesar: CaesarLab,
   'bit-states': BitStatesLab,
@@ -99,6 +120,9 @@ export const LAB_COMPONENTS: Record<string, FC> = {
   'digital-signature': DigitalSignatureLab,
   mfa: MfaLab,
   nat: NatLab,
+  'protocol-roles': ProtocolRolesLab,
+  'attack-cards': AttackCardsLab,
+  'wifi-choice': WifiChoiceLab,
   'search-race': SearchRaceLab,
   'sum-loop': SumLoopLab,
   'branch-grade': BranchLab,
@@ -112,6 +136,11 @@ export const LAB_COMPONENTS: Record<string, FC> = {
   matrix: MatrixLab,
   'binary-search-steps': BinarySearchStepsLab,
   'selection-sort': SelectionSortLab,
+  'linear-search': LinearSearchLab,
+  'insertion-sort': InsertionSortLab,
+  'five-parts': FivePartsLab,
+  'queue-sim': QueueSimLab,
+  'algorithm-notation': AlgorithmNotationLab,
   'mean-median': MeanMedianLab,
   histogram: HistogramLab,
   correlation: CorrelationLab,
@@ -125,4 +154,9 @@ export const LAB_COMPONENTS: Record<string, FC> = {
   'primary-key': PrimaryKeyLab,
   sql: SqlLab,
   'chart-choice': ChartChoiceLab,
+  'class-assign': ClassAssignLab,
+  'analysis-steps': AnalysisStepsLab,
+  'causation-check': CausationCheckLab,
+  'pivot-table': PivotTableLab,
+  'time-trend': TimeTrendLab,
 }
