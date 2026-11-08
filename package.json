@@ -13,6 +13,7 @@
     "questions:build": "tsx scripts/build-questions.ts",
     "questions:check": "tsx scripts/build-questions.ts --check",
     "app:build": "VITE_REPORTS_ENABLED=false npm run build && cap sync",
+    "app:assets": "node scripts/generate-app-assets.mjs && capacitor-assets generate --android --ios --iconBackgroundColor \"#007aff\" --splashBackgroundColor \"#ffffff\" --splashBackgroundColorDark \"#1c1c1e\"",
     "app:android": "npm run app:build && cap open android",
     "app:ios": "npm run app:build && cap open ios",
     "app:run:android": "npm run app:build && cap run android",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@capacitor/android": "^8.6.0",
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.0",
     "@capacitor/ios": "^8.6.0",
     "@cloudflare/workers-types": "^5.20261022.1",

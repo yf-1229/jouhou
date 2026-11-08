@@ -28,6 +28,7 @@ npm run questions:build # question.md → src/content/questions.ts を再生成
 npm run questions:check # question.md と questions.ts の一致を確認（差分あれば終了コード1）
 npm run check:functions # Pages Functions の型チェック
 npm run app:build       # アプリ用にビルド（通報機能なし）して Capacitor へ同期
+npm run app:assets     # アプリアイコン・スプラッシュを生成（assets/ → 各プラットフォームの解像度へ）
 npm run app:android     # Android Studio で開く（npm run app:build を含む）
 npm run app:ios         # Xcode で開く（Mac が必要。npm run app:build を含む）
 ```
@@ -80,6 +81,7 @@ npx wrangler pages dev dist                                    # Functions + 静
 - `npm run app:build` で「通報機能なし」のビルドを作って `dist/` をネイティブ側へコピーする（`VITE_REPORTS_ENABLED=false`。Pages Functions はアプリ内では動かないため、GitHub Pages と同じ扱い）
 - Android: `npm run app:android`（Android Studio が開く。`npm run app:run:android` でエミュレータ・実機へ）
 - iOS: `npm run app:ios`（要Mac。`npm run app:run:ios` でシミュレータ・実機へ）
+- アプリアイコン・スプラッシュ: `npm run app:assets` で生成。ソースは `assets/`（`scripts/generate-app-assets.mjs` がSVGからPNGを作り、`@capacitor/assets` が各解像度へ展開。ダークモードのスプラッシュにも対応）
 - ネイティブプロジェクト（`android/` `ios/`）はリポジトリで管理する。ビルド成果物は `.gitignore` で除外済み
 - ストア提出時の署名（Android のリリースキーストア、iOS の証明書）はローカルで管理し、コミットしない
 - アプリ内の学習記録は Web View の localStorage に保存される（ブラウザ版とは別管理）。設定画面のエクスポート／インポートで持ち出せる
