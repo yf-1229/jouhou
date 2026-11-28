@@ -828,6 +828,128 @@ button.cell:active {
   transform-origin: center;
 }
 
+/* --- 立体（CSS 3D）図解: 視点を回して理解する（Canvas不使用・実機でも動く） --- */
+
+.scene3d {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  perspective: 900px;
+}
+
+.scene3dBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.scene3dHint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-secondary-label);
+  text-align: center;
+}
+
+/* 回転ステージ。rot0〜rot7 で45度ずつ視点が回る（transitionは240ms以内） */
+.stage3d {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  transition: transform var(--motion-step) var(--ease-emphasized);
+}
+
+.rot0 {
+  transform: rotateX(-12deg) rotateY(0deg);
+}
+
+.rot1 {
+  transform: rotateX(-12deg) rotateY(45deg);
+}
+
+.rot2 {
+  transform: rotateX(-12deg) rotateY(90deg);
+}
+
+.rot3 {
+  transform: rotateX(-12deg) rotateY(135deg);
+}
+
+.rot4 {
+  transform: rotateX(-12deg) rotateY(180deg);
+}
+
+.rot5 {
+  transform: rotateX(-12deg) rotateY(225deg);
+}
+
+.rot6 {
+  transform: rotateX(-12deg) rotateY(270deg);
+}
+
+.rot7 {
+  transform: rotateX(-12deg) rotateY(315deg);
+}
+
+/* 立体の面。左端50%・上端50%を中心に置き、face*3d でどの面に貼るかを決める */
+.face3d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 128px;
+  height: 96px;
+  margin: -48px 0 0 -64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-card);
+  text-align: center;
+  backface-visibility: hidden;
+  transition:
+    background-color var(--motion-step) var(--ease-emphasized),
+    border-color var(--motion-step) var(--ease-emphasized);
+}
+
+.face3dOn {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint);
+}
+
+.face3dTitle {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-label);
+}
+
+.face3dSub {
+  font-size: 0.6875rem;
+  color: var(--color-secondary-label);
+}
+
+/* 幅128pxの面を一辺64pxの立方体に貼る */
+.faceFront3d {
+  transform: rotateY(0deg) translateZ(64px);
+}
+
+.faceBack3d {
+  transform: rotateY(180deg) translateZ(64px);
+}
+
+.faceRight3d {
+  transform: rotateY(90deg) translateZ(64px);
+}
+
+.faceLeft3d {
+  transform: rotateY(-90deg) translateZ(64px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .fadeIn,
@@ -846,7 +968,9 @@ button.cell:active {
   .btn,
   .cell,
   .barFill,
-  .stepDot {
+  .stepDot,
+  .stage3d,
+  .face3d {
     transition: none;
   }
 }
