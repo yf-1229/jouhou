@@ -138,6 +138,15 @@ git diff --check
 5. **インラインstyle 29件**
    - すべて動的な値（幅%、transform、条件付き色）。静的指定は移行済み
 
+### 立体（3D）アニメーション: `Scene3D`
+
+- `parts.tsx` の `Scene3D` が CSS 3D transforms（`perspective` + `rotateX/rotateY`）で図解を立体的に傾けて見せる
+- `tiltX` / `tiltY`（度）を渡す。角度の変更は 220ms で補間、初回マウントで240msの入りアニメーション（`enter`）
+- `prefers-reduced-motion: reduce` では入りアニメーション・補間なし（即時に最終状態）
+- 傾きは見た目の演出。データや読み取り方は変わらない旨を図解側の `Note` で必ず補足する
+- 使用例: `DatFig2` / `DatFig3`（「立体の角度」スライダー 0〜30°）
+- 新しい依存ライブラリなし（Canvas不使用・SVG+DOMの制約を維持）
+
 ---
 
 ## 既知の注意点・制約

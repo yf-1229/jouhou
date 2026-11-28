@@ -828,6 +828,35 @@ button.cell:active {
   transform-origin: center;
 }
 
+/* ---------- 立体（3D）シーン ---------- */
+
+.scene3d {
+  perspective: 900px;
+  perspective-origin: 50% 42%;
+}
+
+.scene3dPlane {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-origin: 50% 60%;
+  transition: transform var(--motion-step) var(--ease-emphasized);
+}
+
+.scene3dEnter {
+  animation: figSceneTilt var(--motion-draw) var(--ease-emphasized) backwards;
+}
+
+@keyframes figSceneTilt {
+  from {
+    transform: rotateX(calc(var(--tilt-x, 0deg) + 14deg)) rotateY(var(--tilt-y, 0deg));
+    opacity: 0;
+  }
+  to {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .fadeIn,
@@ -836,7 +865,8 @@ button.cell:active {
   .barGrowDown,
   .cellPulse,
   .pop,
-  .popSvg {
+  .popSvg,
+  .scene3dEnter {
     animation: none;
   }
   .draw {
@@ -846,7 +876,8 @@ button.cell:active {
   .btn,
   .cell,
   .barFill,
-  .stepDot {
+  .stepDot,
+  .scene3dPlane {
     transition: none;
   }
 }
