@@ -21,6 +21,7 @@ import {
   Note,
   OKINK,
   Readout,
+  Scene3D,
   TINT,
   View,
   Btn,
@@ -799,49 +800,59 @@ export function ProFig12() {
 
 /* ---------- q-pro-13: 五大装置 ---------- */
 
-const DEV5 = [
-  { k: '入力装置', ex: 'キーボード・マウス' },
-  { k: '記憶装置', ex: '主記憶（メモリ）と補助記憶（SSDなど）' },
-  { k: '演算装置', ex: '計算・比較をするCPUの中心部' },
-  { k: '制御装置', ex: 'プログラムの進行を管理するCPUの部分' },
-  { k: '出力装置', ex: 'ディスプレイ・プリンタ' },
-]
+/* 面のキー → 3D面の向き（左=入力、奥=記憶、手前=CPU、右=出力） */
+const DEV5_FACES = [
+  { key: 'input', face: 'faceLeft3d', title: '入力装置', sub: 'キーボード・マウス' },
+  { key: 'memory', face: 'faceBack3d', title: '記憶装置', sub: '主記憶・補助記憶' },
+  { key: 'cpu', face: 'faceFront3d', title: '演算+制御', sub: 'CPUの中の2装置' },
+  { key: 'output', face: 'faceRight3d', title: '出力装置', sub: 'ディスプレイ・プリンタ' },
+] as const
+
+const DEV5_STEPS = [
+  { key: 'input', label: '入力', text: '入力装置が、キーボードやマウスの操作をデータとして取り込む' },
+  { key: 'memory', label: '記憶', text: '記憶装置が、取り込んだデータとプログラムを主記憶に置く' },
+  { key: 'cpu', label: 'CPU', text: '制御装置が「次に何をするか」を指示し、演算装置が計算・比較を行う' },
+  { key: 'output', label: '出力', text: '出力装置が、できあがった結果をディスプレイなどに表示する' },
+] as const
 
 export function ProFig13() {
-  const [sel, setSel] = useState(2)
+  const { step, playing, next, prev, reset, toggle } = useStepPlayer(DEV5_STEPS.length)
+  const active = DEV5_STEPS[step].key
   return (
-    <FigShell title="図解: コンピュータは 5つの装置でできている" status={`${DEV5[sel].k} の役割: ${DEV5[sel].ex}`}>
-      <Canvas label="入力 → 記憶（演算・制御）→ 出力。四角を選ぶと役割がわかる" interactive>
-        <svg viewBox="0 0 320 134" className={styles.svg}>
-          <GBox x={10} y={56} w={62} h={30} text="入力装置" fs={11} bold={sel === 0} fill={sel === 0 ? ACCENT : TINT} ink={sel === 0 ? '#fff' : MUTED} />
-          <GBox x={122} y={56} w={76} h={30} text="記憶装置" fs={11} bold={sel === 1} fill={sel === 1 ? ACCENT : TINT} ink={sel === 1 ? '#fff' : MUTED} />
-          <GBox x={122} y={12} w={76} h={26} text="演算装置" fs={11} bold={sel === 2} fill={sel === 2 ? ACCENT : TINT} ink={sel === 2 ? '#fff' : MUTED} />
-          <GBox x={122} y={100} w={76} h={26} text="制御装置" fs={11} bold={sel === 3} fill={sel === 3 ? ACCENT : TINT} ink={sel === 3 ? '#fff' : MUTED} />
-          <GBox x={248} y={56} w={62} h={30} text="出力装置" fs={11} bold={sel === 4} fill={sel === 4 ? ACCENT : TINT} ink={sel === 4 ? '#fff' : MUTED} />
-          <GArrow x1={74} y1={71} x2={120} y2={71} stroke={MUTED} />
-          <GArrow x1={194} y1={71} x2={246} y2={71} stroke={MUTED} />
-          <GArrow x1={160} y1={54} x2={160} y2={40} stroke={MUTED} />
-          <GArrow x1={160} y1={88} x2={160} y2={98} stroke={MUTED} />
-          {[
-            { i: 0, cx: 41, cy: 71 },
-            { i: 1, cx: 160, cy: 71 },
-            { i: 2, cx: 160, cy: 25 },
-            { i: 3, cx: 160, cy: 113 },
-            { i: 4, cx: 279, cy: 71 },
-          ].map((h) => (
-            <circle
-              key={h.i}
-              cx={h.cx}
-              cy={h.cy}
-              r={22}
-              fill="transparent"
-              {...svgButton(`${DEV5[h.i].k}を選ぶ`, () => setSel(h.i), sel === h.i)}
-            />
+    <FigureFrame
+      title="図解: コンピュータは 5 つの装置でできている"
+      badge="立体図解"
+      status={`ステップ${step + 1}（${DEV5_STEPS[step].label}）: ${DEV5_STEPS[step].text}`}
+      step={step}
+      total={DEV5_STEPS.length}
+      playing={playing}
+      onPrev={prev}
+      onNext={next}
+      onReset={reset}
+      onPlayToggle={toggle}
+    >
+      <Canvas label="入力 → 記憶 → CPU（演算・制御）→ 出力。立体を回して全部の面を見られる" interactive>
+        <Scene3D
+          label="五大装置の立体図。ボタンで視点を回すと、入力・記憶・CPU・出力のつながりが見える"
+          hint="視点を回すと、左の入力・奥の記憶・手前のCPU・右の出力が同じ1台の中につながっているとわかる"
+        >
+          {DEV5_FACES.map((f) => (
+            <div
+              key={f.key}
+              className={`${styles.face3d} ${styles[f.face]} ${active === f.key ? styles.face3dOn : ''}`}
+              aria-current={active === f.key ? 'step' : undefined}
+            >
+              <span className={styles.face3dTitle}>{f.title}</span>
+              <span className={styles.face3dSub}>{f.sub}</span>
+              {f.key === 'cpu' && <span className={styles.face3dSub}>（合わせてCPUとなる）</span>}
+            </div>
           ))}
-        </svg>
+        </Scene3D>
       </Canvas>
-      <Note>演算装置と制御装置を合わせたものがCPU。矢印はデータの流れを表す。情報システムの「5要素」とは別の概念。</Note>
-    </FigShell>
+      <Note>
+        演算装置と制御装置を合わせたものがCPU。データは「入力 → 記憶 → CPU → 出力」の順に流れ、記憶とCPUの間を行き来する。情報システムの「5要素」とは別の概念。
+      </Note>
+    </FigureFrame>
   )
 }
 
