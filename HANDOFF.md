@@ -193,3 +193,11 @@ SVGはコンテナ幅に合わせて拡大縮小されるため、
 ### 未対応
 
 - [ ] SVG内クリック要素のタッチ領域44px（上記「既知の負債」）
+
+## 3Dアニメ図解（three.js）— 2026-10-24 追加
+
+- `src/figures/figure3d.tsx` に共通基盤 `Figure3D`（WebGLレンダラの生成・ResizeObserverによる追従・prefers-reduced-motionでは静止画1枚・WebGL無効環境では代替文言）と、シーンのレジストリ `THREE_FIGURES`（問題ID → 3Dシーン）を用意。ここに追加すればどの問題にも3D解説を紐付けられる。
+- three.js は `Figure3D` 内で dynamic import のみ（型以外の静的importなし）。3Dタブを選んだときにだけ別チャンク（約750KB / gzip 190KB）が読み込まれる。
+- `src/figures/index.tsx` の `QuestionFigure` が `THREE_FIGURES` に登録された問題に「図解／3D」の Segmented 切り替えを付け、既存SVG図解はそのまま残る（SSRテスト・アクセシビリティの規約も踏襲）。
+- 適用済み: q-net-1（256通りの2進カウンタ・キューブフィールド）、q-net-11（パケットが経路分岐して順不同到着→再組立）、q-soc-18（1画素＝RGB3層×8ビットの分解アニメ）。
+- `npm run check:figures` の対象に `figure3d.tsx` を追加済み。テストは `tests/figures.test.ts` に3Dの整合性・切替UIのSSR検証を追加。
