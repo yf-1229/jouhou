@@ -828,13 +828,13 @@ button.cell:active {
   transform-origin: center;
 }
 
-/* --- 立体（CSS 3D）図解: 視点を回して理解する（Canvas不使用・実機でも動く） --- */
-
+/* --- 立体（CSS 3D）図解 --- */
 .scene3d {
   display: flex;
   flex-direction: column;
   gap: 8px;
   perspective: 900px;
+  perspective-origin: 50% 42%;
 }
 
 .scene3dBar {
@@ -950,6 +950,30 @@ button.cell:active {
   transform: rotateY(-90deg) translateZ(64px);
 }
 
+/* ---------- 立体（3D）シーン ---------- */
+
+.scene3dPlane {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-origin: 50% 60%;
+  transition: transform var(--motion-step) var(--ease-emphasized);
+}
+
+.scene3dEnter {
+  animation: figSceneTilt var(--motion-draw) var(--ease-emphasized) backwards;
+}
+
+@keyframes figSceneTilt {
+  from {
+    transform: rotateX(calc(var(--tilt-x, 0deg) + 14deg)) rotateY(var(--tilt-y, 0deg));
+    opacity: 0;
+  }
+  to {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .fadeIn,
@@ -958,7 +982,8 @@ button.cell:active {
   .barGrowDown,
   .cellPulse,
   .pop,
-  .popSvg {
+  .popSvg,
+  .scene3dEnter {
     animation: none;
   }
   .draw {
@@ -970,7 +995,8 @@ button.cell:active {
   .barFill,
   .stepDot,
   .stage3d,
-  .face3d {
+  .face3d,
+  .scene3dPlane {
     transition: none;
   }
 }

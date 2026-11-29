@@ -19,6 +19,7 @@ import {
   OK,
   OKINK,
   Readout,
+  TiltedScene3D,
   TINT,
   View,
   Btn,
@@ -167,6 +168,7 @@ const D2_SCORES = [64, 58, 70, 66, 74]
 
 export function DatFig2() {
   const [from, setFrom] = useState<0 | 50>(50)
+  const [tilt, setTilt] = useState(18)
   const y = (v: number) => 10 + (100 - v) * (96 / (100 - from))
   const x = (i: number) => 46 + i * 62
   return (
@@ -188,8 +190,18 @@ export function DatFig2() {
         ]}
         onChange={(v) => setFrom(Number(v) as 0 | 50)}
       />
-      <View label={`${from === 0 ? '0点' : '50点'}始まりで描いた折れ線グラフ`}>
-        <svg viewBox="0 0 320 134" className={styles.svg}>
+      <Slider
+        label="立体の角度"
+        value={tilt}
+        min={0}
+        max={30}
+        step={2}
+        onChange={setTilt}
+        fmt={(v) => `${v}°`}
+      />
+      <TiltedScene3D tiltX={-8} tiltY={tilt}>
+        <View label={`${from === 0 ? '0点' : '50点'}始まりで描いた折れ線グラフ`}>
+          <svg viewBox="0 0 320 134" className={styles.svg}>
           <line x1={42} y1={8} x2={42} y2={106} stroke={BORDER} />
           <line x1={42} y1={106} x2={310} y2={106} stroke={BORDER} />
           {[from, (from + 100) / 2, 100].map((tk) => (
@@ -209,9 +221,10 @@ export function DatFig2() {
               {i + 1}回
             </text>
           ))}
-        </svg>
-      </View>
-      <Note>縦軸を0以外で始めること自体は「悪い」ことではない。ただし増減の見え方が変わるので、軸の範囲を必ず読む。</Note>
+          </svg>
+        </View>
+      </TiltedScene3D>
+      <Note>縦軸を0以外で始めること自体は「悪い」ことではない。ただし増減の見え方が変わるので、軸の範囲を必ず読む。立体の角度を変えても、データそのものと正しい読み方は変わらない。</Note>
     </FigShell>
   )
 }
@@ -228,6 +241,7 @@ const D3_COUNTS: { v: number; n: number }[] = [
 
 export function DatFig3() {
   const [pick, setPick] = useState(1) /* 選択しているデータの位置 */
+  const [tilt, setTilt] = useState(18)
   const v = D3_VALUES[pick]
   const count = D3_COUNTS.find((c) => c.v === v)?.n ?? 0
   const maxCount = Math.max(...D3_COUNTS.map((c) => c.n))
@@ -243,8 +257,18 @@ export function DatFig3() {
           </Btn>
         ))}
       </div>
-      <View label="値ごとの度数を棒で並べる">
-        <svg viewBox="0 0 320 98" className={styles.svg}>
+      <Slider
+        label="立体の角度"
+        value={tilt}
+        min={0}
+        max={30}
+        step={2}
+        onChange={setTilt}
+        fmt={(v) => `${v}°`}
+      />
+      <TiltedScene3D tiltX={-8} tiltY={tilt}>
+        <View label="値ごとの度数を棒で並べる">
+          <svg viewBox="0 0 320 98" className={styles.svg}>
           <line x1={28} y1={80} x2={292} y2={80} stroke={BORDER} />
           {D3_COUNTS.map((c, i) => {
             const cx = 52 + i * 70
@@ -271,9 +295,10 @@ export function DatFig3() {
               </g>
             )
           })}
-        </svg>
-      </View>
-      <Note>最頻値は「もっとも多く現れる値」。値域は最大値でも最小値でもなく、その差。</Note>
+          </svg>
+        </View>
+      </TiltedScene3D>
+      <Note>最頻値は「もっとも多く現れる値」。値域は最大値でも最小値でもなく、その差。立体の角度は見た目の演出で、値や読み取り方は変わらない。</Note>
     </FigShell>
   )
 }

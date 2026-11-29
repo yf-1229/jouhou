@@ -201,6 +201,31 @@ export const View: FC<{ children: ReactNode; label: string }> = ({ children, lab
   <Canvas label={label}>{children}</Canvas>
 )
 
+/**
+ * 立体（3D）シーン。perspective を与え、tiltX / tiltY 度だけ傾けて表示する。
+ * - 角度の変更は 220ms でなめらかにつながる（reduced motion では即時）
+ * - enter のとき、初回マウントで「手前から倒れ込む」ような立体の入りアニメーション（240ms）を一度だけ再生する
+ * - 傾きは見た目の演出。データや読み取り方は変わらない点を図解側の注記で補足すること
+ */
+export const TiltedScene3D: FC<{
+  children: ReactNode
+  /** 縦方向の傾き（度）。正で手前が下がる */
+  tiltX?: number
+  /** 横方向の傾き（度） */
+  tiltY?: number
+  enter?: boolean
+  className?: string
+}> = ({ children, tiltX = 0, tiltY = 0, enter = true, className }) => (
+  <div className={`${styles.scene3d} ${className ?? ''}`}>
+    <div
+      className={`${styles.scene3dPlane} ${enter ? styles.scene3dEnter : ''}`}
+      style={{ '--tilt-x': `${tiltX}deg`, '--tilt-y': `${tiltY}deg` } as CSSProperties}
+    >
+      {children}
+    </div>
+  </div>
+)
+
 type BtnProps = {
   children: ReactNode
   onClick: () => void
