@@ -9,7 +9,7 @@
 - **Vite** + **React** + **TypeScript**（SPA。将来SSGを足せる構成）
 - **React Router**（URLベース遷移。問題ごとの図解は解説パネル内で `React.lazy` により遅延読込）
 - 状態管理は React 標準 + Context。入力保存は **localStorage**（JSON エクスポート／インポート必須実装）
-- スタイルは **CSS カスタムプロパティ + CSS Modules**、図解は **SVG + DOM**（Canvas不使用）。図解は共通パーツ `Scene3D` により CSS 3D transforms での立体アニメーション（視点の傾き）に対応
+- スタイルは **CSS カスタムプロパティ + CSS Modules**、図解は **SVG + DOM**（Canvas不使用）。図解は共通パーツ `Scene3D` により CSS 3D transforms での立体アニメーション（視点の傾き）に対応。一部の問題には **three.js** による3Dアニメ図解もあり（`src/figures/figure3d.tsx`。「図解／3Dアニメ」タブで切り替え。three.js は3Dアニメ選択時にだけ別チャンクで遅延読み込み）
 - コンテンツは zod でスキーマ検証（`npm test` / CI で必須項目の欠落を検出）
 - ホスティングは **Cloudflare Pages**（PRごとのプレビューURLを監修に利用）と **GitHub Pages**（暫定公開。通報機能なし）。PWA は `manifest.json` のみ、Service Worker は未導入
 - スマホアプリは **Capacitor**（`android/` `ios/` にネイティブプロジェクト。既存のビルド成果物 `dist/` をそのままネイティブのシェルで動かす。両ストア配布・オフライン動作）

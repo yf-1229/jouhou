@@ -1000,3 +1000,56 @@ button.cell:active {
     transition: none;
   }
 }
+
+/* --- 3Dアニメ図解（three.js） --- */
+
+.figureSwitch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.threeStage {
+  position: relative;
+  width: 100%;
+  height: clamp(200px, 46vw, 300px);
+}
+
+.threeCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.threeOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-secondary-label);
+  text-align: center;
+  pointer-events: none;
+}
+
+.threeRead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-secondary-label);
+  text-wrap: pretty;
+}
+
+.threeReadVal {
+  font-weight: 700;
+  color: var(--color-label);
+  font-variant-numeric: tabular-nums;
+}

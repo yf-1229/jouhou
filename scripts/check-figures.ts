@@ -16,7 +16,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 const FIGURE_DIR = path.resolve('src/figures')
-const FILES = ['society.tsx', 'network.tsx', 'programming.tsx', 'data.tsx', 'parts.tsx']
+const FILES = ['society.tsx', 'network.tsx', 'programming.tsx', 'data.tsx', 'parts.tsx', 'figure3d.tsx']
 const HTML_IN_SVG = /<(Calc|div|table|button|p|span)\b/
 
 type Warning = { file: string; line: number; text: string }
