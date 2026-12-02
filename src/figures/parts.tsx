@@ -4,7 +4,7 @@
  * - 操作部品は44px以上、状態は色＋テキスト（アクセシビリティ §は README 参照）
  * - 解説の動きは「控えめ」: 100〜240ms。reduced motion では即時表示
  */
-import { useId, type CSSProperties, type FC, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useState, type CSSProperties, type FC, type KeyboardEvent, type ReactNode } from 'react'
 import { useReducedMotion } from '@/lib/motion'
 import styles from './figures.module.css'
 
@@ -199,6 +199,31 @@ export const Canvas: FC<{
 /** 旧API（静的図向け）。新規は Canvas を使う */
 export const View: FC<{ children: ReactNode; label: string }> = ({ children, label }) => (
   <Canvas label={label}>{children}</Canvas>
+)
+
+/**
+ * 立体（3D）シーン。perspective を与え、tiltX / tiltY 度だけ傾けて表示する。
+ * - 角度の変更は 220ms でなめらかにつながる（reduced motion では即時）
+ * - enter のとき、初回マウントで「手前から倒れ込む」ような立体の入りアニメーション（240ms）を一度だけ再生する
+ * - 傾きは見た目の演出。データや読み取り方は変わらない点を図解側の注記で補足すること
+ */
+export const TiltedScene3D: FC<{
+  children: ReactNode
+  /** 縦方向の傾き（度）。正で手前が下がる */
+  tiltX?: number
+  /** 横方向の傾き（度） */
+  tiltY?: number
+  enter?: boolean
+  className?: string
+}> = ({ children, tiltX = 0, tiltY = 0, enter = true, className }) => (
+  <div className={`${styles.scene3d} ${className ?? ''}`}>
+    <div
+      className={`${styles.scene3dPlane} ${enter ? styles.scene3dEnter : ''}`}
+      style={{ '--tilt-x': `${tiltX}deg`, '--tilt-y': `${tiltY}deg` } as CSSProperties}
+    >
+      {children}
+    </div>
+  </div>
 )
 
 type BtnProps = {
@@ -410,6 +435,60 @@ export const BitGrid: FC<{
     />
   </div>
 )
+
+/* ---------- 立体（CSS 3D）図解 ---------- */
+
+/** 視点の候補。45度ずつ回る（8方向で一周） */
+const SCENE3D_ROTATIONS = 8
+
+/**
+ * 遠近感つきの回転ステージ。中に置いた .face3d の面を、ボタンで視点を回しながら読める。
+ * 自動回転は無限ループしない: ユーザーが止めるまで一定速度で回す（reduced motion では無効）。
+ */
+export const Scene3D: FC<{
+  label: string
+  children: ReactNode
+  hint?: string
+}> = ({ label, children, hint }) => {
+  const [rot, setRot] = useState(0)
+  const [spin, setSpin] = useState(false)
+  const reduced = useReducedMotion()
+
+  useEffect(() => {
+    if (!spin || reduced) return
+    const timer = window.setInterval(() => setRot((r) => (r + 1) % SCENE3D_ROTATIONS), 800)
+    return () => window.clearInterval(timer)
+  }, [spin, reduced])
+
+  const turn = (dir: 1 | -1) => {
+    setSpin(false)
+    setRot((r) => (r + dir + SCENE3D_ROTATIONS) % SCENE3D_ROTATIONS)
+  }
+
+  return (
+    <div className={styles.scene3d} role="group" aria-label={label}>
+      <div className={`${styles.stage3d} ${styles[`rot${rot}`]}`}>{children}</div>
+      <div className={styles.scene3dBar}>
+        <button type="button" className={styles.btn} onClick={() => turn(-1)}>
+          ↺ 視点を左へ
+        </button>
+        <button
+          type="button"
+          className={styles.btn}
+          onClick={() => setSpin((s) => !s)}
+          aria-pressed={spin}
+          disabled={reduced}
+        >
+          {spin ? '回転を止める' : '自動で回す'}
+        </button>
+        <button type="button" className={styles.btn} onClick={() => turn(1)}>
+          視点を右へ ↻
+        </button>
+      </div>
+      {hint && <p className={styles.scene3dHint}>{hint}</p>}
+    </div>
+  )
+}
 
 /* ---------- SVG ジオメトリ ---------- */
 
