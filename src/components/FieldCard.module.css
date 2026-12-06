@@ -6,7 +6,8 @@
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  padding: 14px;
+  box-shadow: var(--shadow-card);
+  padding: var(--card-padding);
   text-decoration: none;
   color: var(--color-label);
   transition: background 0.15s ease;
@@ -16,25 +17,27 @@
   background: var(--color-surface);
 }
 
+/* 分野色は「情報を運ぶ色」なので tint 面に置く。形は入れ子の 10px */
 .iconWrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  margin-bottom: 6px;
+  border-radius: var(--radius-nested);
+  margin-bottom: 8px;
 }
 
 .bar {
   width: 22px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .name {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
 }
 
 .short {
@@ -48,7 +51,7 @@
 }
 
 .footer {
-  margin-top: 8px;
+  margin-top: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -59,19 +62,21 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 2px 8px;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  padding: 2px 10px;
+  border: 1px solid transparent;
   border-radius: var(--radius-chip);
 }
 
 .stateIdle {
-  background: var(--color-surface);
+  background: var(--color-card);
+  border-color: var(--color-border);
   color: var(--color-secondary-label);
 }
 
 .stateActive {
-  background: var(--color-accent-tint);
+  background: var(--color-action-tint);
   color: var(--color-label);
 }
 

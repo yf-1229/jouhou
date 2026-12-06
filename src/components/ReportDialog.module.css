@@ -2,6 +2,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-card);
+  box-shadow: var(--shadow-pop);
   color: var(--color-label);
   padding: 0;
   width: min(460px, calc(100vw - 32px));
@@ -10,25 +11,26 @@
 }
 
 .dialog::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(10, 10, 10, 0.55);
 }
 
 .inner {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  gap: 12px;
+  padding: var(--card-padding);
 }
 
 .title {
-  font-size: 1.0625rem;
-  font-weight: 700;
+  font-size: var(--text-subheading);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
 .label {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   color: var(--color-secondary-label);
 }
 
@@ -41,35 +43,32 @@
 
 .cat {
   min-height: var(--tap-min);
-  padding: 6px 12px;
+  padding: 6px 14px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-chip);
   background: var(--color-card);
   color: var(--color-label);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   display: inline-flex;
   align-items: center;
 }
 
+/* 選択は色ではなく濃さで示す（accent は図解専用のため使わない） */
 .catOn {
-  border-color: var(--color-accent);
-  background: var(--color-accent-tint);
+  border-color: var(--color-label);
+  background: var(--color-action-tint);
 }
 
+/* 入力欄は系列どおり「塗り＋細線」。細線は 3:1 を満たす濃さにする */
 .textarea {
   font: inherit;
   color: var(--color-label);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 10px 12px;
+  background: var(--color-fill);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-chip);
+  padding: 12px 14px;
   width: 100%;
-  resize: vertical;
-  min-height: 96px;
-}
-
-.textarea {
   resize: vertical;
   min-height: 96px;
 }
@@ -83,7 +82,7 @@
 .done {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
   color: var(--color-success-ink);
 }
 
