@@ -1,23 +1,30 @@
-/* 共通UIパーツ（カード・チップ・セグメント・ボタンなど） */
+/* 共通UIパーツ（カード・チップ・セグメント・ボタンなど）
+   系列の「無彩色＋ヘアライン＋18/24px 角丸」に寄せる。操作色は --color-action。
+   --color-accent は図解専用なのでここでは使わない。 */
 
 .card {
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .cardPad {
-  padding: 16px;
+  padding: var(--card-padding);
 }
 
 .sectionTitle {
-  font-size: 1.0625rem;
+  font-size: var(--text-subheading);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
   margin: 8px 0 4px;
 }
 
+/* 系列の caption（12px / 字間 0.06em）を日本語ラベルに写す */
 .panelTitle {
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caption);
   color: var(--color-secondary-label);
 }
 
@@ -37,33 +44,35 @@
 .lead {
   color: var(--color-secondary-label);
   font-size: 0.9375rem;
+  line-height: 1.7;
 }
 
 .mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* --- チップ（分野・状態表示） --- */
+/* --- チップ（分野・状態表示）: 系列の outline バッジ --- */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
   line-height: 1.4;
   padding: 2px 10px;
   border-radius: var(--radius-chip);
   color: var(--color-label);
-  background: var(--color-surface);
+  background: var(--color-card);
   border: 1px solid var(--color-border);
 }
 
-/* --- セグメントボタン --- */
+/* --- セグメントボタン: 入れ子の面なので 10px。選択は色ではなく面とヘアラインで示す --- */
 .segmented {
   display: flex;
-  background: var(--color-surface);
+  background: var(--color-fill);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-nested);
   padding: 3px;
   gap: 3px;
   width: 100%;
@@ -72,10 +81,10 @@
 .segmentedItem {
   flex: 1;
   min-height: var(--tap-min);
-  padding: 4px 8px;
-  border-radius: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   line-height: 1.3;
   color: var(--color-secondary-label);
   display: inline-flex;
@@ -90,7 +99,7 @@
 .segmentedActive {
   background: var(--color-card);
   color: var(--color-label);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 0 0 1px var(--color-border);
 }
 
 /* --- ボタン --- */
@@ -100,12 +109,12 @@
   justify-content: center;
   gap: 6px;
   min-height: var(--tap-min);
-  padding: 10px 20px;
-  border-radius: 12px;
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
+  padding: 0 20px;
+  border-radius: var(--radius-chip);
+  background: var(--color-action);
+  color: var(--color-action-text);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-medium);
   text-decoration: none;
   transition: opacity 0.15s ease;
 }
@@ -115,19 +124,20 @@
   cursor: default;
 }
 
+/* 系列の outline ボタン: paper 面＋ヘアライン。canvas 上でも紙上でも同じ形で読める */
 .subtleBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: var(--tap-min);
-  padding: 10px 16px;
-  border-radius: 12px;
+  padding: 0 16px;
+  border-radius: var(--radius-chip);
   border: 1px solid var(--color-border);
   background: var(--color-card);
   color: var(--color-label);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   text-decoration: none;
 }
 
@@ -139,7 +149,6 @@
 .dangerBtn {
   composes: subtleBtn;
   color: var(--color-error-ink);
-  border-color: var(--color-error);
 }
 
 /* --- 行リンク --- */
@@ -149,11 +158,11 @@
   gap: 12px;
   width: 100%;
   min-height: var(--tap-min);
-  padding: 12px 14px;
+  padding: 14px 16px;
   text-decoration: none;
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-chip);
   transition: background 0.15s ease;
 }
 
@@ -167,7 +176,7 @@
 }
 
 .rowTitle {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   font-size: 0.9375rem;
 }
 
@@ -194,21 +203,22 @@
   padding: 24px 12px;
 }
 
-/* --- 注記 --- */
+/* --- 注記: 面は淡く、境界はヘアライン --- */
 .note {
   background: var(--color-warning-tint);
   color: var(--color-label);
-  border: 1px solid var(--color-warning);
-  border-radius: 10px;
-  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-nested);
+  padding: 12px;
   font-size: 0.875rem;
 }
 
 .info {
-  background: var(--color-accent-tint);
-  border: 1px solid var(--color-accent);
-  border-radius: 10px;
-  padding: 10px 12px;
+  background: var(--color-surface);
+  color: var(--color-label);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-nested);
+  padding: 12px;
   font-size: 0.875rem;
 }
 
@@ -232,14 +242,15 @@
   gap: 8px;
 }
 
-/* --- 固定ボタンの下バー --- */
+/* --- 固定ボタンの下バー（グラデーションは使わない: 面＋ヘアライン影） --- */
 .bottomBar {
   position: sticky;
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   z-index: 5;
   margin-top: 16px;
   padding: 8px 0;
-  background: linear-gradient(to top, var(--color-bg) 70%, transparent);
+  background: var(--color-bg);
+  box-shadow: 0 -1px 0 var(--color-border);
 }
 
 @media (min-width: 768px) {
@@ -264,7 +275,7 @@
 .labGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
+  gap: 12px;
   margin-top: 8px;
 }
 
@@ -276,14 +287,14 @@
   vertical-align: -2px;
 }
 
-/* --- 後で解くボタン --- */
+/* --- 後で解くボタン（円形はタップ領域を表すので例外） --- */
 .laterBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--tap-min);
   height: var(--tap-min);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   color: var(--color-secondary-label);
 }
 

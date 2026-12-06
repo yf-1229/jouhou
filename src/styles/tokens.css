@@ -1,31 +1,131 @@
-/*
- * デザイントークン（仕様書 §6）
- * - セマンティックな意味で命名する
- * - 分野識別色は状態色（成功/誤答/注意/アクセント）と別の色相にする
- * - ダークモード・reduced motion に対応
- */
+/* 系列トークン: branchead リポジトリ series/tokens.css（コピー）
+   値の変更は正本 → 各リポジトリの順。ここで先に変えない。
+   正本: https://github.com/yf-1229/branchead/blob/main/series/tokens.css
+   説明: https://github.com/yf-1229/branchead/blob/main/series/DESIGN.md
+
+   このファイルは二層になっている。
+   1) 上段 --bh-*: 系列の正本をそのままコピーした値（逸脱検出テストで一致を固定する）
+   2) 下段 --color-* など: jouhou の意味トークン。上段への別名にして、既存の参照箇所を
+      書き換えずに系列の値へ切り替える。
+   計画: docs/superpowers/plans/jouhou-branchead-ui.md */
+
 :root {
+  /* --- 系列トークン（正本のコピー） --- */
+  --bh-canvas: #f5f5f5;
+  --bh-paper: #ffffff;
+  --bh-surface-alt: #fafafa;
+  --bh-ink: #0a0a0a;
+  --bh-ink-soft: #171717;
+  --bh-mid: #737373;
+  --bh-hairline: #e5e5e5;
+  --bh-ember: #e7000b;
+
+  /* Geist は未バンドル。cross-origin で読み込まず、DESIGN.md の代替（日本語 → system-ui）に落とす */
+  --bh-font-sans: "Geist", "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", "Yu Gothic UI", Meiryo, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --bh-font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Mono",
+    Menlo, Consolas, monospace;
+
+  --bh-weight-regular: 400;
+  --bh-weight-medium: 500;
+  --bh-weight-semibold: 600;
+
+  --bh-text-caption: 12px;
+  --bh-leading-caption: 1.33;
+  --bh-tracking-caption: 0.06em;
+  --bh-text-body: 14px;
+  --bh-leading-body: 1.43;
+  --bh-text-body-lg: 16px;
+  --bh-leading-body-lg: 1.5;
+  --bh-text-subheading: 18px;
+  --bh-leading-subheading: 1.56;
+  --bh-text-heading-sm: 24px;
+  --bh-leading-heading-sm: 1.33;
+  --bh-tracking-heading-sm: -0.025em;
+  --bh-text-heading: 30px;
+  --bh-leading-heading: 1.2;
+  --bh-tracking-heading: -0.025em;
+  --bh-text-heading-lg: 36px;
+  --bh-leading-heading-lg: 1.11;
+  --bh-tracking-heading-lg: -0.025em;
+  --bh-text-display: 48px;
+  --bh-leading-display: 1.1;
+  --bh-tracking-display: -0.05em;
+
+  --bh-spacing: 4px;
+  --bh-spacing-4: 4px;
+  --bh-spacing-8: 8px;
+  --bh-spacing-12: 12px;
+  --bh-spacing-16: 16px;
+  --bh-spacing-20: 20px;
+  --bh-spacing-24: 24px;
+  --bh-spacing-48: 48px;
+  --bh-card-padding: 20px;
+  --bh-element-gap: 8px;
+
+  --bh-r-sm: 6px;
+  --bh-r-nested: 10px;
+  --bh-r-pill: 18px;
+  --bh-r-card: 24px;
+
+  --bh-shadow-card: 0 0 0 1px rgba(23, 23, 23, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1),
+    0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --bh-shadow-pop: 0 0 0 1px rgba(23, 23, 23, 0.05), 0 16px 40px -12px rgba(0, 0, 0, 0.18),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+
+  --bh-page-max: 1016px;
+
+  /* --- jouhou の意味トークン（系列への別名） --- */
   color-scheme: light dark;
 
-  /* タップ領域: HIG 44pt / Material 48dp */
+  /* タップ領域: HIG 44pt を系列のボタン高 36–40px より優先する */
   --tap-min: 44px;
 
-  /* タイポグラフィ: rem で OS の文字サイズ設定に追従 */
-  --font-stack: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  /* タイポグラフィ: rem で OS の文字サイズ設定に追従（本文 16px は系列の 14px より優先） */
+  --font-stack: var(--bh-font-sans);
+  --font-mono: var(--bh-font-mono);
   --font-body: 1rem;
   --line-height-body: 1.75;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --weight-medium: var(--bh-weight-medium);
+  --weight-semibold: var(--bh-weight-semibold);
+  --text-caption: var(--bh-text-caption);
+  --text-subheading: var(--bh-text-subheading);
+  --text-heading-sm: var(--bh-text-heading-sm);
+  --text-heading: var(--bh-text-heading);
+  --tracking-caption: var(--bh-tracking-caption);
+  --tracking-tight: var(--bh-tracking-heading);
 
-  /* 色（ライト） */
-  --color-bg: #ffffff;
-  --color-surface: #f2f2f7;
-  --color-card: #ffffff;
-  --color-border: #d1d1d6;
-  --color-label: #1c1c1e;
-  --color-secondary-label: #48484a;
+  /* 面: canvas → surface → paper の 3 段。境界はヘアラインで作る */
+  --color-bg: var(--bh-canvas);
+  --color-surface: var(--bh-surface-alt);
+  --color-card: var(--bh-paper);
+  --color-fill: var(--bh-canvas);
+  --color-border: var(--bh-hairline);
+  /* app 色: 入力欄の外形を 3:1（WCAG SC 1.4.11）にする。ヘアラインは 1.26:1 で届かない */
+  --color-line-strong: #8a8a8a;
+
+  /* 文字 */
+  --color-label: var(--bh-ink);
+  /* app 色: キャンバス上のミュート文字は AA が要る（--bh-mid は 4.35:1）。非テキストは --color-mid */
+  --color-secondary-label: #525252;
+  --color-mid: var(--bh-mid);
+
+  /* 操作色: 系列の塗り反転（light は ink-soft、dark は ink） */
+  --color-action: var(--bh-ink-soft);
+  --color-action-text: var(--bh-paper);
+  --color-action-tint: rgba(23, 23, 23, 0.06);
+  /* ロゴマークと破壊的操作だけに使う。装飾には使わない */
+  --color-ember: var(--bh-ember);
+
+  /* 半透明の面（バーは frosted paper として重ねる） */
+  --color-bar: rgba(255, 255, 255, 0.82);
+
+  /* 図解ハイライト: 系列に無い青。範囲外（src/figures, src/labs, 範囲外ページ）が
+     参照しており、SVG の強調塗りの上に白文字を置いているため今回の試行では据え置く。
+     シェルは --color-action を使い、この 2 つを操作色として使わない。 */
   --color-accent: #007aff;
   --color-accent-tint: rgba(0, 122, 255, 0.12);
-  --color-bar: rgba(255, 255, 255, 0.94);
 
   /* 状態色: 塗り用と文字用(ink)を分ける。文字はコントラスト比4.5:1以上を維持 */
   --color-success: #34c759;
@@ -48,10 +148,20 @@
   --field-data: #d63a8f;
   --field-data-tint: rgba(214, 58, 143, 0.13);
 
-  /* レイアウト */
+  /* 形: 6 / 10 / 18 / 24px だけ。50% は円形のタップ領域と状態ドットの例外 */
+  --radius-card: var(--bh-r-card);
+  --radius-chip: var(--bh-r-pill);
+  --radius-nested: var(--bh-r-nested);
+  --radius-sm: var(--bh-r-sm);
+  --radius-round: 50%;
+  --shadow-card: var(--bh-shadow-card);
+  --shadow-pop: var(--bh-shadow-pop);
+  --card-padding: var(--bh-card-padding);
+  --element-gap: var(--bh-element-gap);
+
+  /* レイアウト: 1 カラム前提なので系列の 1016px ではなく 860px を維持する */
+  --app-max: 860px;
   --tabbar-h: 54px;
-  --radius-card: 12px;
-  --radius-chip: 999px;
 
   /* モーション: 解説図解は「控えめ」。300msを超えない */
   --motion-fast: 100ms;
@@ -77,15 +187,23 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-bg: #1c1c1e;
-    --color-surface: #2c2c2e;
-    --color-card: #2c2c2e;
-    --color-border: #48484a;
-    --color-label: #f2f2f7;
-    --color-secondary-label: #aeaeb2;
+    --bh-canvas: #0a0a0a;
+    --bh-paper: #171717;
+    --bh-surface-alt: #1f1f1f;
+    --bh-ink: #fafafa;
+    --bh-ink-soft: #ededed;
+    --bh-mid: #a3a3a3;
+    --bh-hairline: rgba(255, 255, 255, 0.2);
+
+    --color-line-strong: rgba(255, 255, 255, 0.45);
+    --color-secondary-label: var(--bh-mid);
+    --color-action: var(--bh-ink);
+    --color-action-text: var(--bh-canvas);
+    --color-action-tint: rgba(250, 250, 250, 0.1);
+    --color-bar: rgba(23, 23, 23, 0.82);
+
     --color-accent: #0a84ff;
     --color-accent-tint: rgba(10, 132, 255, 0.2);
-    --color-bar: rgba(28, 28, 30, 0.94);
 
     --color-success: #30d158;
     --color-success-ink: #63e57f;
@@ -111,15 +229,23 @@
 /* 設定画面での明示的なダーク指定 */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #1c1c1e;
-  --color-surface: #2c2c2e;
-  --color-card: #2c2c2e;
-  --color-border: #48484a;
-  --color-label: #f2f2f7;
-  --color-secondary-label: #aeaeb2;
+  --bh-canvas: #0a0a0a;
+  --bh-paper: #171717;
+  --bh-surface-alt: #1f1f1f;
+  --bh-ink: #fafafa;
+  --bh-ink-soft: #ededed;
+  --bh-mid: #a3a3a3;
+  --bh-hairline: rgba(255, 255, 255, 0.2);
+
+  --color-line-strong: rgba(255, 255, 255, 0.45);
+  --color-secondary-label: var(--bh-mid);
+  --color-action: var(--bh-ink);
+  --color-action-text: var(--bh-canvas);
+  --color-action-tint: rgba(250, 250, 250, 0.1);
+  --color-bar: rgba(23, 23, 23, 0.82);
+
   --color-accent: #0a84ff;
   --color-accent-tint: rgba(10, 132, 255, 0.2);
-  --color-bar: rgba(28, 28, 30, 0.94);
 
   --color-success: #30d158;
   --color-success-ink: #63e57f;

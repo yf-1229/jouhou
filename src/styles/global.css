@@ -18,21 +18,40 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 見出しは 600。大きい字ほど字間を詰める（系列の字階の考え方だけを写す） */
 h1,
 h2,
 h3,
 h4 {
   margin: 0;
   line-height: 1.4;
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+  letter-spacing: var(--tracking-tight);
+}
+
+h3,
+h4 {
+  font-weight: var(--weight-semibold);
 }
 
 p {
   margin: 0;
 }
 
+/* 操作色を無彩色にしたので、素のリンクは下線で判別する */
 a {
   color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:not([class]) {
+  text-decoration: underline;
 }
 
 button {
@@ -44,8 +63,17 @@ button {
   cursor: pointer;
 }
 
-input {
+input,
+textarea,
+select {
   font: inherit;
+  color: inherit;
+  caret-color: var(--color-label);
+}
+
+::placeholder {
+  color: var(--color-secondary-label);
+  opacity: 1;
 }
 
 ul,
@@ -60,10 +88,11 @@ pre {
   font-family: var(--font-mono);
 }
 
+/* フォーカスは ink のリング（accent は図解専用にしたため使わない） */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-label);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 /* アニメーション停止時も内容が理解できる設計にする */

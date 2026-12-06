@@ -1,10 +1,11 @@
+/* 系列の「frosted paper」: 半透明の paper＋backdrop blur＋下端ヘアライン */
 .bar {
   position: sticky;
   top: 0;
   z-index: 20;
   background: var(--color-bar);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -13,18 +14,19 @@
   align-items: center;
   gap: 4px;
   min-height: 52px;
-  max-width: 860px;
+  max-width: var(--app-max);
   margin: 0 auto;
   padding: 0 8px;
 }
 
+/* 円形はタップ領域を表すので角丸スケールの例外 */
 .back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--tap-min);
   height: var(--tap-min);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   color: var(--color-label);
   flex-shrink: 0;
 }
@@ -37,7 +39,10 @@
 .title {
   flex: 1;
   min-width: 0;
-  font-size: 1.0625rem;
+  font-size: var(--text-subheading);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-tight);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

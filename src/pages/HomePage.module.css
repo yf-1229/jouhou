@@ -1,14 +1,16 @@
+/* トップ画面。系列のトーン（無彩色＋ヘアライン＋24px 角丸）で組む */
 .page {
   padding-top: 12px;
 }
 
+/* 円形はタップ領域を表すので角丸スケールの例外 */
 .gear {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--tap-min);
   height: var(--tap-min);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   color: var(--color-label);
 }
 
@@ -23,12 +25,14 @@
   margin: 2px 0 0;
 }
 
+/* 系列に青が無いので、リンクは下線と太さで判別する */
 .more {
   flex: none;
-  color: var(--color-accent);
+  color: var(--color-label);
   font-size: 0.8125rem;
-  font-weight: 700;
-  text-decoration: none;
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
@@ -38,26 +42,30 @@
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .todayLink {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 14px;
+  gap: 10px;
+  padding: var(--card-padding);
   text-decoration: none;
 }
 
 .todayText {
-  font-weight: 600;
-  font-size: 0.9375rem;
+  font-weight: var(--weight-semibold);
+  font-size: 1rem;
+  line-height: 1.6;
   white-space: pre-line;
 }
 
 .todayCta {
-  color: var(--color-accent);
+  color: var(--color-label);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   align-self: flex-end;
 }
