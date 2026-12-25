@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { TopAppBar } from '@/components/TopAppBar'
 import { CheckIcon } from '@/components/Icons'
 import { Figure } from '@/components/Figures'
@@ -6,6 +6,7 @@ import { getField } from '@/lib/fields'
 import { terms } from '@/content/terms'
 import { useStore } from '@/lib/store'
 import { usePageTitle } from '@/lib/usePageTitle'
+import NotFoundPage from './NotFoundPage'
 import ui from '@/styles/ui.module.css'
 import s from './TermDetailPage.module.css'
 
@@ -14,11 +15,12 @@ type Confidence = 'known' | 'unsure'
 export default function TermDetailPage() {
   const { termId } = useParams()
   const term = termId ? terms.find((t) => t.id === termId) : undefined
-  usePageTitle(term?.name)
+  /* 不明なIDでは NotFoundPage を返す（親のエフェクトが後に実行されるためタイトルを揃える） */
+  usePageTitle(term?.name ?? 'ページが見つかりません')
 
   const { store, reviewTerm } = useStore()
 
-  if (!term) return <Navigate to="/terms" replace />
+  if (!term) return <NotFoundPage />
   const field = getField(term.fieldId)!
   const review = store.termReviews[term.id]
   const related = term.related

@@ -154,6 +154,25 @@ export function rleEncode(text: string): RleResult {
   return { encoded, original: text.length, compressed: encoded.length }
 }
 
+/** ランレングス圧縮の実験で使える文字数の上限 */
+export const RLE_MAX_LENGTH = 24
+
+/**
+ * RLE実験の入力を「A–Zと空白・最大24文字」に整える。
+ * 小文字は大文字に変換し、対象外の文字の除去数と上限超過による切り捨て数も返す
+ * （除去・切り捨てを無言で行わず、利用者に通知するため）。
+ */
+export function sanitizeRleInput(raw: string): { text: string; removed: number; truncated: number } {
+  const upper = raw.toUpperCase()
+  const filtered = upper.replace(/[^A-Z ]/g, '')
+  const text = filtered.slice(0, RLE_MAX_LENGTH)
+  return {
+    text,
+    removed: upper.length - filtered.length,
+    truncated: filtered.length - text.length,
+  }
+}
+
 export function soundBytes(rateKhz: number, bits: number, seconds: number): number {
   return (rateKhz * 1000 * bits * seconds) / 8
 }

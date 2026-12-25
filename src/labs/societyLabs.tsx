@@ -12,7 +12,9 @@ import {
   isInfoSystemElement,
   nyquistOk,
   quotationOk,
+  RLE_MAX_LENGTH,
   rleEncode,
+  sanitizeRleInput,
   slanderResponseOk,
   SOLVE_STEPS,
   soundBytes,
@@ -142,8 +144,19 @@ export function SamplingSizeLab() {
 
 export function RleLab() {
   const [text, setText] = useState('AAAAABBBCCDAA')
+  const [notice, setNotice] = useState<string | null>(null)
   const result = rleEncode(text)
   const saved = result.original > 0 ? (1 - result.compressed / result.original) * 100 : 0
+
+  /* 対象外の文字の除去・上限超過の切り捨てが発生したら、その場で知らせる（Issue #7） */
+  const handleInput = (raw: string) => {
+    const { text: next, removed, truncated } = sanitizeRleInput(raw)
+    setText(next)
+    const messages: string[] = []
+    if (removed > 0) messages.push('A–Zと空白以外の文字は使えないため、取り除きました。')
+    if (truncated > 0) messages.push(`入力は最大${RLE_MAX_LENGTH}文字までです。それ以降は切り捨てました。`)
+    setNotice(messages.length > 0 ? messages.join('') : null)
+  }
 
   return (
     <FigureFrame
@@ -158,19 +171,23 @@ export function RleLab() {
     >
       <div className={s.field}>
         <label className={s.fieldLabel} htmlFor="rle-input">
-          圧縮する文字（A–Zと空白）
+          圧縮する文字（A–Zと空白のみ・最大{RLE_MAX_LENGTH}文字）
         </label>
         <input
           id="rle-input"
           className={s.input}
           value={text}
-          maxLength={24}
           autoCapitalize="characters"
           autoComplete="off"
           spellCheck={false}
           placeholder="AAAAABBBCCDAA"
-          onChange={(e) => setText(e.target.value.toUpperCase().replace(/[^A-Z ]/g, '').slice(0, 24))}
+          onChange={(e) => handleInput(e.target.value)}
         />
+        {notice && (
+          <p className={s.fieldNotice} role="status">
+            {notice}
+          </p>
+        )}
       </div>
       <Canvas label="元の文字列とランレングス符号" interactive>
         <div className={s.cipherGroup}>

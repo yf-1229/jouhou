@@ -1,17 +1,19 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { TopAppBar } from '@/components/TopAppBar'
 import { LabCard } from '@/components/LabCard'
 import { getField } from '@/lib/fields'
 import { labsByField } from '@/labs'
 import { terms } from '@/content/terms'
 import { usePageTitle } from '@/lib/usePageTitle'
+import NotFoundPage from './NotFoundPage'
 import ui from '@/styles/ui.module.css'
 import s from './FieldDetailPage.module.css'
 
 export default function FieldDetailPage() {
   const { fieldId } = useParams()
-  usePageTitle(getField(fieldId ?? '')?.name)
-  if (!fieldId || !getField(fieldId)) return <Navigate to="/fields" replace />
+  /* 不明なIDでは NotFoundPage を返す（親のエフェクトが後に実行されるためタイトルを揃える） */
+  usePageTitle(getField(fieldId ?? '')?.name ?? 'ページが見つかりません')
+  if (!fieldId || !getField(fieldId)) return <NotFoundPage />
   const field = getField(fieldId)!
   const fieldTerms = terms.filter((t) => t.fieldId === fieldId)
   const fieldLabs = labsByField(fieldId)

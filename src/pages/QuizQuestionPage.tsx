@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { TopAppBar } from '@/components/TopAppBar'
 import { CheckIcon, CrossIcon, CircleIcon, StarIcon, FlagIcon } from '@/components/Icons'
 import { ReportDialog } from '@/components/ReportDialog'
@@ -9,6 +9,7 @@ import { nextQuestionId } from '@/lib/nextQuestion'
 import { useStore } from '@/lib/store'
 import { questionById } from '@/content/questions'
 import { usePageTitle } from '@/lib/usePageTitle'
+import NotFoundPage from './NotFoundPage'
 import ui from '@/styles/ui.module.css'
 import s from './QuizQuestionPage.module.css'
 
@@ -24,8 +25,18 @@ function scrollToRef(el: HTMLElement | null) {
 
 export default function QuizQuestionPage() {
   const { id } = useParams()
+  /* 問題IDを key にして本体を再マウントする。
+     「すぐに次の問題を解く」は同じルートのままパラメータだけ変わるため、
+     key がないと前の問題の選択・判定状態が次問の描画に混ざる（Issue #5）。 */
+  return <QuizQuestionContent key={id ?? ''} />
+}
+
+function QuizQuestionContent() {
+  const { id } = useParams()
   const q = id ? questionById(id) : undefined
-  usePageTitle(q ? '問題' : undefined)
+  /* 不明なIDでは NotFoundPage を返す。子の usePageTitle より親のエフェクトが後に実行されるため、
+     ここで同じタイトルを指定しておく */
+  usePageTitle(q ? '問題' : 'ページが見つかりません')
 
   const { store, later, toggleLater, recordAttempt } = useStore()
   const [selected, setSelected] = useState<number | null>(null)
@@ -37,22 +48,18 @@ export default function QuizQuestionPage() {
   const expBtnRef = useRef<HTMLButtonElement>(null)
   const reduceMotion = useReducedMotion()
 
-  /* 「すぐに次の問題を解く」で同じ画面コンポーネントのまま問題を切り替えるので、
-     選択・結果・解説・報告フォームを初期化し、ページ先頭へ戻す */
+  /* 問題が切り替わると本体が再マウントされる（選択・結果・解説・報告フォームは初期状態）ので、
+     ページ先頭へ戻すだけにする */
   useEffect(() => {
-    setSelected(null)
-    setResult(null)
-    setShowExp(false)
-    setReportOpen(false)
     window.scrollTo(0, 0)
-  }, [id])
+  }, [])
 
   /* 回答後はフィードバックへフォーカスを移し、読み上げとキーボード操作の起点にする */
   useEffect(() => {
     if (result != null) feedbackRef.current?.focus({ preventScroll: true })
   }, [result])
 
-  if (!q) return <Navigate to="/quiz" replace />
+  if (!q) return <NotFoundPage />
 
   const field = FIELDS.find((f) => f.id === q.fieldId)!
   const isLater = later.includes(q.id)

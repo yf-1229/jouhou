@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/AppLayout'
 import HomePage from './pages/HomePage'
 import FieldsPage from './pages/FieldsPage'
@@ -12,6 +12,7 @@ import TermDetailPage from './pages/TermDetailPage'
 import RecordsPage from './pages/RecordsPage'
 import SettingsPage from './pages/SettingsPage'
 import AdminPage from './pages/AdminPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 /** 開発時だけ使う図解ギャラリー。本番ビルドではルートごと無効化する */
 const DevFiguresPage = lazy(() => import('./pages/DevFiguresPage'))
@@ -38,7 +39,7 @@ export default function App() {
           <Route path="/records" element={<RecordsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           {import.meta.env.DEV && <Route path="/dev/figures" element={<DevFiguresPage />} />}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </Suspense>

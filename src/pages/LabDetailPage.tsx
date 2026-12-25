@@ -1,21 +1,23 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { TopAppBar } from '@/components/TopAppBar'
 import { getField } from '@/lib/fields'
 import { questionById } from '@/content/questions'
 import { labById } from '@/labs'
 import { LAB_COMPONENTS } from '@/labs/components'
 import { usePageTitle } from '@/lib/usePageTitle'
+import NotFoundPage from './NotFoundPage'
 import ui from '@/styles/ui.module.css'
 import s from './LabDetailPage.module.css'
 
 export default function LabDetailPage() {
   const { labId } = useParams()
   const lab = labId ? labById(labId) : undefined
-  usePageTitle(lab?.title ?? '実験')
+  /* 不明なIDでは NotFoundPage を返す（親のエフェクトが後に実行されるためタイトルを揃える） */
+  usePageTitle(lab?.title ?? 'ページが見つかりません')
 
-  if (!lab) return <Navigate to="/labs" replace />
+  if (!lab) return <NotFoundPage />
   const LabBody = LAB_COMPONENTS[lab.id]
-  if (!LabBody) return <Navigate to="/labs" replace />
+  if (!LabBody) return <NotFoundPage />
   const field = getField(lab.fieldId)
   const question = questionById(lab.questionId)
 

@@ -41,8 +41,10 @@ import {
   quotationOk,
   quantile,
   queueTrial,
+  RLE_MAX_LENGTH,
   rleEncode,
   rollDice,
+  sanitizeRleInput,
   seededRng,
   selectionSortPasses,
   simulatePackets,
@@ -153,6 +155,24 @@ describe('色・圧縮・音の計算', () => {
     })
     expect(rleEncode('')).toEqual({ encoded: '', original: 0, compressed: 0 })
     expect(rleEncode('AB').compressed).toBeGreaterThan(2)
+  })
+
+  it('RLEの入力はA–Zと空白・最大24文字に整え、除去と切り捨てを数える', () => {
+    // 対象外の文字（日本語・数字・記号）は除去され、その数が返る
+    expect(sanitizeRleInput('abcあいう123')).toEqual({ text: 'ABC', removed: 6, truncated: 0 })
+    // 小文字は除去ではなく大文字に変換される
+    expect(sanitizeRleInput('aBc')).toEqual({ text: 'ABC', removed: 0, truncated: 0 })
+    // 上限を超えた分は切り捨てられ、その数が返る
+    const long = 'A'.repeat(RLE_MAX_LENGTH + 10)
+    expect(sanitizeRleInput(long)).toEqual({ text: 'A'.repeat(RLE_MAX_LENGTH), removed: 0, truncated: 10 })
+    // 除去と切り捨てが同時に起きることもある
+    const both = 'A'.repeat(RLE_MAX_LENGTH + 5) + 'あいう'
+    expect(sanitizeRleInput(both)).toEqual({
+      text: 'A'.repeat(RLE_MAX_LENGTH),
+      removed: 3,
+      truncated: 5,
+    })
+    expect(sanitizeRleInput('')).toEqual({ text: '', removed: 0, truncated: 0 })
   })
 
   it('音のデータ量をバイトで返す', () => {
@@ -313,6 +333,11 @@ describe('実験の一覧', () => {
       expect(html, `${lab.id} に実験タイトルがない`).toContain('<h3')
       expect(html, `${lab.id} に結果表示がない`).toContain('role="status"')
     }
+  })
+
+  it('RLE実験は入力ルール（A–Zと空白・最大24文字）をラベルに明示する（Issue #7）', () => {
+    const html = renderToStaticMarkup(createElement(LAB_COMPONENTS['rle']!))
+    expect(html).toContain('A–Zと空白のみ・最大24文字')
   })
 
   it('今日の実験は一覧から選ばれる', () => {

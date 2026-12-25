@@ -84,6 +84,16 @@
   outline-offset: 2px;
 }
 
+/* 入力の除去・切り捨てを知らせる通知（Issue #7） */
+.fieldNotice {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--color-warning-tint);
+  color: var(--color-warning-ink);
+  font-size: 0.8125rem;
+}
+
 .cipherGroup {
   display: flex;
   flex-direction: column;
