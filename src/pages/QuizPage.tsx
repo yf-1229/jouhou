@@ -4,6 +4,7 @@ import { Segmented } from '@/components/Segmented'
 import { StarIcon } from '@/components/Icons'
 import { FIELDS, isFieldId } from '@/lib/fields'
 import { useStore } from '@/lib/store'
+import { filterQuestions, latestAttemptMap, statusCounts, type StatusFilter } from '@/lib/quizFilter'
 import { questions } from '@/content/questions'
 import { usePageTitle } from '@/lib/usePageTitle'
 import ui from '@/styles/ui.module.css'
@@ -26,6 +27,18 @@ const DIFF_OPTIONS: readonly { value: DiffFilter; label: string }[] = [
 
 const DIFF_LABEL: Record<number, string> = { 1: '★', 2: '★★', 3: '★★★' }
 
+const STATUS_OPTIONS: readonly { value: StatusFilter; label: (c: { unanswered: number; wrong: number }) => string }[] = [
+  { value: 'all', label: () => 'すべて' },
+  { value: 'unanswered', label: (c) => `未回答だけ（${c.unanswered}）` },
+  { value: 'wrong', label: (c) => `間違えた問題だけ（${c.wrong}）` },
+]
+
+const EMPTY_MESSAGE: Record<StatusFilter, string> = {
+  all: '条件に合う問題がありません',
+  unanswered: '未回答の問題はありません。すべて解き終えました',
+  wrong: '間違えた問題はありません。この調子で進めましょう',
+}
+
 export default function QuizPage() {
   usePageTitle('演習')
   const [params, setParams] = useSearchParams()
@@ -33,10 +46,12 @@ export default function QuizPage() {
 
   const rawField = params.get('field') ?? 'all'
   const rawDiff = params.get('diff') ?? 'all'
+  const rawStatus = params.get('status') ?? 'all'
   const field: FieldFilter = isFieldId(rawField) ? (rawField as FieldFilter) : 'all'
   const diff: DiffFilter = ['1', '2', '3'].includes(rawDiff) ? (rawDiff as DiffFilter) : 'all'
+  const status: StatusFilter = ['unanswered', 'wrong'].includes(rawStatus) ? (rawStatus as StatusFilter) : 'all'
 
-  const setFilter = (key: 'field' | 'diff', value: string) => {
+  const setFilter = (key: 'field' | 'diff' | 'status', value: string) => {
     const next = new URLSearchParams(params)
     if (value === 'all') next.delete(key)
     else next.set(key, value)
@@ -44,12 +59,10 @@ export default function QuizPage() {
   }
 
   /* 最新の解答結果 */
-  const latest = new Map<string, boolean>()
-  for (const a of store.attempts) latest.set(a.questionId, a.correct)
+  const latest = latestAttemptMap(store.attempts)
+  const counts = statusCounts(questions, latest)
 
-  const filtered = questions.filter(
-    (q) => (field === 'all' || q.fieldId === field) && (diff === 'all' || q.difficulty === Number(diff)),
-  )
+  const filtered = filterQuestions(questions, { field, diff: diff === 'all' ? 'all' : Number(diff) as 1 | 2 | 3, status }, latest)
   /* 「後で解く」を先に表示 */
   const sorted = [...filtered].sort((a, b) => {
     const la = later.includes(a.id) ? 0 : 1
@@ -84,8 +97,20 @@ export default function QuizPage() {
           />
         </div>
 
+        <div className={ui.stack}>
+          <span className={ui.panelTitle} id="quiz-status-filter">
+            記録で絞り込む
+          </span>
+          <Segmented
+            label="記録フィルタ"
+            value={status}
+            options={STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label(counts) }))}
+            onChange={(v) => setFilter('status', v)}
+          />
+        </div>
+
         <p className={ui.lead} aria-live="polite">
-          {sorted.length === 0 ? '条件に合う問題がありません' : `${sorted.length}問あります`}
+          {sorted.length === 0 ? EMPTY_MESSAGE[status] : `${sorted.length}問あります`}
         </p>
 
         <div className={ui.stack}>

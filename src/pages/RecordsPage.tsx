@@ -5,6 +5,8 @@ import { StreakCard } from '@/components/StreakCard'
 import { pickTodaysQuestion, attemptedTodayIds } from '@/lib/today'
 import { FIELDS } from '@/lib/fields'
 import { useStore, fieldAccuracy } from '@/lib/store'
+import { latestAttemptMap, statusCounts } from '@/lib/quizFilter'
+import { questions } from '@/content/questions'
 import { terms } from '@/content/terms'
 import { usePageTitle } from '@/lib/usePageTitle'
 import ui from '@/styles/ui.module.css'
@@ -42,6 +44,9 @@ export default function RecordsPage() {
   const activeDays = days.filter((d) => d.count > 0).length
 
   const acc = fieldAccuracy(store)
+
+  /* 最新が不正解の問題数（復習導線用） */
+  const wrongCount = statusCounts(questions, latestAttemptMap(store.attempts)).wrong
 
   const unsureTerms = Object.entries(store.termReviews)
     .filter(([, r]) => r.confidence === 'unsure')
@@ -88,6 +93,15 @@ export default function RecordsPage() {
           {Object.values(acc).every((a) => a.total === 0) && (
             <p className={ui.lead}>まだ記録がありません。演習を解くとここに表示されます。</p>
           )}
+        </section>
+
+        <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="rec-review">
+          <h2 className={ui.sectionTitle} id="rec-review">
+            復習
+          </h2>
+          <Link to="/quiz?status=wrong" className={ui.primaryBtn}>
+            間違えた問題を復習する（{wrongCount}問）
+          </Link>
         </section>
 
         <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="rec-unsure">
