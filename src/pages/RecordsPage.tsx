@@ -6,6 +6,8 @@ import { pickTodaysQuestion, attemptedTodayIds } from '@/lib/today'
 import { FIELDS } from '@/lib/fields'
 import { useStore, fieldAccuracy } from '@/lib/store'
 import { latestAttemptMap, statusCounts } from '@/lib/quizFilter'
+import { dueQuestions } from '@/lib/spacedRepetition'
+import { todayJst } from '@/lib/dates'
 import { questions } from '@/content/questions'
 import { terms } from '@/content/terms'
 import { usePageTitle } from '@/lib/usePageTitle'
@@ -47,6 +49,9 @@ export default function RecordsPage() {
 
   /* 最新が不正解の問題数（復習導線用） */
   const wrongCount = statusCounts(questions, latestAttemptMap(store.attempts)).wrong
+
+  /* 今日の復習キュー（間隔反復で期限が来た問題）の件数 */
+  const dueCount = dueQuestions(questions, store.reviews, todayJst()).length
 
   const unsureTerms = Object.entries(store.termReviews)
     .filter(([, r]) => r.confidence === 'unsure')
@@ -99,9 +104,14 @@ export default function RecordsPage() {
           <h2 className={ui.sectionTitle} id="rec-review">
             復習
           </h2>
-          <Link to="/quiz?status=wrong" className={ui.primaryBtn}>
-            間違えた問題を復習する（{wrongCount}問）
-          </Link>
+          <div className={ui.stack}>
+            <Link to="/quiz?status=due" className={ui.primaryBtn}>
+              今日の復習を解く（{dueCount}問）
+            </Link>
+            <Link to="/quiz?status=wrong" className={ui.primaryBtn}>
+              間違えた問題を復習する（{wrongCount}問）
+            </Link>
+          </div>
         </section>
 
         <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="rec-unsure">

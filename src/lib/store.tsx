@@ -16,6 +16,7 @@ import {
 } from 'react'
 import { calcStreak, todayJst } from './dates'
 import { FIELD_IDS, isFieldId } from './fields'
+import { nextReviewState, reviewStateSchema, type ReviewState } from './spacedRepetition'
 
 /* ---------- スキーマ ---------- */
 
@@ -42,12 +43,15 @@ export const storeSchema = z.object({
   sessions: z.array(sessionSchema),
   attempts: z.array(attemptSchema),
   termReviews: z.record(termReviewSchema),
+  /** 間隔反復の復習状態（Issue #11）。旧形式の記録には無いため default で補う（後方互換） */
+  reviews: z.record(reviewStateSchema).default({}),
 })
 
 export type Store = z.infer<typeof storeSchema>
 export type Session = z.infer<typeof sessionSchema>
 export type Attempt = z.infer<typeof attemptSchema>
 export type TermReview = z.infer<typeof termReviewSchema>
+export type { ReviewState }
 
 export const settingsSchema = z.object({
   theme: z.enum(['system', 'light', 'dark']),
@@ -66,7 +70,7 @@ export function emptyStore(): Store {
   return storeSchema.parse({ schemaVersion: 1, sessions: [], attempts: [], termReviews: {} })
 }
 
-function load<T>(key: string, schema: z.ZodType<T>, fallback: T): T {
+function load<T>(key: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>, fallback: T): T {
   try {
     const raw = localStorage.getItem(key)
     if (raw == null) return fallback
@@ -153,7 +157,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       } else {
         sessions.push({ date, fieldId, correct: correct ? 1 : 0, total: 1 })
       }
-      return { ...prev, attempts: [...prev.attempts, attempt], sessions }
+      /* 間隔反復: 解答のたびに次回出題日を更新する（Issue #11） */
+      const reviews = {
+        ...prev.reviews,
+        [questionId]: nextReviewState(prev.reviews[questionId], correct, date),
+      }
+      return { ...prev, attempts: [...prev.attempts, attempt], sessions, reviews }
     })
   }, [])
 
