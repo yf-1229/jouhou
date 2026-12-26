@@ -69,3 +69,11 @@
   text-underline-offset: 3px;
   align-self: flex-end;
 }
+
+/* 復習0件の日の控えめな1行表示（見出しは立てない） */
+.todayEmpty {
+  margin: 0;
+  color: var(--color-secondary-label);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
