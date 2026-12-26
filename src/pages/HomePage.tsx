@@ -8,7 +8,9 @@ import { FIELDS } from '@/lib/fields'
 import { LABS, labsByField, pickTodaysLab } from '@/labs'
 import { useStore, fieldProgress } from '@/lib/store'
 import { pickTodaysQuestion, attemptedTodayIds } from '@/lib/today'
-import { questionsByField } from '@/content/questions'
+import { dueQuestions } from '@/lib/spacedRepetition'
+import { todayJst } from '@/lib/dates'
+import { questions, questionsByField } from '@/content/questions'
 import { usePageTitle } from '@/lib/usePageTitle'
 import ui from '@/styles/ui.module.css'
 import s from './HomePage.module.css'
@@ -18,6 +20,8 @@ export default function HomePage() {
   const { store, streak, todayActive } = useStore()
   const todays = pickTodaysQuestion(attemptedTodayIds(store.attempts))
   const todaysLab = pickTodaysLab()
+  /* 今日の復習（間隔反復で期限が来た問題）の件数 */
+  const dueCount = dueQuestions(questions, store.reviews, todayJst()).length
   const homeLabs = [
     todaysLab,
     ...FIELDS.filter((field) => field.id !== todaysLab.fieldId)
@@ -56,6 +60,24 @@ export default function HomePage() {
         </section>
 
         <StreakCard streak={streak} todayActive={todayActive} ctaTo={`/quiz/${todays.id}`} />
+
+        <section aria-labelledby="home-review">
+          <h2 className={ui.sectionTitle} id="home-review">
+            今日の復習
+          </h2>
+          {dueCount > 0 ? (
+            <div className={s.todayCard}>
+              <Link to="/quiz?status=due" className={s.todayLink}>
+                <span className={s.todayText}>今日の復習 {dueCount}問</span>
+                <span className={s.todayCta} aria-hidden="true">
+                  復習する →
+                </span>
+              </Link>
+            </div>
+          ) : (
+            <p className={ui.lead}>今日の復習はありません。問題を解くと間隔を空けて再出題されます。</p>
+          )}
+        </section>
 
         <section aria-labelledby="home-today">
           <h2 className={ui.sectionTitle} id="home-today">

@@ -5,6 +5,8 @@ import { StarIcon } from '@/components/Icons'
 import { FIELDS, isFieldId } from '@/lib/fields'
 import { useStore } from '@/lib/store'
 import { filterQuestions, latestAttemptMap, statusCounts, type StatusFilter } from '@/lib/quizFilter'
+import { dueQuestionIds, dueQuestions } from '@/lib/spacedRepetition'
+import { todayJst } from '@/lib/dates'
 import { questions } from '@/content/questions'
 import { usePageTitle } from '@/lib/usePageTitle'
 import ui from '@/styles/ui.module.css'
@@ -27,16 +29,21 @@ const DIFF_OPTIONS: readonly { value: DiffFilter; label: string }[] = [
 
 const DIFF_LABEL: Record<number, string> = { 1: '★', 2: '★★', 3: '★★★' }
 
-const STATUS_OPTIONS: readonly { value: StatusFilter; label: (c: { unanswered: number; wrong: number }) => string }[] = [
+const STATUS_OPTIONS: readonly {
+  value: StatusFilter
+  label: (c: { unanswered: number; wrong: number; due: number }) => string
+}[] = [
   { value: 'all', label: () => 'すべて' },
   { value: 'unanswered', label: (c) => `未回答だけ（${c.unanswered}）` },
   { value: 'wrong', label: (c) => `間違えた問題だけ（${c.wrong}）` },
+  { value: 'due', label: (c) => `今日の復習（${c.due}）` },
 ]
 
 const EMPTY_MESSAGE: Record<StatusFilter, string> = {
   all: '条件に合う問題がありません',
   unanswered: '未回答の問題はありません。すべて解き終えました',
   wrong: '間違えた問題はありません。この調子で進めましょう',
+  due: '今日の復習はありません。問題を解くと間隔を空けて再出題されます',
 }
 
 export default function QuizPage() {
@@ -49,7 +56,7 @@ export default function QuizPage() {
   const rawStatus = params.get('status') ?? 'all'
   const field: FieldFilter = isFieldId(rawField) ? (rawField as FieldFilter) : 'all'
   const diff: DiffFilter = ['1', '2', '3'].includes(rawDiff) ? (rawDiff as DiffFilter) : 'all'
-  const status: StatusFilter = ['unanswered', 'wrong'].includes(rawStatus) ? (rawStatus as StatusFilter) : 'all'
+  const status: StatusFilter = ['unanswered', 'wrong', 'due'].includes(rawStatus) ? (rawStatus as StatusFilter) : 'all'
 
   const setFilter = (key: 'field' | 'diff' | 'status', value: string) => {
     const next = new URLSearchParams(params)
@@ -58,11 +65,13 @@ export default function QuizPage() {
     setParams(next, { replace: true })
   }
 
-  /* 最新の解答結果 */
+  /* 最新の解答結果 + 今日の復習キュー（間隔反復の期限が来た問題） */
   const latest = latestAttemptMap(store.attempts)
-  const counts = statusCounts(questions, latest)
+  const today = todayJst()
+  const dueIds = dueQuestionIds(store.reviews, today)
+  const counts = { ...statusCounts(questions, latest), due: dueQuestions(questions, store.reviews, today).length }
 
-  const filtered = filterQuestions(questions, { field, diff: diff === 'all' ? 'all' : Number(diff) as 1 | 2 | 3, status }, latest)
+  const filtered = filterQuestions(questions, { field, diff: diff === 'all' ? 'all' : Number(diff) as 1 | 2 | 3, status }, latest, dueIds)
   /* 「後で解く」を先に表示 */
   const sorted = [...filtered].sort((a, b) => {
     const la = later.includes(a.id) ? 0 : 1
