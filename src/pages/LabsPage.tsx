@@ -2,12 +2,14 @@ import { TopAppBar } from '@/components/TopAppBar'
 import { LabCard } from '@/components/LabCard'
 import { FIELDS } from '@/lib/fields'
 import { LABS, labsByField, pickTodaysLab } from '@/labs'
+import { useStore } from '@/lib/store'
 import { usePageTitle } from '@/lib/usePageTitle'
 import ui from '@/styles/ui.module.css'
 import s from './LabsPage.module.css'
 
 export default function LabsPage() {
   usePageTitle('実験')
+  const { store } = useStore()
   const todays = pickTodaysLab()
 
   return (
@@ -27,7 +29,7 @@ export default function LabsPage() {
               </h2>
               <div className={ui.labGrid}>
                 {labs.map((lab) => (
-                  <LabCard key={lab.id} lab={lab} today={lab.id === todays.id} />
+                  <LabCard key={lab.id} lab={lab} today={lab.id === todays.id} done={lab.id in store.labExperiences} />
                 ))}
               </div>
             </section>

@@ -16,6 +16,7 @@ import {
 } from 'react'
 import { calcStreak, todayJst } from './dates'
 import { FIELD_IDS, isFieldId } from './fields'
+import { LABS } from '../labs'
 import { nextReviewState, reviewStateSchema, type ReviewState } from './spacedRepetition'
 
 /* ---------- スキーマ ---------- */
@@ -38,6 +39,11 @@ export const termReviewSchema = z.object({
   lastSeen: z.string(),
 })
 
+export const labExperienceSchema = z.object({
+  /** 初めて操作した日時（ISO 8601 文字列） */
+  firstTriedAt: z.string(),
+})
+
 export const storeSchema = z.object({
   schemaVersion: z.literal(1),
   sessions: z.array(sessionSchema),
@@ -45,12 +51,15 @@ export const storeSchema = z.object({
   termReviews: z.record(termReviewSchema),
   /** 間隔反復の復習状態（Issue #11）。旧形式の記録には無いため default で補う（後方互換） */
   reviews: z.record(reviewStateSchema).default({}),
+  /** 実験の体験記録（Issue #16）。旧形式の記録には無いため default で補う（後方互換） */
+  labExperiences: z.record(labExperienceSchema).default({}),
 })
 
 export type Store = z.infer<typeof storeSchema>
 export type Session = z.infer<typeof sessionSchema>
 export type Attempt = z.infer<typeof attemptSchema>
 export type TermReview = z.infer<typeof termReviewSchema>
+export type LabExperience = z.infer<typeof labExperienceSchema>
 export type { ReviewState }
 
 export const settingsSchema = z.object({
@@ -100,6 +109,8 @@ type StoreContextValue = {
   todayActive: boolean
   recordAttempt: (fieldId: string, questionId: string, correct: boolean) => void
   reviewTerm: (termId: string, confidence: 'known' | 'unsure') => void
+  /** 実験ページで初回操作を検知したときに「体験済み」を記録する（Issue #16） */
+  recordLabExperience: (labId: string) => void
   toggleLater: (questionId: string) => void
   setTheme: (theme: Settings['theme']) => void
   setTextSize: (size: NonNullable<Settings['textSize']>) => void
@@ -176,6 +187,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
+  const recordLabExperience = useCallback((labId: string) => {
+    setStore((prev) => withLabExperience(prev, labId, new Date().toISOString()))
+  }, [])
+
   const toggleLater = useCallback((questionId: string) => {
     setLater((prev) =>
       prev.includes(questionId) ? prev.filter((id) => id !== questionId) : [...prev, questionId],
@@ -229,6 +244,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       todayActive,
       recordAttempt,
       reviewTerm,
+      recordLabExperience,
       toggleLater,
       setTheme,
       setTextSize,
@@ -245,6 +261,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       todayActive,
       recordAttempt,
       reviewTerm,
+      recordLabExperience,
       toggleLater,
       setTheme,
       setTextSize,
@@ -271,6 +288,27 @@ export function fieldProgress(store: Store, questionIds: readonly string[]): num
     store.attempts.filter((a) => ids.has(a.questionId)).map((a) => a.questionId),
   ).size
   return Math.min(1, answered / questionIds.length)
+}
+
+/**
+ * 実験の初回操作を体験記録に追加する（純粋関数・Issue #16）。
+ * 記録済みの実験は元の firstTriedAt を維持し、呼ぶたびに重複して増えない。
+ */
+export function withLabExperience(store: Store, labId: string, at: string): Store {
+  if (store.labExperiences[labId]) return store
+  return {
+    ...store,
+    labExperiences: { ...store.labExperiences, [labId]: { firstTriedAt: at } },
+  }
+}
+
+/**
+ * 体験済みの実験数（一覧バッジや進捗表示で使う・Issue #16）。
+ * 現存する実験（LABS）のIDだけを数え、「体験済み X / 全 Y」で X が Y を超えないようにする。
+ */
+export function labExperienceCount(store: Store): number {
+  const ids = new Set(LABS.map((l) => l.id))
+  return Object.keys(store.labExperiences).filter((id) => ids.has(id)).length
 }
 
 /** 分野ごとの正答率（sessions から集計） */

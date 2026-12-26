@@ -3,6 +3,7 @@ import { TopAppBar } from '@/components/TopAppBar'
 import { LabCard } from '@/components/LabCard'
 import { getField } from '@/lib/fields'
 import { labsByField } from '@/labs'
+import { useStore } from '@/lib/store'
 import { terms } from '@/content/terms'
 import { usePageTitle } from '@/lib/usePageTitle'
 import NotFoundPage from './NotFoundPage'
@@ -13,6 +14,7 @@ export default function FieldDetailPage() {
   const { fieldId } = useParams()
   /* 不明なIDでは NotFoundPage を返す（親のエフェクトが後に実行されるためタイトルを揃える） */
   usePageTitle(getField(fieldId ?? '')?.name ?? 'ページが見つかりません')
+  const { store } = useStore()
   if (!fieldId || !getField(fieldId)) return <NotFoundPage />
   const field = getField(fieldId)!
   const fieldTerms = terms.filter((t) => t.fieldId === fieldId)
@@ -33,7 +35,7 @@ export default function FieldDetailPage() {
             </h2>
             <div className={ui.labGrid}>
               {fieldLabs.map((lab) => (
-                <LabCard key={lab.id} lab={lab} />
+                <LabCard key={lab.id} lab={lab} done={lab.id in store.labExperiences} />
               ))}
             </div>
           </section>

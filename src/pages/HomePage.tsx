@@ -6,7 +6,7 @@ import { LabCard } from '@/components/LabCard'
 import { GearIcon } from '@/components/Icons'
 import { FIELDS } from '@/lib/fields'
 import { LABS, labsByField, pickTodaysLab } from '@/labs'
-import { useStore, fieldProgress } from '@/lib/store'
+import { useStore, fieldProgress, labExperienceCount } from '@/lib/store'
 import { pickTodaysQuestion, attemptedTodayIds } from '@/lib/today'
 import { dueQuestions } from '@/lib/spacedRepetition'
 import { todayJst } from '@/lib/dates'
@@ -50,11 +50,12 @@ export default function HomePage() {
             </Link>
           </div>
           <p className={`${ui.lead} ${s.lead}`}>
-            スライダーやボタンを動かすと、結果がその場で変わります。まず仕組みを触ってから、問題で確かめましょう。全{LABS.length}本の実験があります。
+            スライダーやボタンを動かすと、結果がその場で変わります。まず仕組みを触ってから、問題で確かめましょう。全{LABS.length}本の実験があります（体験済み{' '}
+            {labExperienceCount(store)} / 全 {LABS.length} 本）。
           </p>
           <div className={ui.labGrid}>
             {homeLabs.map((lab) => (
-              <LabCard key={lab.id} lab={lab} today={lab.id === todaysLab.id} />
+              <LabCard key={lab.id} lab={lab} today={lab.id === todaysLab.id} done={lab.id in store.labExperiences} />
             ))}
           </div>
         </section>

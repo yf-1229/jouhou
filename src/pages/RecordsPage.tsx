@@ -4,7 +4,8 @@ import { TopAppBar } from '@/components/TopAppBar'
 import { StreakCard } from '@/components/StreakCard'
 import { pickTodaysQuestion, attemptedTodayIds } from '@/lib/today'
 import { FIELDS } from '@/lib/fields'
-import { useStore, fieldAccuracy } from '@/lib/store'
+import { useStore, fieldAccuracy, labExperienceCount } from '@/lib/store'
+import { LABS } from '@/labs'
 import { latestAttemptMap, statusCounts } from '@/lib/quizFilter'
 import { dueQuestions } from '@/lib/spacedRepetition'
 import { todayJst } from '@/lib/dates'
@@ -53,6 +54,10 @@ export default function RecordsPage() {
   /* 今日の復習キュー（間隔反復で期限が来た問題）の件数 */
   const dueCount = dueQuestions(questions, store.reviews, todayJst()).length
 
+  /* 実験の体験状況（Issue #16）。未体験の実験への導線に使う */
+  const labDoneCount = labExperienceCount(store)
+  const nextLab = LABS.find((l) => !(l.id in store.labExperiences))
+
   const unsureTerms = Object.entries(store.termReviews)
     .filter(([, r]) => r.confidence === 'unsure')
     .map(([id, r]) => ({ term: terms.find((t) => t.id === id), lastSeen: r.lastSeen }))
@@ -70,6 +75,25 @@ export default function RecordsPage() {
             学習カレンダー（過去{WEEKS}週間）
           </h2>
           <Heatmap days={days} activeDays={activeDays} />
+        </section>
+
+        <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="rec-labs">
+          <h2 className={ui.sectionTitle} id="rec-labs">
+            実験の体験
+          </h2>
+          <p className={ui.lead}>
+            実験ページで初めて操作すると「体験済み」になります。体験済み {labDoneCount} / 全 {LABS.length} 本。
+          </p>
+          <div className={ui.stack}>
+            {nextLab && (
+              <Link to={`/labs/${nextLab.id}`} className={ui.primaryBtn}>
+                まだ体験していない実験へ（{nextLab.title}）
+              </Link>
+            )}
+            <Link to="/labs" className={ui.primaryBtn}>
+              実験一覧を見る
+            </Link>
+          </div>
         </section>
 
         <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="rec-accuracy">

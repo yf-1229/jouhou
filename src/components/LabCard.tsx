@@ -7,23 +7,26 @@ import styles from './LabCard.module.css'
 type Props = {
   lab: Lab
   today?: boolean
+  /** 実験ページで初回操作済みの場合に「体験済み」バッジを出す（Issue #16） */
+  done?: boolean
 }
 
 /** 実験の一覧カード（ホーム・実験一覧・分野ページで共用） */
-export function LabCard({ lab, today = false }: Props) {
+export function LabCard({ lab, today = false, done = false }: Props) {
   const field = getField(lab.fieldId)!
   return (
     <Link
       to={`/labs/${lab.id}`}
       className={styles.card}
       style={{ borderTopColor: field.colorVar }}
-      aria-label={`${lab.title}（${field.name}の実験${today ? '、今日の実験' : ''}）`}
+      aria-label={`${lab.title}（${field.name}の実験${today ? '、今日の実験' : ''}${done ? '、体験済み' : ''}）`}
     >
       <span className={styles.meta}>
         <span className={ui.chip} style={{ background: field.tintVar }}>
           {field.name}
         </span>
         {today && <span className={`${ui.chip} ${styles.today}`}>今日の実験</span>}
+        {done && <span className={`${ui.chip} ${styles.done}`}>体験済み</span>}
       </span>
       <span className={styles.title}>{lab.title}</span>
       <span className={styles.summary}>{lab.summary}</span>

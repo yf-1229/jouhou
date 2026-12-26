@@ -29,6 +29,13 @@
   color: var(--color-action-text);
 }
 
+/* 体験済みバッジ: success 系の tint で達成感を出す */
+.done {
+  border-color: var(--color-success);
+  background: var(--color-success-tint);
+  color: var(--color-success-ink);
+}
+
 .title {
   font-size: 1rem;
   font-weight: var(--weight-semibold);
