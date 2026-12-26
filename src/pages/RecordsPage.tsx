@@ -7,6 +7,7 @@ import { FIELDS } from '@/lib/fields'
 import { useStore, fieldAccuracy, labExperienceCount } from '@/lib/store'
 import { LABS } from '@/labs'
 import { latestAttemptMap, statusCounts } from '@/lib/quizFilter'
+import { accuracyView } from '@/lib/accuracy'
 import { dueQuestions } from '@/lib/spacedRepetition'
 import { todayJst } from '@/lib/dates'
 import { questions } from '@/content/questions'
@@ -102,19 +103,15 @@ export default function RecordsPage() {
           </h2>
           <div className={ui.stack}>
             {FIELDS.map((f) => {
-              const a = acc[f.id]
-              const pct = a.total > 0 ? Math.round((a.correct / a.total) * 100) : 0
+              /* 表示%・バー幅・aria-label は accuracyView の単一結果から生成する（Issue #15） */
+              const view = accuracyView(f.name, acc[f.id])
               return (
                 <div key={f.id} className={s.barRow}>
                   <span className={s.barLabel}>{f.name}</span>
-                  <span
-                    className={s.track}
-                    role="img"
-                    aria-label={`${f.name}の正答率は${a.total > 0 ? `${pct}%（${a.correct}問中${a.correct}問正答）` : 'データなし'}`}
-                  >
-                    <span className={s.fill} style={{ width: `${a.total > 0 ? pct : 0}%`, background: f.colorVar }} />
+                  <span className={s.track} role="img" aria-label={view.ariaLabel}>
+                    <span className={s.fill} style={{ width: `${view.widthPct}%`, background: f.colorVar }} />
                   </span>
-                  <span className={s.barValue}>{a.total > 0 ? `${pct}%` : '—'}</span>
+                  <span className={s.barValue}>{view.valueText}</span>
                 </div>
               )
             })}

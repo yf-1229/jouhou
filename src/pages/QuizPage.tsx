@@ -2,9 +2,17 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { TopAppBar } from '@/components/TopAppBar'
 import { Segmented } from '@/components/Segmented'
 import { StarIcon } from '@/components/Icons'
-import { FIELDS, isFieldId } from '@/lib/fields'
+import { FIELDS } from '@/lib/fields'
 import { useStore } from '@/lib/store'
-import { filterQuestions, latestAttemptMap, statusCounts, type StatusFilter } from '@/lib/quizFilter'
+import {
+  filterQuestions,
+  latestAttemptMap,
+  parseQuizFilter,
+  questionPath,
+  sortForList,
+  statusCounts,
+  type StatusFilter,
+} from '@/lib/quizFilter'
 import { dueQuestionIds, dueQuestions } from '@/lib/spacedRepetition'
 import { todayJst } from '@/lib/dates'
 import { questions } from '@/content/questions'
@@ -51,12 +59,11 @@ export default function QuizPage() {
   const [params, setParams] = useSearchParams()
   const { store, later, toggleLater } = useStore()
 
-  const rawField = params.get('field') ?? 'all'
-  const rawDiff = params.get('diff') ?? 'all'
-  const rawStatus = params.get('status') ?? 'all'
-  const field: FieldFilter = isFieldId(rawField) ? (rawField as FieldFilter) : 'all'
-  const diff: DiffFilter = ['1', '2', '3'].includes(rawDiff) ? (rawDiff as DiffFilter) : 'all'
-  const status: StatusFilter = ['unanswered', 'wrong', 'due'].includes(rawStatus) ? (rawStatus as StatusFilter) : 'all'
+  /* URLクエリは quizFilter.ts の共有パーサでホワイトリスト検証する（Issue #17。問題画面と同じ解釈） */
+  const filter = parseQuizFilter(params)
+  const field: FieldFilter = filter.field
+  const diff: DiffFilter = filter.diff === 'all' ? 'all' : (String(filter.diff) as DiffFilter)
+  const status: StatusFilter = filter.status
 
   const setFilter = (key: 'field' | 'diff' | 'status', value: string) => {
     const next = new URLSearchParams(params)
@@ -71,13 +78,9 @@ export default function QuizPage() {
   const dueIds = dueQuestionIds(store.reviews, today)
   const counts = { ...statusCounts(questions, latest), due: dueQuestions(questions, store.reviews, today).length }
 
-  const filtered = filterQuestions(questions, { field, diff: diff === 'all' ? 'all' : Number(diff) as 1 | 2 | 3, status }, latest, dueIds)
-  /* 「後で解く」を先に表示 */
-  const sorted = [...filtered].sort((a, b) => {
-    const la = later.includes(a.id) ? 0 : 1
-    const lb = later.includes(b.id) ? 0 : 1
-    return la - lb
-  })
+  const filtered = filterQuestions(questions, filter, latest, dueIds)
+  /* 「後で解く」を先に表示（問題画面の次問題キューもこの順序に合わせる・Issue #17） */
+  const sorted = sortForList(filtered, later)
 
   return (
     <>
@@ -129,7 +132,8 @@ export default function QuizPage() {
             const answered = latest.get(q.id)
             return (
               <div key={q.id} className={ui.rowLink}>
-                <Link to={`/quiz/${q.id}`} className={s.main}>
+                {/* 絞り込み条件（'all' でないもの）をクエリで引き継ぐ（Issue #17） */}
+                <Link to={questionPath(q.id, filter)} className={s.main}>
                   <span className={s.meta}>
                     <span className={ui.chip} style={{ background: f.tintVar }}>
                       {f.name}
