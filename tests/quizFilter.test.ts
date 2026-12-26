@@ -4,7 +4,18 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import App from '../src/App'
 import { StoreProvider, type Attempt } from '../src/lib/store'
-import { filterQuestions, latestAttemptMap, statusCounts } from '../src/lib/quizFilter'
+import {
+  filterQuestions,
+  latestAttemptMap,
+  nextInFieldDiffQueue,
+  nextInStatusQueue,
+  parseQuizFilter,
+  questionPath,
+  quizListPath,
+  serializeQuizFilter,
+  sortForList,
+  statusCounts,
+} from '../src/lib/quizFilter'
 import type { Question } from '../src/content/schema'
 
 /* ---------- テスト用の問題データ ---------- */
@@ -124,5 +135,152 @@ describe('演習一覧の記録フィルタ（Issue #8）', () => {
     const html = renderAt('/records')
     expect(html).toContain('/quiz?status=wrong')
     expect(html).toContain('間違えた問題を復習する')
+  })
+})
+
+/* ---------- URLクエリの解析・直列化（Issue #17） ---------- */
+
+describe('parseQuizFilter（Issue #17）', () => {
+  it('正常値を読み取る（URLSearchParams と生文字列の両方）', () => {
+    const expected = { field: 'network', diff: 2, status: 'due' } as const
+    expect(parseQuizFilter(new URLSearchParams('field=network&diff=2&status=due'))).toEqual(expected)
+    expect(parseQuizFilter('?field=network&diff=2&status=due')).toEqual(expected)
+  })
+
+  it('空ならすべて all', () => {
+    expect(parseQuizFilter('')).toEqual({ field: 'all', diff: 'all', status: 'all' })
+    expect(parseQuizFilter(new URLSearchParams())).toEqual({ field: 'all', diff: 'all', status: 'all' })
+  })
+
+  it('field の不正値は all にフォールバックする', () => {
+    expect(parseQuizFilter('field=unknown').field).toBe('all')
+    expect(parseQuizFilter('field=').field).toBe('all')
+  })
+
+  it('diff の不正値（範囲外・数値でない）は all にフォールバックする', () => {
+    expect(parseQuizFilter('diff=9').diff).toBe('all')
+    expect(parseQuizFilter('diff=0').diff).toBe('all')
+    expect(parseQuizFilter('diff=abc').diff).toBe('all')
+    expect(parseQuizFilter('diff=').diff).toBe('all')
+  })
+
+  it('status の不正値は all にフォールバックする', () => {
+    expect(parseQuizFilter('status=hoge').status).toBe('all')
+    expect(parseQuizFilter('status=').status).toBe('all')
+    /* 大文字小文字も区別する（ホワイトリスト一致のみ有効） */
+    expect(parseQuizFilter('status=DUE').status).toBe('all')
+  })
+
+  it('未知のパラメータは無視する', () => {
+    expect(parseQuizFilter('status=due&foo=bar&redirect=https://example.com')).toEqual({
+      field: 'all',
+      diff: 'all',
+      status: 'due',
+    })
+  })
+})
+
+describe('serializeQuizFilter（Issue #17）', () => {
+  it("'all' は省略する", () => {
+    expect(serializeQuizFilter({ field: 'all', diff: 'all', status: 'all' })).toBe('')
+    expect(serializeQuizFilter({ field: 'all', diff: 'all', status: 'due' })).toBe('?status=due')
+    expect(serializeQuizFilter({ field: 'network', diff: 'all', status: 'all' })).toBe('?field=network')
+    expect(serializeQuizFilter({ field: 'all', diff: 3, status: 'all' })).toBe('?diff=3')
+    expect(serializeQuizFilter({ field: 'society', diff: 2, status: 'wrong' })).toBe(
+      '?field=society&diff=2&status=wrong',
+    )
+  })
+
+  it('parse と往復する', () => {
+    const filters = [
+      { field: 'all', diff: 'all', status: 'all' },
+      { field: 'network', diff: 2, status: 'due' },
+      { field: 'society', diff: 1, status: 'unanswered' },
+    ] as const
+    for (const f of filters) {
+      expect(parseQuizFilter(serializeQuizFilter(f))).toEqual(f)
+    }
+  })
+})
+
+describe('questionPath / quizListPath（Issue #17）', () => {
+  const all = { field: 'all', diff: 'all', status: 'all' } as const
+  const due = { field: 'all', diff: 'all', status: 'due' } as const
+
+  it('文脈が無ければクエリを付けない', () => {
+    expect(questionPath('q-1', all)).toBe('/quiz/q-1')
+    expect(quizListPath(all)).toBe('/quiz')
+  })
+
+  it('文脈のクエリを引き継ぐ', () => {
+    expect(questionPath('q-1', due)).toBe('/quiz/q-1?status=due')
+    expect(quizListPath(due)).toBe('/quiz?status=due')
+    expect(questionPath('q-2', { field: 'network', diff: 2, status: 'wrong' })).toBe(
+      '/quiz/q-2?field=network&diff=2&status=wrong',
+    )
+  })
+})
+
+/* ---------- キュー内の次問題（Issue #17） ---------- */
+
+describe('nextInStatusQueue（Issue #17）', () => {
+  it('due で回答後に現在が外れた通常ケース: 回答前順序の次と残数を返す', () => {
+    const out = nextInStatusQueue(['q-1', 'q-2', 'q-3'], 'q-1', new Set(['q-2', 'q-3']))
+    expect(out).toEqual({ nextId: 'q-2', remaining: 2, done: false, currentStillQueued: false })
+  })
+
+  it('wrong で再び不正解: 現在がキューに残る（残数に含める・完了にしない）', () => {
+    const out = nextInStatusQueue(['q-1', 'q-2'], 'q-1', new Set(['q-1', 'q-2']))
+    expect(out).toEqual({ nextId: 'q-2', remaining: 2, done: false, currentStillQueued: true })
+  })
+
+  it('wrong で再び不正解かつ他に無い: 次なし・残り1（現在のみ）・未完了', () => {
+    const out = nextInStatusQueue(['q-1'], 'q-1', new Set(['q-1']))
+    expect(out).toEqual({ nextId: undefined, remaining: 1, done: false, currentStillQueued: true })
+  })
+
+  it('途中から始めて未消化が先頭側に残る: 末尾のあと先頭へ戻る', () => {
+    const out = nextInStatusQueue(['q-1', 'q-2', 'q-3'], 'q-2', new Set(['q-1', 'q-3']))
+    expect(out).toEqual({ nextId: 'q-3', remaining: 2, done: false, currentStillQueued: false })
+    const wrap = nextInStatusQueue(['q-1', 'q-2', 'q-3'], 'q-3', new Set(['q-1', 'q-2']))
+    expect(wrap).toEqual({ nextId: 'q-1', remaining: 2, done: false, currentStillQueued: false })
+  })
+
+  it('キュー完了: 次なし・残り0・done', () => {
+    const out = nextInStatusQueue(['q-1'], 'q-1', new Set())
+    expect(out).toEqual({ nextId: undefined, remaining: 0, done: true, currentStillQueued: false })
+  })
+})
+
+describe('nextInFieldDiffQueue（Issue #17）', () => {
+  it('次の問題へ進む（残りは次を含む件数）', () => {
+    expect(nextInFieldDiffQueue(['a', 'b', 'c'], 'a')).toEqual({
+      nextId: 'b',
+      remaining: 2,
+      done: false,
+      currentStillQueued: false,
+    })
+  })
+
+  it('末尾の次は先頭へ戻る（wrap）', () => {
+    expect(nextInFieldDiffQueue(['a', 'b', 'c'], 'c').nextId).toBe('a')
+  })
+
+  it('1問だけなら次なし・完了扱い', () => {
+    expect(nextInFieldDiffQueue(['a'], 'a')).toEqual({
+      nextId: undefined,
+      remaining: 0,
+      done: true,
+      currentStillQueued: false,
+    })
+  })
+})
+
+describe('sortForList（Issue #17）', () => {
+  it('「後で解く」を優先し、それ以外は元の順序を保つ安定ソート', () => {
+    const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }]
+    expect(sortForList(items, ['c']).map((x) => x.id)).toEqual(['c', 'a', 'b', 'd'])
+    expect(sortForList(items, []).map((x) => x.id)).toEqual(['a', 'b', 'c', 'd'])
+    expect(sortForList(items, ['d', 'b']).map((x) => x.id)).toEqual(['b', 'd', 'a', 'c'])
   })
 })

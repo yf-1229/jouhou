@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/AppLayout'
+import { ScrollToTop } from './components/ScrollToTop'
 import HomePage from './pages/HomePage'
 import FieldsPage from './pages/FieldsPage'
 import FieldDetailPage from './pages/FieldDetailPage'
@@ -23,6 +24,8 @@ const LabDetailPage = lazy(() => import('./pages/LabDetailPage'))
 export default function App() {
   return (
     <Suspense fallback={<p style={{ padding: 24 }}>読み込み中…</p>}>
+      {/* 全ルート共通のスクロール制御（Issue #9） */}
+      <ScrollToTop />
       <Routes>
         {/* 管理者ページは共通レイアウトの外。URLでの直接アクセスのみ（README「問題・演習の仕様」） */}
         <Route path="/admin" element={<AdminPage />} />
