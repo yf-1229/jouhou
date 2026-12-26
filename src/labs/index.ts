@@ -1,9 +1,12 @@
 import { dateHash, todayJst } from '@/lib/dates'
 import type { FieldId } from '@/lib/fields'
+import type { ThemeId } from '@/lib/themes'
 
 export type Lab = {
   id: string
   fieldId: FieldId
+  /** 表示上の横断テーマ（Issue #21）。分野（fieldId）とは独立 */
+  themeId: ThemeId
   title: string
   summary: string
   /** 実験のあとに読む「わかったこと」 */
@@ -16,6 +19,7 @@ export const LABS: Lab[] = [
   /* ---------- 情報社会 ---------- */
   {
     id: 'citation',
+    themeId: 'society-morals',
     fieldId: 'society',
     title: '引用の条件をチェックする',
     summary: '4つの条件を切り替えて、引用になるか判定する',
@@ -25,6 +29,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'copyright-term',
+    themeId: 'society-morals',
     fieldId: 'society',
     title: '著作権の保護期間をたどる',
     summary: '作者の死後の年数を動かして、保護が続く範囲を見る',
@@ -33,6 +38,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'sampling-size',
+    themeId: 'digital',
     fieldId: 'society',
     title: '音のデータ量を計算する',
     summary: '標本化周波数・ビット数・長さから、音の容量を出す',
@@ -41,6 +47,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'rle',
+    themeId: 'digital',
     fieldId: 'society',
     title: 'ランレングス圧縮を試す',
     summary: '同じ文字が続く文字列を、回数＋文字に置き換える',
@@ -49,6 +56,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'contrast',
+    themeId: 'design',
     fieldId: 'society',
     title: '文字と背景のコントラストを測る',
     summary: '2色の組み合わせを変えて、読みやすさの基準と比べる',
@@ -57,6 +65,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'quantization',
+    themeId: 'digital',
     fieldId: 'society',
     title: '量子化の段階を変える',
     summary: 'ビット数を変えて、波形が何段階で表されるか見る',
@@ -65,6 +74,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'tap-target',
+    themeId: 'design',
     fieldId: 'society',
     title: 'ボタンの大きさと押しやすさ',
     summary: 'タップ領域を動かして、44pxの目安と比べる',
@@ -73,6 +83,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'privacy-scope',
+    themeId: 'society-morals',
     fieldId: 'society',
     title: 'この写真、公開しても大丈夫？',
     summary: '許可・写っている人・公開範囲を切り替えて、リスクを見る',
@@ -82,6 +93,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'personal-info',
+    themeId: 'society-morals',
     fieldId: 'society',
     title: 'どの項目がそろうと個人情報になる？',
     summary: '項目を切り替えて、個人を識別できるか確かめる',
@@ -91,6 +103,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'credibility',
+    themeId: 'society-morals',
     fieldId: 'society',
     title: '情報の信ぴょう性を採点する',
     summary: '発信者・根拠・新しさ・裏づけを切り替えて、確かめる',
@@ -99,6 +112,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'sampling-rate',
+    themeId: 'digital',
     fieldId: 'society',
     title: '標本化周波数を変えて波形を見る',
     summary: '1秒あたりの標本数を変えて、元の波を再現できるか見る',
@@ -107,6 +121,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'resolution',
+    themeId: 'digital',
     fieldId: 'society',
     title: '解像度とデータ量を変える',
     summary: '縦横の画素数と色の深さから、画像の容量を出す',
@@ -115,6 +130,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'patent-term',
+    themeId: 'society-morals',
     fieldId: 'society',
     title: '特許の保護期間をたどる',
     summary: '出願からの年数を動かして、特許が切れる位置を見る',
@@ -123,6 +139,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'survey-design',
+    themeId: 'data',
     fieldId: 'society',
     title: 'そのアンケート、結果を信じて大丈夫？',
     summary: '選択肢や聞き方の問題を切り替えて、使える調査か判定する',
@@ -131,6 +148,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'use-rights',
+    themeId: 'society-morals',
     fieldId: 'society',
     title: 'その使い方、許諾なしで大丈夫？',
     summary: '使い方を切り替えて、許諾が要るか引用にあたるかを判定する',
@@ -140,6 +158,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'system-parts',
+    themeId: 'computer',
     fieldId: 'society',
     title: '情報システムを構成する要素を選ぶ',
     summary: '候補から要素を選んで、情報システムの5要素を揃える',
@@ -149,6 +168,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'solve-steps',
+    themeId: 'problem-solving',
     fieldId: 'society',
     title: '問題解決の流れを組み立てる',
     summary: '手順を正しい順に並べて、評価・改善までの一連の流れを作る',
@@ -158,6 +178,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'slander-response',
+    themeId: 'society-morals',
     fieldId: 'society',
     title: 'SNSでの中傷に、どう動く？',
     summary: '対応のしかたを切り替えて、状況を悪化させない行動を確かめる',
@@ -169,6 +190,7 @@ export const LABS: Lab[] = [
   /* ---------- ネットワーク ---------- */
   {
     id: 'packet-loss',
+    themeId: 'network',
     fieldId: 'network',
     title: 'パケットロスを再現する',
     summary: '損失率を変えて、再送が何回起きるか試す',
@@ -178,6 +200,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'caesar',
+    themeId: 'security',
     fieldId: 'network',
     title: 'シーザー暗号を試す',
     summary: '文字をずらして、暗号文と復号を確かめる',
@@ -187,6 +210,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'bit-states',
+    themeId: 'digital',
     fieldId: 'network',
     title: 'ビット数と状態の数を確かめる',
     summary: 'ビットを増やして、表せる状態が2倍ずつ増えるのを見る',
@@ -195,6 +219,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'binary-convert',
+    themeId: 'digital',
     fieldId: 'network',
     title: 'ビットを切り替えて10進数にする',
     summary: '8ビットの0と1を押して、10進数と16進数に変換する',
@@ -203,6 +228,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'bit-ops',
+    themeId: 'digital',
     fieldId: 'network',
     title: 'ビット演算を組み合わせる',
     summary: '2つのビット列をAND・OR・XORで計算する',
@@ -211,6 +237,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'transfer-time',
+    themeId: 'network',
     fieldId: 'network',
     title: '転送時間を計算する',
     summary: 'データ量と回線速度を変えて、送信にかかる時間を見る',
@@ -219,6 +246,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'password-strength',
+    themeId: 'security',
     fieldId: 'network',
     title: 'パスワードの破られにくさを測る',
     summary: '長さと使う文字の種類から、組み合わせ数を比べる',
@@ -227,6 +255,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'protocol-stack',
+    themeId: 'network',
     fieldId: 'network',
     title: '用途ごとにプロトコルを重ねる',
     summary: 'Web・メール・DNSで、使われるプロトコルの層を見る',
@@ -236,6 +265,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'hex-convert',
+    themeId: 'digital',
     fieldId: 'network',
     title: '10進数と16進数を行き来する',
     summary: '値を動かして、16進数と2進数の表し方を見る',
@@ -244,6 +274,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'parity-check',
+    themeId: 'network',
     fieldId: 'network',
     title: 'パリティで誤りを見つける',
     summary: '1ビット化けさせて、パリティ検査が誤りを検出するか見る',
@@ -253,6 +284,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'effective-speed',
+    themeId: 'network',
     fieldId: 'network',
     title: '回線速度どおりには、運べない？',
     summary: '利用率とオーバーヘッドを変えて、実際の速さを見る',
@@ -261,6 +293,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'subnet',
+    themeId: 'network',
     fieldId: 'network',
     title: 'サブネットマスクで範囲を区切る',
     summary: 'プレフィックス長を変えて、ネットワーク部とホスト数を見る',
@@ -269,6 +302,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'digital-signature',
+    themeId: 'security',
     fieldId: 'network',
     title: 'デジタル署名の検証を試す',
     summary: '文書を改ざんして、署名の検証が失敗するか見る',
@@ -278,6 +312,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'mfa',
+    themeId: 'security',
     fieldId: 'network',
     title: '多要素認証の強さを比べる',
     summary: '認証の要素を組み合わせて、突破される確率を見る',
@@ -286,6 +321,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'nat',
+    themeId: 'network',
     fieldId: 'network',
     title: 'NATで1つのIPを共有する',
     summary: '台数を増やして、プライベートIPとポートの対応を見る',
@@ -295,6 +331,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'protocol-roles',
+    themeId: 'network',
     fieldId: 'network',
     title: '用途に合うプロトコルを選ぶ',
     summary: '用途を切り替えて、使われるプロトコルの対応を確かめる',
@@ -304,6 +341,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'attack-cards',
+    themeId: 'security',
     fieldId: 'network',
     title: '攻撃の手口に、名前をつける',
     summary: '手口の説明を選んで、フィッシングやDoSなどの名前と結びつける',
@@ -313,6 +351,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'wifi-choice',
+    themeId: 'security',
     fieldId: 'network',
     title: '公衆無線LANの暗号化を選ぶ',
     summary: '暗号化の方式を変えて、安全に使える条件を比べる',
@@ -324,6 +363,7 @@ export const LABS: Lab[] = [
   /* ---------- プログラミング ---------- */
   {
     id: 'search-race',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '探索の手間を比べる',
     summary: '逐次探索と二分探索の比較回数を、データ数から見る',
@@ -333,6 +373,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'sum-loop',
+    themeId: 'programming',
     fieldId: 'programming',
     title: '繰り返しで合計を求める',
     summary: 'nを変えて、1からnまでの合計と繰り返し回数を見る',
@@ -341,6 +382,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'branch-grade',
+    themeId: 'programming',
     fieldId: 'programming',
     title: '条件分岐の通る枝を見る',
     summary: '点数を動かして、どの条件に当てはまるか確認する',
@@ -349,6 +391,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'recursion-calls',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '再帰の呼び出し回数を数える',
     summary: 'nを変えて、同じ計算が何回呼ばれるか見る',
@@ -357,6 +400,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'logic-gates',
+    themeId: 'computer',
     fieldId: 'programming',
     title: '論理回路の出力を確かめる',
     summary: 'AとBを切り替えて、AND・OR・XORの出力を見る',
@@ -365,6 +409,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'dice-sim',
+    themeId: 'data',
     fieldId: 'programming',
     title: 'サイコロを振って平均を調べる',
     summary: '試行回数を変えて、平均が期待値3.5に近づくか見る',
@@ -373,6 +418,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'filter',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '条件に合うデータだけを取り出す',
     summary: 'しきい値を動かして、条件に合う件数を見る',
@@ -381,6 +427,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'max-value',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '最大値を探す手順をたどる',
     summary: 'どこまで見たかを動かして、最大値と比較回数を見る',
@@ -389,6 +436,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'swap',
+    themeId: 'programming',
     fieldId: 'programming',
     title: '2つの値を正しく入れ替える',
     summary: '一時変数あり・なしで、代入の結果を比べる',
@@ -397,6 +445,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'array-index',
+    themeId: 'programming',
     fieldId: 'programming',
     title: '配列の添字で値を読み書きする',
     summary: '添字を選んで、値の読み出しと代入を試す',
@@ -405,6 +454,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'matrix',
+    themeId: 'programming',
     fieldId: 'programming',
     title: '二次元配列のセルを選ぶ',
     summary: '行と列を選んで、値と合計を見る',
@@ -413,6 +463,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'binary-search-steps',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '二分探索で比べた位置を見る',
     summary: '探す値を変えて、候補が半分ずつ絞られる様子を見る',
@@ -421,6 +472,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'selection-sort',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '選択ソートのパスを進める',
     summary: 'パスを進めて、最小値が先頭に集まる様子を見る',
@@ -429,6 +481,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'linear-search',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '逐次探索で、先頭から1個ずつ比べる',
     summary: '探す値の位置を変えて、比較回数が変わる様子を見る',
@@ -438,6 +491,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'insertion-sort',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '挿入ソートで、正しい位置へ入れる',
     summary: 'パスを進めて、整列済みの部分へ値が挿入される様子を見る',
@@ -447,6 +501,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'five-parts',
+    themeId: 'computer',
     fieldId: 'programming',
     title: 'コンピュータの五大装置を選ぶ',
     summary: '候補から装置を選んで、五大装置を揃える',
@@ -456,6 +511,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'queue-sim',
+    themeId: 'data',
     fieldId: 'programming',
     title: '待ち行列のシミュレーションをくり返す',
     summary: '対応時間を変えて、並ぶ人数の最大値の分布が動く様子を見る',
@@ -465,6 +521,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'algorithm-notation',
+    themeId: 'algorithm',
     fieldId: 'programming',
     title: '処理の手順を表す方法を選ぶ',
     summary: '表し方を切り替えて、アルゴリズムの表現方法を確かめる',
@@ -476,6 +533,7 @@ export const LABS: Lab[] = [
   /* ---------- データ活用 ---------- */
   {
     id: 'mean-median',
+    themeId: 'data',
     fieldId: 'data',
     title: '平均値と中央値を動かす',
     summary: 'データを足して、外れ値への強さの違いを見る',
@@ -485,6 +543,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'histogram',
+    themeId: 'data',
     fieldId: 'data',
     title: 'ヒストグラムの階級幅を変える',
     summary: '階級の幅を変えて、分布の形の見え方を比べる',
@@ -493,6 +552,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'correlation',
+    themeId: 'data',
     fieldId: 'data',
     title: '散布図と相関係数を見る',
     summary: '正・負・なしの散布図を切り替えて、rを確かめる',
@@ -501,6 +561,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'boxplot',
+    themeId: 'data',
     fieldId: 'data',
     title: '箱ひげ図と外れ値を見る',
     summary: '100点を1人足して、箱とひげがどう変わるか見る',
@@ -509,6 +570,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'moving-average',
+    themeId: 'data',
     fieldId: 'data',
     title: '移動平均で変動をならす',
     summary: '平均をとる期間を変えて、折れ線の滑らかさを見る',
@@ -517,6 +579,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'missing-data',
+    themeId: 'data',
     fieldId: 'data',
     title: '欠損値の扱いで平均を比べる',
     summary: '除外・0で補う・平均で補うを切り替えて、結果を見る',
@@ -525,6 +588,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'mode-range',
+    themeId: 'data',
     fieldId: 'data',
     title: '外れ値を足すと、最頻値と値域はどう変わる？',
     summary: '外れ値を足して、最頻値と値域の動きを見る',
@@ -533,6 +597,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'stddev',
+    themeId: 'data',
     fieldId: 'data',
     title: '散らばりが大きいほど、標準偏差は大きい？',
     summary: '値の散らばりを変えて、標準偏差と帯を見る',
@@ -541,6 +606,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'regression',
+    themeId: 'data',
     fieldId: 'data',
     title: '回帰直線は、外れ値1点で変わる？',
     summary: '散布図に最小二乗の直線を重ね、外れ値の影響を見る',
@@ -549,6 +615,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'scale-level',
+    themeId: 'data',
     fieldId: 'data',
     title: 'そのデータ、どの尺度で測っている？',
     summary: 'データの例を切り替えて、できる比較を確かめる',
@@ -557,6 +624,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'primary-key',
+    themeId: 'data',
     fieldId: 'data',
     title: '主キーが重複したら、何が起きる？',
     summary: '重複する主キーを足して、表の決まりを壊してみる',
@@ -565,6 +633,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'sql',
+    themeId: 'data',
     fieldId: 'data',
     title: 'SQLの条件を変えると、何行返る？',
     summary: '条件・並べ替え・集計を変えて、取り出される行を見る',
@@ -573,6 +642,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'chart-choice',
+    themeId: 'data',
     fieldId: 'data',
     title: '伝えたいことに合うグラフはどれ？',
     summary: '伝えたいことを切り替えて、向くグラフを確かめる',
@@ -581,6 +651,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'class-assign',
+    themeId: 'data',
     fieldId: 'data',
     title: '階級の区切りをずらすと、どこに入るかが変わる',
     summary: '区切りを動かして、値の階級への割り当てと度数を見る',
@@ -590,6 +661,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'analysis-steps',
+    themeId: 'data',
     fieldId: 'data',
     title: 'データ分析の流れを組み立てる',
     summary: '手順を正しい順に並べて、分析の進め方を作る',
@@ -599,6 +671,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'causation-check',
+    themeId: 'data',
     fieldId: 'data',
     title: '正の相関から、読めることはどこまで？',
     summary: '散布図を見て、相関に対する考察の当否を判定する',
@@ -608,6 +681,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'pivot-table',
+    themeId: 'data',
     fieldId: 'data',
     title: 'ピボットテーブルで、見出しを入れ替える',
     summary: '行と列の見出しを入れ替えて、集計表の読み方を変える',
@@ -617,6 +691,7 @@ export const LABS: Lab[] = [
   },
   {
     id: 'time-trend',
+    themeId: 'data',
     fieldId: 'data',
     title: '時系列データで、前の月との差を読む',
     summary: '見る月を動かして、隣接する期間どうしの増減を比べる',

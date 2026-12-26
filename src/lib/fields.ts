@@ -19,14 +19,14 @@ export const FIELDS: Field[] = [
   {
     id: 'society',
     name: '情報社会',
-    short: 'デジタル化・著作者・セキュリティなど',
+    short: '著作権・個人情報・情報モラルなど',
     colorVar: 'var(--field-society)',
     tintVar: 'var(--field-society-tint)',
   },
   {
     id: 'network',
     name: 'ネットワーク',
-    short: 'ビット・プロトコル・データ通信など',
+    short: 'プロトコル・IPアドレス・データ通信など',
     colorVar: 'var(--field-network)',
     tintVar: 'var(--field-network-tint)',
   },

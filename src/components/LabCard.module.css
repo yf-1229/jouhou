@@ -22,6 +22,11 @@
   gap: 6px;
 }
 
+/* テーマチップ: 分野チップと区別するため輪郭のみ・やや薄い文字色 */
+.theme {
+  color: var(--color-secondary-label);
+}
+
 /* 系列の solid バッジ: 今日の実験だけは反転で目立たせる */
 .today {
   border-color: var(--color-action);

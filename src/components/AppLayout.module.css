@@ -37,6 +37,10 @@
   text-align: center;
 }
 
+.footer a {
+  color: var(--color-label);
+}
+
 /* --- 下部タブバー（モバイル）: frosted paper --- */
 .tabbar {
   position: fixed;
