@@ -4,7 +4,7 @@ import { FieldCard } from '@/components/FieldCard'
 import { FIELDS } from '@/lib/fields'
 import { THEMES } from '@/lib/themes'
 import { useStore, fieldProgress } from '@/lib/store'
-import { questionsByField } from '@/content/questions'
+import { questions, questionsByField } from '@/content/questions'
 import { usePageTitle } from '@/lib/usePageTitle'
 import ui from '@/styles/ui.module.css'
 import s from './HomePage.module.css'
@@ -28,7 +28,7 @@ export default function FieldsPage() {
             />
           ))}
         </div>
-        <p className={ui.lead}>全72問。分野を選ぶと、用語とミニ問題の一覧へ進めます。</p>
+        <p className={ui.lead}>全{questions.length}問。分野を選ぶと、用語とミニ問題の一覧へ進めます。</p>
 
         <section aria-labelledby="theme-section">
           <h2 className={ui.sectionTitle} id="theme-section">

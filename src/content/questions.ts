@@ -21,6 +21,7 @@ export const questions: Question[] = questionsSchema.parse([
       '主要なボタンほど画面のふちに近づけて配置する',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'universal-design', 'universal-design', 'universal-design'],
     explanation: '指先で操作する画面では、ボタンの見た目だけでなく、実際に反応する領域の広さが重要になる。一般的には一辺44px程度以上を目安にし、余白を取ると押し間違いが減る。\n\n色覚の違いに配慮し、色だけでなく文字や形でも状態を示す。画面の端は誤って触れやすいので、重要な操作を置く場合は注意する。',
   },
   {
@@ -37,6 +38,7 @@ export const questions: Question[] = questionsSchema.parse([
       '公開されている作品であれば、加工して自分の作品として発表できる',
     ],
     answerIndex: 1,
+    choiceTags: ['quotation-conditions', null, 'intellectual-property-scope', 'intellectual-property-scope'],
     explanation: '著作物は、著作権表示がなくても自動的に保護される。他人の作品を使うときは原則として許諾が必要だが、引用は例外的に認められる。\n\n引用には、出所の明示、公正な慣行への適合、引用する側の作品が主で引用部分が従であること、必要最小限の範囲であることなどの要件がある。',
   },
   {
@@ -53,7 +55,8 @@ export const questions: Question[] = questionsSchema.parse([
       '商業目的でなければ、著作者名を書かずに文章を使ってもよい',
     ],
     answerIndex: 0,
-    explanation: '引用の3条件は「出所明示」「公正な慣行に合致」「主要な構成要素を改変しないこと（かつ引用が正当な目的の範囲内）」である。\n\n引用した割合の多寡や順番の入れ替えは条件に含まれないため、選択肢2・3は誤り。著作者名を省くのは出所明示に反するので選択肢4も誤りである。',
+    choiceTags: [null, 'quotation-conditions', 'quotation-conditions', 'quotation-conditions'],
+    explanation: '引用の3条件は「主従関係」（引用する側が主で、引用される側が従であること）、「明瞭区別性」（「」などで引用部分が明確に区別されていること）、「出所の明示」（著作者名・タイトルなどを明記すること）である。これに加えて、公正な慣行に合致し、引用の目的上正当な範囲内で行うことが求められる。\n\n引用した割合の多寡や順番の入れ替えだけでは引用の要件にはならないため、選択肢2・3は誤り。著作者名を省くのは出所の明示に反するので選択肢4も誤りである。',
   },
   {
     id: 'q-soc-4',
@@ -69,6 +72,7 @@ export const questions: Question[] = questionsSchema.parse([
       '規格を秘密にしたまま独占できるため、関係者が利益を得られる',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'intellectual-property-scope', 'intellectual-property-scope', 'intellectual-property-scope'],
     explanation: '特許権は、発明を一定期間独占できる代わりに、その内容を公開する権利である。権利を保有していても行使しなければ、他社の利用を妨げることはないため、技術が広く普及する場合がある。\n\n特許を取得すると必ず他社が製造できなくなるわけではない。著作権は創作した時点で自動的に発生するが、特許のような「公開と交換の取引」はない。秘密裏に独占する仕組みも特許ではない。',
   },
   {
@@ -85,6 +89,7 @@ export const questions: Question[] = questionsSchema.parse([
       '著作権を守る努力を怠った場合、賠償責任は負わなくてよい',
     ],
     answerIndex: 1,
+    choiceTags: ['intellectual-property-scope', null, 'intellectual-property-scope', 'intellectual-property-scope'],
     explanation: '日本を含む多くの国では、著作権表示の有無に関わらず、創作した時点で著作権が自動的に発生する（ベルヌ条約の「無方式主義」）。保護期間を過ぎた作品はパブリックドメインとなる。\n\n「表示がないと自由」という選択肢1は誤り。著作権表示は権利の発生・存続とは関係がなく、表示がなくても保護される。',
   },
   {
@@ -101,6 +106,7 @@ export const questions: Question[] = questionsSchema.parse([
       '商標権と所有権',
     ],
     answerIndex: 1,
+    choiceTags: ['personal-info-judgment', null, 'personal-info-judgment', 'personal-info-judgment'],
     explanation: '人の容姿を無断で撮影・公開すると肖像権、氏名や私生活に関する情報を無断で公開するとプライバシー権が問題になる。名誉を傷つける内容であれば名誉権も関係する。\n\n著作権は創作的な表現を保護する権利で、名前や写真そのものとは直接関係しない。',
   },
   {
@@ -117,6 +123,7 @@ export const questions: Question[] = questionsSchema.parse([
       '同じ会社の社員であれば、目的を問わず誰でも閲覧してよい',
     ],
     answerIndex: 1,
+    choiceTags: ['personal-info-judgment', null, 'personal-info-judgment', 'personal-info-judgment'],
     explanation: '個人情報を扱う際は、利用目的を特定して本人に示し、その範囲を超えて利用しないこと、漏えいや紛失を防ぐ安全管理措置を講じることが求められる。\n\n第三者に提供する場合や要配慮個人情報を取得する場合などは、本人の同意が必要になる。暗号化は安全管理の一つであり、目的外利用や無同意の共有を正当化するものではない。',
   },
   {
@@ -133,6 +140,7 @@ export const questions: Question[] = questionsSchema.parse([
       '自分が知らない出来事なら、話題性を優先して広める',
     ],
     answerIndex: 1,
+    choiceTags: ['credibility-criteria', null, 'credibility-criteria', 'credibility-criteria'],
     explanation: 'SNSの情報は、発信元が明確でないものや古い情報が再投稿されているものも多い。伝える前に、誰がいつ発信したか、現地の一次情報か、他の情報源と一致するかを確認する。\n\n拡散数や映像の有無は正確さの保証にはならない。必要に応じて自治体や報道機関の情報と照合する。',
   },
   {
@@ -149,6 +157,7 @@ export const questions: Question[] = questionsSchema.parse([
       '企画・設計・実装・テスト・運用',
     ],
     answerIndex: 1,
+    choiceTags: ['system-parts-confusion', null, 'system-parts-confusion', 'system-parts-confusion'],
     explanation: '情報システムは「人・機器（EQUIP）・技術・手順・法規」の要素からなる。選択肢1の5つの装置はハードウェアの構成、選択肢3はネットワークの構成、選択肢4は開発工程であり、いずれも情報システム全体の構成要素ではない。',
   },
   {
@@ -165,6 +174,7 @@ export const questions: Question[] = questionsSchema.parse([
       '立案した時点で完了とし、実践は行わない',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'process-order-confusion', 'process-order-confusion', 'process-order-confusion'],
     explanation: '問題解決は「課題把握 → 調査 → 立案 → 実行 → 評価」という流れで進む。評価と改善の過程が重要であり、実行すれば正しいという保証はない。',
   },
   {
@@ -181,6 +191,7 @@ export const questions: Question[] = questionsSchema.parse([
       '配布数と回収数の差が大きいほど、回答率としてよいものとする',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'survey-bias', 'survey-bias', 'survey-bias'],
     explanation: 'アンケートは「目的・質問・選択肢・配布・回収・集計」の視点で設計する。選択肢は過不足なく、回答者が選びやすいように整理することが重要である。\n\n予想される答えを先に大きく出すと答えが偏り、自由記述のみでは回収・集計が難しくなる。回答率が高くても、回答者が特定の属性に偏っていれば、結果を全体に一般化できない。',
   },
   {
@@ -197,6 +208,7 @@ export const questions: Question[] = questionsSchema.parse([
       '自分が書いた投稿ではないので、何もせずに忘れる',
     ],
     answerIndex: 2,
+    choiceTags: ['sns-moral-response', 'sns-moral-response', null, 'sns-moral-response'],
     explanation: '誹謗中傷を受けたときは、証拠として投稿のURL・日時・内容を保存し、サイトの通報機能で削除や対応を求める。\n\n悪質な場合は、学校や保護者、法務の窓口に相談し、法的措置を検討する。報復や拡散は被害を広げ、自分が加害者になる可能性もある。',
   },
   {
@@ -213,6 +225,7 @@ export const questions: Question[] = questionsSchema.parse([
       '44.1kHz',
     ],
     answerIndex: 3,
+    choiceTags: ['nyquist-boundary', 'nyquist-boundary', 'nyquist-boundary', null],
     explanation: 'サンプリング定理（ナイキスト定理）では、最高周波数成分の2倍より高い周波数で標本化する必要がある。20kHzの2倍は40kHzなので、40kHzより高い44.1kHzが最も小さい。\n\n40kHzちょうどでは、20kHz成分の位相によっては再現できない。CD規格の44.1kHzはこの条件を満たす値である。',
   },
   {
@@ -229,6 +242,7 @@ export const questions: Question[] = questionsSchema.parse([
       'データ量は変わらないが、サンプリング周波数を下げたことになる',
     ],
     answerIndex: 1,
+    choiceTags: ['quantization-levels', null, 'quantization-levels', 'quantization-levels'],
     explanation: '量子化ビット数（ビット深度）を増やすと、音量を表す段階数が増えて原音に忠実な表現ができる。一方、1標本あたりのデータ量はビット数に比例して増える。\n\n量子化ビット数とサンプリング周波数は別の概念であり、ビット数を増やしてもサンプリング周波数は変わらない。圧縮の効きやすさも、量子化ビット数だけでは必ずよくなるとはいえない。',
   },
   {
@@ -237,7 +251,7 @@ export const questions: Question[] = questionsSchema.parse([
     difficulty: 1,
     topic: 'デジタル表現・解像度',
     source: '情報のデジタル化',
-    text: '解像度が1920×1080のディスプレイを、3840×2160のディスプレイに替えたときに生じる変化として、最も適切なものはどれか。',
+    text: '同じ大きさの画面のディスプレイとして、解像度が1920×1080のものを3840×2160のものに替えたときに生じる変化として、最も適切なものはどれか。',
     choices: [
       '表示できる画素数が4倍になり、同じ大きさの画面に表示すると細かい表示ができる',
       '表示できる画素数は変わらないが、色の数が4倍になる',
@@ -245,6 +259,7 @@ export const questions: Question[] = questionsSchema.parse([
       'フレームレートが4倍になる',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'unit-confusion', 'unit-confusion', 'unit-confusion'],
     explanation: '解像度（横×縦の画素数）は3840×2160 = 1920×1080 の4倍になる。同じ物理的サイズで表示すると、1画素の大きさが半分になり、より細かい表現が可能になる。\n\n色の数やフレームレートは解像度とは別の指標である。4Kの画像は画素数が4倍なので、同じ圧縮条件ならデータ量も増える。ただし、ディスプレイの解像度が上がっても、表示する画像の画素数が同じなら画像データの情報量は変わらない。',
   },
   {
@@ -261,6 +276,7 @@ export const questions: Question[] = questionsSchema.parse([
       '不可逆圧縮は音声や画像には使えず、文章データにだけ使える',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'lossy-vs-lossless', 'lossy-vs-lossless', 'lossy-vs-lossless'],
     explanation: '可逆圧縮（ZIP、PNGなど）は圧縮前のデータに完全に復元できる。不可逆圧縮（JPEG、MP3など）は人が感じにくい情報を削って圧縮率を高めるため、完全に復元することはできない。\n\n用途（完全な復元が必要か、人が感じる範囲でよいか）によって使い分ける。不可逆圧縮は画像・音声・動画に広く使われている。',
   },
   {
@@ -277,6 +293,7 @@ export const questions: Question[] = questionsSchema.parse([
       '特別な支援が必要な人には別の画面を用意し、通常の画面はそのままにする',
     ],
     answerIndex: 1,
+    choiceTags: ['universal-design', null, 'universal-design', 'universal-design'],
     explanation: 'ユニバーサルデザインは、特定の人のための特別扱いではなく、年齢・障害・言語などの違いを超えて多くの人が使えるようにする考え方である。\n\n文字サイズや配色を調整できる、十分なコントラストを確保する、操作手順を単純にするといった工夫が有効である。別画面を用意するだけでは、通常の画面を使いにくい人の負担は残る。',
   },
   {
@@ -293,6 +310,7 @@ export const questions: Question[] = questionsSchema.parse([
       '約62MB',
     ],
     answerIndex: 1,
+    choiceTags: ['unit-confusion', null, 'unit-confusion', 'unit-confusion'],
     explanation: 'データ量 = 画素数 × 1画素あたりのバイト数 = 1920 × 1080 × 3 = 6,220,800 バイト ≈ 6.2MB（約5.9MiB）となる。\n\n1MBを1,000,000バイトで計算しても1,048,576バイトで計算しても「約6MB」が正解で、他の選択肢は桁が合わない。\n\n## ネットワーク（network）',
   },
   {
@@ -309,6 +327,7 @@ export const questions: Question[] = questionsSchema.parse([
       '512通り',
     ],
     answerIndex: 2,
+    choiceTags: ['bit-count-power', 'bit-count-power', null, 'bit-count-power'],
     explanation: '各ビットは0と1の2通りを表す。8ビットでは、それぞれの位で2通りずつ選べるので、2×2×…×2（2の8乗）＝256通りになる。\n\n16通りは4ビット、128通りは7ビット、512通りは9ビットに対応する。',
   },
   {
@@ -325,6 +344,7 @@ export const questions: Question[] = questionsSchema.parse([
       'SMTP',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'protocol-role-confusion', 'protocol-role-confusion', 'protocol-role-confusion'],
     explanation: 'DNSは、ドメイン名とIPアドレスを対応させる仕組みである。\n\nDHCPは端末にIPアドレスを自動で割り当てる、FTPはファイルを転送する、SMTPはメールを送信するプロトコルで、いずれも名前解決の役割は持たない。',
   },
   {
@@ -341,6 +361,7 @@ export const questions: Question[] = questionsSchema.parse([
       '98',
     ],
     answerIndex: 1,
+    choiceTags: ['binary-weight', null, 'binary-weight', 'binary-weight'],
     explanation: '右端から順に、2の0乗、2の1乗…の重みを当てはめる。1011010 では、64＋16＋8＋2＝90 となる。\n\n桁の重みは左へ進むごとに2倍になるので、表にまとめて足すと計算しやすい。',
   },
   {
@@ -357,6 +378,7 @@ export const questions: Question[] = questionsSchema.parse([
       '5B',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'hex-digit-value', 'hex-digit-value', 'hex-digit-value'],
     explanation: '16進数は16でまとめる数の表し方で、90を16で割ると商5、余り10になる。10は16進数でAと書くので、上位の桁が5、下位の桁がAとなり、5Aとなる。\n\n16進数の1桁は0〜15を表し、4ビット分に相当する。',
   },
   {
@@ -373,6 +395,7 @@ export const questions: Question[] = questionsSchema.parse([
       '00001100',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'bit-rule-confusion', 'bit-rule-confusion', 'bit-rule-confusion'],
     explanation: 'ANDは両方が1のときだけ1になる。各桁を順に比較すると、1&1=1, 0&1=0, 1&0=0, 0&0=0, 1&1=1, 1&1=1, 0&1=0, 0&1=0 となり、結果は10001100である。\n\nなお、ORなら11101111、XORなら01100011になる。下の図解で、AND・OR・XORの違いを実際に確かめられる。',
   },
   {
@@ -389,6 +412,7 @@ export const questions: Question[] = questionsSchema.parse([
       '101101111',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'bit-rule-confusion', 'bit-rule-confusion', 'bit-rule-confusion'],
     explanation: 'データ 10110100 の中の1は4個で、すでに偶数である。偶数パリティでは、1の個数が偶数になるようにパリティビットを決めるため、今回は0を付ける。したがって 101101000 を送る。\n\n受信側で1の個数が奇数になれば、1ビットの誤りがあったと判断できる。',
   },
   {
@@ -405,6 +429,7 @@ export const questions: Question[] = questionsSchema.parse([
       '64秒',
     ],
     answerIndex: 2,
+    choiceTags: ['unit-confusion', 'unit-confusion', null, 'unit-confusion'],
     explanation: 'データ量 8MB = 8×10^6×8 = 64,000,000 ビット。通信速度 2Mbps = 2×10^6 ビット/秒なので、64,000,000 ÷ 2,000,000 = 32秒となる。\n\nbpsは1秒あたりに転送できるビット数であり、MBは8ビットを1バイトとして数えている点に注意する。理論値なので、実際の転送ではこれより時間がかかることが多い。',
   },
   {
@@ -421,6 +446,7 @@ export const questions: Question[] = questionsSchema.parse([
       '20秒',
     ],
     answerIndex: 1,
+    choiceTags: ['theoretical-vs-effective', null, 'theoretical-vs-effective', 'theoretical-vs-effective'],
     explanation: '50MB = 50×10^6×8 = 400,000,000 ビット。実効速度 80Mbps = 80×10^6 ビット/秒で割ると、400,000,000 ÷ 80,000,000 = 5秒となる。\n\n「最大速度」と「実際に転送できる速度（実効速度）」は異なる。計算では最大値ではなく実効値を使う。',
   },
   {
@@ -437,6 +463,7 @@ export const questions: Question[] = questionsSchema.parse([
       'ファイル転送 — DNS',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'protocol-role-confusion', 'protocol-role-confusion', 'protocol-role-confusion'],
     explanation: 'HTTP（暗号化されたものはHTTPS）はWebページやWeb資源の取得に使われ、DHCPはIPアドレス等の自動割り当て、DNSは名前解決、SMTPとPOP3・IMAPはメールの送信と受信に使われる。\n\n選択肢3・4の組合せは入れ替わっている。',
   },
   {
@@ -453,6 +480,7 @@ export const questions: Question[] = questionsSchema.parse([
       '512',
     ],
     answerIndex: 2,
+    choiceTags: ['subnet-count-confusion', 'subnet-count-confusion', null, 'subnet-count-confusion'],
     explanation: 'サブネットマスクの下位8ビットが0なので、ホスト部は8ビット分ある。2^8 = 256通りが表せ、うちネットワークアドレス（例：192.168.1.0）とブロードキャストアドレス（例：192.168.1.255）を除いた254台が実際に端末に割り当てられる。\n\n選択肢1の128は2の7乗（ホスト部が7ビット）の誤り。選択肢2の254は「端末に割り当てられる数」なので、設問が問う「表せるIPアドレスの総数」とは異なる。',
   },
   {
@@ -469,6 +497,7 @@ export const questions: Question[] = questionsSchema.parse([
       '暗号化していないデータを小分けにすることで、処理が速くなるため',
     ],
     answerIndex: 1,
+    choiceTags: ['packet-purpose-confusion', null, 'packet-purpose-confusion', 'packet-purpose-confusion'],
     explanation: '通信は「パケット（データのまとまり）」単位で行われる。回線を複数人で共有でき、途中で一部だけが失われても、必要なものだけを再送すればよい、という利点がある。\n\nデータを小分けにするのは暗号化の効果ではない。暗号化は別途、鍵を用いて行う。',
   },
   {
@@ -485,6 +514,7 @@ export const questions: Question[] = questionsSchema.parse([
       '公開鍵暗号方式では、受信者の鍵で暗号化し、送信者の鍵で復号する',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'key-role-confusion', 'key-role-confusion', 'key-role-confusion'],
     explanation: '共通鍵暗号方式（DES、AESなど）は、暗号化と復号に同じ「共通鍵」を使う。公開鍵暗号方式（RSAなど）は、受信者の公開鍵で暗号化し、受信者の秘密鍵で復号する。\n\n鍵配送問題がない代わりに処理が重いのが公開鍵暗号方式の特徴である。選択肢3は逆で、共通鍵暗号方式の方が鍵は短く済む。',
   },
   {
@@ -501,6 +531,7 @@ export const questions: Question[] = questionsSchema.parse([
       '受信者のメールアドレスが実在するかどうかを確認する',
     ],
     answerIndex: 1,
+    choiceTags: ['key-role-confusion', null, 'key-role-confusion', 'key-role-confusion'],
     explanation: 'デジタル署名では、送信者が自分の秘密鍵で署名を作り、受信者が送信者の公開鍵で検証する。\n\n検証に成功すれば、署名を作れるのは秘密鍵を持つ本人だけなので、送信者の確認と改ざんの検出ができる。通信内容を読めなくするのは暗号化の役割で、署名とは目的が異なる。',
   },
   {
@@ -517,6 +548,7 @@ export const questions: Question[] = questionsSchema.parse([
       '共通鍵暗号方式',
     ],
     answerIndex: 1,
+    choiceTags: ['auth-factor-count', null, 'auth-factor-count', 'auth-factor-count'],
     explanation: '認証の要素は「知識（パスワードなど）」「所持（スマートフォン・トークンなど）」「生体（指紋・顔など）」の3種類がある。パスワード（知識）とスマートフォン（所持）の2種類を使うので2要素認証である。3種類の要素を使う場合は3要素認証と呼ぶ（2要素認証も広義には多要素認証に含まれる）。\n\n暗号方式は認証の仕組みではない。',
   },
   {
@@ -533,6 +565,7 @@ export const questions: Question[] = questionsSchema.parse([
       '総当たり攻撃 — 通信経路の間でデータを盗聴・改ざんする',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'attack-name-confusion', 'attack-name-confusion', 'attack-name-confusion'],
     explanation: 'フィッシングは、正規のサイトや銀行を装った偽のサイトやメールで人を誘い込む手口である。DoS攻撃は大量のリクエストでシステムを停止させ、中間者攻撃は通信の途中で盗聴・改ざんする。総当たり攻撃はパスワードを一つずつ試して当てる。\n\n選択肢2・3・4は説明が入れ替わっている。',
   },
   {
@@ -549,6 +582,7 @@ export const questions: Question[] = questionsSchema.parse([
       'ウイルスプログラムをUSBメモリから削除する装置',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'attack-name-confusion', 'attack-name-confusion', 'attack-name-confusion'],
     explanation: 'ファイアウォールは、外部からの通信を検査して許可・遮断する装置である。選択肢2は暗号化、選択肢3はログの記録、選択肢4はウイルス対策であり、いずれもアクセス制御そのものではない。',
   },
   {
@@ -565,6 +599,7 @@ export const questions: Question[] = questionsSchema.parse([
       'プライベートIPアドレスは暗号化をされていないから',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'private-ip-meaning', 'private-ip-meaning', 'private-ip-meaning'],
     explanation: '192.168.x.x などのプライベートIPアドレスは、外部（インターネット）へ公開されない内部用の番号である。通信速度には直接影響しない。ルータのNAT（アドレス変換）によって外部とは通信できる。\n\n家庭のLANもインターネットにつながっており、公開・非公開で決まるので、選択肢3は誤りである。',
   },
   {
@@ -581,6 +616,7 @@ export const questions: Question[] = questionsSchema.parse([
       '無線LANではNATが不要になるので、自分のIPアドレスを必ず外部に公開する',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'wifi-encryption-need', 'wifi-encryption-need', 'wifi-encryption-need'],
     explanation: '公衆の無線LANは不特定多数が利用するため、暗号化方式（WPA2、WPA3など）の確認が重要である。古いWEPは解読が容易とされており、使わない。\n\n無線LANは有線と異なり通信内容が電波として飛んでおり、暗号化は必要である。選択肢4のNATに関する説明は誤りである。\n\n## プログラミング（programming）',
   },
   {
@@ -597,6 +633,7 @@ export const questions: Question[] = questionsSchema.parse([
       '配列を値の大きい順に並べ替えてから、先頭の要素だけを取り出す',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'algorithm-step-confusion', 'algorithm-step-confusion', 'algorithm-step-confusion'],
     explanation: '条件に合う要素をすべて集めるには、先頭から末尾まで繰り返し、各要素が条件を満たすかを判定し、満たしたものだけを別の配列に追加する。\n\n最後の1件だけを見たり、一部を無作為に選んだりすると、条件に合う要素を取りこぼす。並べ替えは必須ではなく、最大値1つを求めるなら別の方法もある。',
   },
   {
@@ -613,6 +650,7 @@ export const questions: Question[] = questionsSchema.parse([
       '5つの値のうち、中央に位置する値を最大値とする',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'algorithm-step-confusion', 'algorithm-step-confusion', 'algorithm-step-confusion'],
     explanation: '最大値を求めるには、最初の値を仮の最大値として記録し、残りの値を順に見て、仮の最大値より大きければその値に更新する。\n\n合計や平均、最後の値、中央の値は、最大値とは一致しない。並べ替えて求める方法もあるが、最大値だけなら比較と更新で十分である。',
   },
   {
@@ -629,6 +667,7 @@ export const questions: Question[] = questionsSchema.parse([
       '20',
     ],
     answerIndex: 2,
+    choiceTags: ['loop-count', 'loop-count', null, 'loop-count'],
     explanation: '`total = total + i` は、繰り返しのたびに今の total に i を加えて total に入れ直す代入である。i は1, 2, 3, 4, 5 と変化するので、合計は 1+2+3+4+5 = 15 となる。\n\n下の図解で、変数の値がどう変わっていくか1手ずつ確認できる。擬似言語のプログラム表記のステップ実行デモでも確認できる。',
   },
   {
@@ -645,6 +684,7 @@ export const questions: Question[] = questionsSchema.parse([
       '`表示する(処理)`',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'branch-order', 'branch-order', 'branch-order'],
     explanation: '擬似言語のプログラム表記では、条件分岐は「もし 〜 ならば:」と「そうでなければ:」を使い、処理をインデントで下げて書く。`end` は使わない。\n\n繰り返しは「〜しながら繰り返す:」、入力は「入力する()」、表示は「表示する()」のように書く。選択肢2は繰り返しの構文であり、条件分岐ではない。',
   },
   {
@@ -661,6 +701,7 @@ export const questions: Question[] = questionsSchema.parse([
       '1 2 3 4',
     ],
     answerIndex: 1,
+    choiceTags: ['loop-count', null, 'loop-count', 'loop-count'],
     explanation: '`i を 1 から 3 まで 1 ずつ増やしながら繰り返す:` は、i が1, 2, 3 のとき、繰り返しの本体を実行する。`表示する(i)` が3回実行されるので、1, 2, 3 が順に表示される。',
   },
   {
@@ -677,6 +718,7 @@ export const questions: Question[] = questionsSchema.parse([
       '添字は使わず、値は入れた順にしか取り出せない',
     ],
     answerIndex: 2,
+    choiceTags: ['index-zero-based', 'index-zero-based', null, 'index-zero-based'],
     explanation: '配列の添字を0から数えるか1から数えるかは、プログラミング言語や擬似言語の定義によって異なる。0始まりの言語では先頭の要素が a[0]、1始まりの定義では a[1] になるため、問題文や言語の仕様を確認する必要がある。\n\n表計算ソフトのセル参照はA1・B2のような形式で、0始まりではない。同じ a[3] という表記でも、定義によって指す要素が変わる点に注意する。',
   },
   {
@@ -693,6 +735,7 @@ export const questions: Question[] = questionsSchema.parse([
       'a[3,2]',
     ],
     answerIndex: 1,
+    choiceTags: ['index-zero-based', null, 'index-zero-based', 'index-zero-based'],
     explanation: '二次元配列では、1つ目の添字が行、2つ目の添字が列を表す。2行2列目は `a[2,2]` である。\n\n`a[2,3]` は2行3列目、`a[3,2]` は3行2列目であり、行と列を取り違えたものは要注意である。',
   },
   {
@@ -709,6 +752,7 @@ export const questions: Question[] = questionsSchema.parse([
       'データ数を増やしても、比較回数は増えない',
     ],
     answerIndex: 1,
+    choiceTags: ['algorithm-step-confusion', null, 'algorithm-step-confusion', 'algorithm-step-confusion'],
     explanation: '逐次探索は先頭から順に1件ずつ値を比較する探索で、n件のデータでは平均 n/2回、最悪 n回の比較が必要である。たまたま先頭で発見すれば1回で終わることもある。\n\n並べ替えを行わないことが逐次探索の特徴である。二分探索は並べ替え済みのデータであることを前提とする。',
   },
   {
@@ -725,6 +769,7 @@ export const questions: Question[] = questionsSchema.parse([
       'データをランダムに並べ替えてから探索する',
     ],
     answerIndex: 1,
+    choiceTags: ['algorithm-step-confusion', null, 'algorithm-step-confusion', 'algorithm-step-confusion'],
     explanation: '二分探索は、並んだデータの「中央付近」と比較して、探したい値が小さければ前半を、大きければ後半だけを残し、範囲を半分ずつ狭めながら進む。100件なら最大でも約7回の比較で到達できる。\n\n選択肢1は逐次探索、選択肢3・4は並べ替えを伴う手順であり、二分探索には並べ替え済みのデータが必要である。',
   },
   {
@@ -741,6 +786,7 @@ export const questions: Question[] = questionsSchema.parse([
       '5, 4, 3, 1, 1',
     ],
     answerIndex: 1,
+    choiceTags: ['algorithm-step-confusion', null, 'algorithm-step-confusion', 'algorithm-step-confusion'],
     explanation: '選択ソートは「並べ替えされていない部分で最小の値を探し、先頭の位置と交換する」処理を繰り返す。\n\n1回目：まだ整列していない部分は 3, 1, 4, 1, 5 で最小値は1（2つ目）。先頭の3と交換して 1, 3, 4, 1, 5 となる。2回目以降は2つ目以降の最小値（1）を入れ替えるので、最終的に 1, 1, 3, 4, 5 になる。',
   },
   {
@@ -757,6 +803,7 @@ export const questions: Question[] = questionsSchema.parse([
       '1, 1, 3, 4, 5',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'algorithm-step-confusion', 'algorithm-step-confusion', 'algorithm-step-confusion'],
     explanation: '挿入ソートは「左から順に、右側の値をすでに整列している部分へ正しい位置に入れる」処理を行う。\n\n1回目：2番目の値1を、1番目の値3より前へ入れる → 1, 3, 4, 1, 5。\n2回目：3番目の値4はそのまま（3より後でよい）→ 1, 3, 4, 1, 5。\n3回目：4番目の値1を、1, 3, 4 の適切な位置（1のあと）へ入れる → 1, 1, 3, 4, 5。\n4回目：5番目の値5 → 1, 1, 3, 4, 5。\n\n選択肢1は1回目の直後、選択肢4は完了後の配列である。',
   },
   {
@@ -773,6 +820,7 @@ export const questions: Question[] = questionsSchema.parse([
       '逐次探索は O(1)、二分探索は O(1)、選択ソートは O(1)',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'algorithm-step-confusion', 'algorithm-step-confusion', 'algorithm-step-confusion'],
     explanation: 'データ数が増えたとき、比較回数の増え方の目安が計算量である。逐次探索は最悪 n 回なので O(n)、二分探索は範囲を半分ずつ狭めるので O(log n)、選択ソートは二重の繰り返しで O(n²) となる。\n\nO(n²) は n が少し増えるだけで大きく増える計算量であり、n を変えたときの増え方の違いに注目するとよい。',
   },
   {
@@ -789,6 +837,7 @@ export const questions: Question[] = questionsSchema.parse([
       '入力装置・出力装置・演算装置・記憶装置・通信装置',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'system-parts-confusion', 'system-parts-confusion', 'system-parts-confusion'],
     explanation: '五大装置は、入力装置・出力装置・記憶装置・制御装置・演算装置である。制御装置が各装置を指揮し、演算装置が必要に応じて計算を行う。制御装置と演算装置を合わせてCPUと呼ぶ。\n\n選択肢4の「通信装置」は五大装置には含まれない。',
   },
   {
@@ -805,6 +854,7 @@ export const questions: Question[] = questionsSchema.parse([
       '3',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'bit-rule-confusion', 'bit-rule-confusion', 'bit-rule-confusion'],
     explanation: 'この回路はAND（論理積）である。ANDは入力のすべてが1のときだけ1を出力し、それ以外は0になる。A=1、B=0では条件を満たさないため出力は0である。\n\nORはどちらかが1なら1、NOTは入力を反転する。',
   },
   {
@@ -821,6 +871,7 @@ export const questions: Question[] = questionsSchema.parse([
       'ファイルを読み書きするための命令の集合',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'algorithm-notation', 'algorithm-notation', 'algorithm-notation'],
     explanation: '関数は「処理に名前を付け、引数（値）を渡して戻り値（結果）を受け取る」仕組みであり、同じ処理を何度も書かずに済む。処理のまとまりを部品として再利用できる点が利点である。',
   },
   {
@@ -837,6 +888,7 @@ export const questions: Question[] = questionsSchema.parse([
       '実測した待ち人数をそのまま答えとする',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'simulation-trials', 'simulation-trials', 'simulation-trials'],
     explanation: 'モデルは、現実の現象を簡単化したルールとして表す。乱数を使う場合を確率的モデルと呼び、1回の結果ではなく何百回もくり返したときの傾向（度数分布）を見る。\n\n実測値をそのまま答えにするのではなく、簡略化したモデルで「何が起きるか」を調べ、その結果を実際の状況と比べ、必要ならモデルを修正する。',
   },
   {
@@ -853,6 +905,7 @@ export const questions: Question[] = questionsSchema.parse([
       'シミュレーションの回数を変えても、最大待ち人数の頻度は変わらない',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'simulation-trials', 'simulation-trials', 'simulation-trials'],
     explanation: 'シミュレーションは確率的な現象を扱うため、1回の結果を一般化することはできない。100回程度のくり返しで「傾向」を読み取り、差があると判断する。最大待ち人数の分布が小さい側に移ったことから、最大値が小さくなる傾向があると考えられる。平均値については、この結果だけでは判断できない。\n\n到着間隔は来館者の来訪の性質であって、対応時間の変更によって変わるものではない。シミュレーションの回数を増やすと結果のばらつきは小さくなり、傾向は読み取りやすくなる。',
   },
   {
@@ -869,6 +922,7 @@ export const questions: Question[] = questionsSchema.parse([
       '会計帳簿',
     ],
     answerIndex: 3,
+    choiceTags: ['algorithm-notation', 'algorithm-notation', 'algorithm-notation', null],
     explanation: 'アルゴリズムは「どうするかを図や記号、手順の文章で表したもの」で、フローチャート・疑似言語・プログラム言語などが用いられる。\n\n会計帳簿は取引の記録帳であり、処理手順を表すものではない。\n\n## データ活用（data）',
   },
   {
@@ -885,6 +939,7 @@ export const questions: Question[] = questionsSchema.parse([
       '平均値 10、中央値 4.5',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'statistics-indicator-confusion', 'statistics-indicator-confusion', 'statistics-indicator-confusion'],
     explanation: '平均値はすべての値を足して個数で割るので、(2＋3＋3＋10)÷4＝4.5。中央値は値を小さい順に並べたときの中央で、今回は2番目と3番目がともに3なので3になる。\n\n10のような極端に大きい値があると平均値は引き上げられるが、中央値は影響を受けにくい。',
   },
   {
@@ -901,6 +956,7 @@ export const questions: Question[] = questionsSchema.parse([
       'グラフにすると、データの中央値が変わる',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'visualization-reading', 'visualization-reading', 'visualization-reading'],
     explanation: '縦軸の範囲を狭めると、同じ点数の差でも図の上では大きな変化として表れる。縦軸を0から始めた場合は、変化が実際の割合に近い形で見える。\n\nグラフの描き方を変えても、元のデータの個数や中央値は変化しない。軸の範囲を確かめずに比較すると誤読につながる。',
   },
   {
@@ -917,6 +973,7 @@ export const questions: Question[] = questionsSchema.parse([
       '最頻値 5、値域 10',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'statistics-indicator-confusion', 'statistics-indicator-confusion', 'statistics-indicator-confusion'],
     explanation: '最も多く現れる値（度数最大の値）が最頻値。5が3回現れ、他の値は1回ずつなので最頻値は5である。\n\n値域は最大値 − 最小値 = 10 − 3 = 7。「値域」は最大値でも最小値でもない点に注意する。',
   },
   {
@@ -933,6 +990,7 @@ export const questions: Question[] = questionsSchema.parse([
       'ひげの先は必ず外れ値を指しており、外れ値がない場合は描けない',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'statistics-indicator-confusion', 'statistics-indicator-confusion', 'outlier-missing-effect'],
     explanation: '箱ひげ図は、最小値、第1四分位数Q1、中央値、第3四分位数Q3、最大値の5つを1本の図で表す。箱の左右の端がQ1とQ3で、箱の長さが四分位範囲（Q3−Q1）になる。\n\n箱の中央の線は中央値であり、平均値ではない。外れ値がある場合はひげの外側に点で示す。',
   },
   {
@@ -949,6 +1007,7 @@ export const questions: Question[] = questionsSchema.parse([
       '平均値の差によって決まり、平均値が同じなら必ず同じ',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'statistics-indicator-confusion', 'statistics-indicator-confusion', 'statistics-indicator-confusion'],
     explanation: '標準偏差は、各値が平均からどれだけ離れているかをまとめた指標である。どちらの組も平均は70だが、2組目は50と90に偏っており、平均からの差が大きい値が多い。\n\nそのため2組目の標準偏差の方が大きくなる（1組目は約14.1、2組目は約17.9）。標準偏差が大きいことは、外れ値の数が多いこととは限らない。',
   },
   {
@@ -965,6 +1024,7 @@ export const questions: Question[] = questionsSchema.parse([
       '点が一直線に並ぶグラフ',
     ],
     answerIndex: 2,
+    choiceTags: ['correlation-causation', 'correlation-causation', null, 'correlation-causation'],
     explanation: '相関係数は−1から1までの値を取り、1に近いほど右上がりの強い関係、−1に近いほど右下がりの強い関係を表す。\n\n0に近いときは、一方が増えても他方が増える・減るという一貫した傾向が見られない。右上がりや右下がりの直線的な並び、完全な一直線の並びは、いずれも相関がある状態である。',
   },
   {
@@ -981,6 +1041,7 @@ export const questions: Question[] = questionsSchema.parse([
       '外れ値を必ず通る直線のことで、外れ値があれば引き直す',
     ],
     answerIndex: 1,
+    choiceTags: ['outlier-missing-effect', null, 'outlier-missing-effect', 'outlier-missing-effect'],
     explanation: '回帰直線は、散布図の点全体が示す傾向を1本の直線で表したものである。すべての点を通る必要はなく、原点を通る必要もない。\n\n各点と直線との縦方向の差を残差といい、残差が小さいほど直線はデータの傾向に当てはまっていると判断できる。点を順に結ぶ折れ線とは異なる。',
   },
   {
@@ -997,6 +1058,7 @@ export const questions: Question[] = questionsSchema.parse([
       '10000も欠損値も、すべて0に置き換えればよい',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'outlier-missing-effect', 'outlier-missing-effect', 'outlier-missing-effect'],
     explanation: '明らかな入力ミスは、元の回答を確認して修正できるか確かめ、難しい場合は欠損値として扱う。\n\n欠損値は、削除する、代表値で補うなど複数の方法があり、どれを選んだかと理由を記録する必要がある。10000をそのまま平均に含めると結果が大きく歪み、すべて0に置き換えると「0という回答」があったことになってしまう。',
   },
   {
@@ -1013,6 +1075,7 @@ export const questions: Question[] = questionsSchema.parse([
       'すべてが順序尺度である',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'scale-level-confusion', 'scale-level-confusion', 'scale-level-confusion'],
     explanation: '名義尺度は分類の違いだけを表し、順序尺度は大小の順序を表す。間隔尺度は差に意味があるが0は基準点にすぎず、比例尺度は0が「無」を意味し比も考えられる。\n\n性別は名義尺度、5段階の満足度は順序尺度、気温は0℃が氷点なので間隔尺度、身長は0cmが長さの無い状態なので比例尺度である。',
   },
   {
@@ -1029,6 +1092,7 @@ export const questions: Question[] = questionsSchema.parse([
       '表の列を定義するときの名前のこと',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'db-sql-role-confusion', 'db-sql-role-confusion', 'db-sql-role-confusion'],
     explanation: '主キーは、表の中で同じ値を取らない（一意な）列で、行を識別するために使う。選択肢2は外部キーの説明である。\n\n主キーは行の識別に使う。表同士を関係づけるときは、相手表の主キーを参照する外部キーを使う。',
   },
   {
@@ -1045,6 +1109,7 @@ export const questions: Question[] = questionsSchema.parse([
       '商品表のすべての商品名',
     ],
     answerIndex: 1,
+    choiceTags: ['db-sql-role-confusion', null, 'db-sql-role-confusion', 'db-sql-role-confusion'],
     explanation: '`SELECT 取得する列 FROM 表 WHERE 条件` の順に読む。取得する列は「商品名」だけ、条件で絞り込むのは「在庫数が10未満」の行なので、該当商品の商品名だけが得られる。\n\n`SELECT 商品名, 在庫数` と書けば選択肢3のようになる。SQLの文法は英文のように左から読むと混乱しやすいので、語ごとに理解しておく。',
   },
   {
@@ -1061,6 +1126,7 @@ export const questions: Question[] = questionsSchema.parse([
       '時間の推移を折れ線で表したグラフ',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'visualization-reading', 'visualization-reading', 'visualization-reading'],
     explanation: 'ヒストグラムは、連続した値の範囲（階級）ごとの度数を棒グラフで表したもので、データの分布の様子を確かめるのに使う。選択肢2は円グラフ、選択肢3は散布図、選択肢4は折れ線グラフの説明である。',
   },
   {
@@ -1077,6 +1143,7 @@ export const questions: Question[] = questionsSchema.parse([
       '分析が終わったら、結論だけを述べ、集計の過程を示さない',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'process-order-confusion', 'process-order-confusion', 'process-order-confusion'],
     explanation: '分析は、仮説を立て、その検証に必要なデータを集めて整理し、分析し、結果を解釈して結論を出す流れで進める。\n\n結果が仮説と合わなければ、条件を見直したり仮説を修正したりして再検討する。仮説に都合のよいデータだけを選んだり、結論だけを示して過程を省いたりすると、客観性が失われる。',
   },
   {
@@ -1093,6 +1160,7 @@ export const questions: Question[] = questionsSchema.parse([
       '棒グラフは、値の大小を強調するために縦軸を0以外から始めるのが望ましい',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'visualization-reading', 'visualization-reading', 'visualization-reading'],
     explanation: '時間に沿った変化を見せたいときは折れ線グラフ、項目ごとの大小を比べたいときは棒グラフが適している。円グラフは全体に対する割合、ヒストグラムは値の分布、散布図は2つの量の関係を表す。\n\n棒グラフで量を比べるときは、縦軸を0から始めると差の誤読を避けやすい。',
   },
   {
@@ -1109,6 +1177,7 @@ export const questions: Question[] = questionsSchema.parse([
       '他の条件を無視して、学習時間を増やせば得点が高くなる',
     ],
     answerIndex: 1,
+    choiceTags: ['correlation-causation', null, 'correlation-causation', 'correlation-causation'],
     explanation: '相関は2つの値が同じ方向に変化することを示すが、一方が他方の原因だとは限らない。\n\n学習時間が得点を上げている可能性もあるが、得点の高い生徒ほど学習時間を長く取るようになった、という逆向きの関係も考えられる。家庭環境など別の要因が両方に影響している場合もある。相関がないこととは区別する。',
   },
   {
@@ -1125,6 +1194,7 @@ export const questions: Question[] = questionsSchema.parse([
       'ファイルの印刷',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'visualization-reading', 'visualization-reading', 'visualization-reading'],
     explanation: 'ピボットテーブルは、複数の項目（行・列の見出し）ごとにデータをまとめて集計（合計・平均・度数など）する表である。グラフは集計結果を視覚的に見せるもの、関数は個々の計算、印刷は出力であり集計機能ではない。',
   },
   {
@@ -1141,6 +1211,7 @@ export const questions: Question[] = questionsSchema.parse([
       '来館者数の合計が元の3倍になる',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'visualization-reading', 'visualization-reading', 'visualization-reading'],
     explanation: '移動平均は、隣り合う一定期間の平均を順に並べる処理で、短い周期の変動（ノイズ）をならし、季節変動のような長い周期の変化を見やすくする。\n\n元のデータの個数や合計は変わらないが、移動平均の系列は元のデータより短くなる（直近3か月の平均なら最初の2か月分が使えないため、2点少なくなる）。値そのものを並べるのではなく「直近3か月の平均」を並べる点に注意する。',
   },
   {
@@ -1157,6 +1228,7 @@ export const questions: Question[] = questionsSchema.parse([
       '値が1つでも変動があれば、傾向を読み取ることはできない',
     ],
     answerIndex: 0,
+    choiceTags: [null, 'visualization-reading', 'visualization-reading', 'visualization-reading'],
     explanation: '時系列データ（時間軸順に並んだデータ）は、折れ線グラフで表し、時間の経過による増減や傾向を読み取ることができる。隣接する期間の値を比べることで、変化の大きさを具体的に説明できる。\n\n時系列データは、時間順に複数の値が並んでいることで、変化や傾向を読み取れる点が特徴である。',
   },
 ])

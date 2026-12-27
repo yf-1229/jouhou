@@ -19,10 +19,22 @@ import type { Report } from '../../src/lib/report'
 
 type Ctx = { request: Request; env: Env }
 
+/** 保存する問題IDの形式（q-<分野>-<番号>。テストからも参照できるよう export） */
+export const QUESTION_ID_PATTERN = /^q-(soc|net|pro|dat)-\d{1,3}$/
+
+/** POST の body 上限（16kB目安。超過時は body を読まずに 413 で弾く） */
+export const MAX_REPORT_BODY_BYTES = 16 * 1024
+
 export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   // 同一IPからの連投を抑制（CAPTCHA と併用。10分あたり10件まで）
   const limit = rateLimit(clientKey(ctx.request, 'reports:create'), 10, 10 * 60_000)
   if (!limit.ok) return tooMany(limit.retryAfter)
+
+  // Content-Length が上限を超える場合は body を読まずに弾く（正常系の挙動は不変）
+  const contentLength = Number(ctx.request.headers.get('content-length') ?? '0')
+  if (Number.isFinite(contentLength) && contentLength > MAX_REPORT_BODY_BYTES) {
+    return json({ error: 'リクエストが大きすぎます。' }, 413)
+  }
 
   if (!ctx.env.DB) return json({ error: 'サーバー側の設定が完了していません（D1バインディング）。' }, 500)
   const secret = ctx.env.HCAPTCHA_SECRET
@@ -42,7 +54,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   }
 
   // 問題IDは q-<分野>-<番号> の形式のみ保存する（見知らぬ文字列の混入を防ぐ）
-  if (typeof questionId !== 'string' || !/^q-(soc|net|pro|dat)-\d{1,3}$/.test(questionId)) {
+  if (typeof questionId !== 'string' || !QUESTION_ID_PATTERN.test(questionId)) {
     return json({ error: '問題IDが正しくありません。' }, 400)
   }
   if (!isCategory(category)) {

@@ -32,6 +32,8 @@ export const attemptSchema = z.object({
   questionId: z.string(),
   correct: z.boolean(),
   at: z.string(),
+  /** 選んだ選択肢番号（0〜3。Issue #12 誤答パターン診断用）。旧形式の記録には無いため optional（後方互換） */
+  choice: z.number().int().min(0).max(3).optional(),
 })
 
 export const termReviewSchema = z.object({
@@ -75,26 +77,62 @@ const STORE_KEY = 'jouhou.store.v1'
 const SETTINGS_KEY = 'jouhou.settings.v1'
 const LATER_KEY = 'jouhou.quiz.later.v1'
 
+/** 破損した記録の退避先キーの接尾辞（例: jouhou.store.v1.corrupt） */
+export const CORRUPT_KEY_SUFFIX = '.corrupt'
+
+/** localStorage 互換の最小インターフェース（テストでは差し替えて使う） */
+export interface StorageLike {
+  getItem: (key: string) => string | null
+  setItem: (key: string, value: string) => void
+}
+
 export function emptyStore(): Store {
   return storeSchema.parse({ schemaVersion: 1, sessions: [], attempts: [], termReviews: {} })
 }
 
-function load<T>(key: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>, fallback: T): T {
+/**
+ * JSON + zod で読み込む純粋関数（Issue #31）。
+ * パース失敗時は、元の生文字列を `<key>.corrupt`（例: jouhou.store.v1.corrupt）に
+ * 退避してから fallback を返す。退避自体の失敗は無視する。正常時・キー不在時は退避しない。
+ */
+export function loadFromStorage<T>(
+  storage: StorageLike,
+  key: string,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  fallback: T,
+): T {
+  const raw = storage.getItem(key)
+  if (raw == null) return fallback
   try {
-    const raw = localStorage.getItem(key)
-    if (raw == null) return fallback
     return schema.parse(JSON.parse(raw))
   } catch {
+    try {
+      storage.setItem(key + CORRUPT_KEY_SUFFIX, raw)
+    } catch {
+      /* 退避もできない環境（容量超過など）ではそのまま諦める */
+    }
     return fallback
   }
 }
 
-function save<T>(key: string, value: T) {
+/**
+ * JSON で保存する純粋関数（Issue #31）。
+ * 保存に失敗した場合（quota 超過・プライベートモード等）は false を返す。
+ * 失敗を握りつぶさず、呼び出し側が検知してユーザーへ通知できるようにする。
+ */
+export function saveToStorage<T>(storage: StorageLike, key: string, value: T): boolean {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    storage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
-    /* プライベートモード等では保存できないが、アプリは動作し続ける */
+    return false
   }
+}
+
+/** ブラウザの localStorage。テスト環境などで使えない場合は no-op の代替を返す */
+function defaultStorage(): StorageLike {
+  if (typeof localStorage !== 'undefined') return localStorage
+  return { getItem: () => null, setItem: () => {} }
 }
 
 /* ---------- Context ---------- */
@@ -103,11 +141,13 @@ type StoreContextValue = {
   store: Store
   settings: Settings
   later: string[]
+  /** 保存（localStorage の quota 超過など）に一度でも失敗したら true。ユーザーへ一度だけ通知する（Issue #31） */
+  saveError: boolean
   /** 学習活性日（演習・用語復習のいずれかがあった日付）の一覧 */
   activityDates: string[]
   streak: number
   todayActive: boolean
-  recordAttempt: (fieldId: string, questionId: string, correct: boolean) => void
+  recordAttempt: (fieldId: string, questionId: string, correct: boolean, choice?: number) => void
   reviewTerm: (termId: string, confidence: 'known' | 'unsure') => void
   /** 実験ページで初回操作を検知したときに「体験済み」を記録する（Issue #16） */
   recordLabExperience: (labId: string) => void
@@ -122,15 +162,32 @@ type StoreContextValue = {
 const StoreContext = createContext<StoreContextValue | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [store, setStore] = useState<Store>(() => load(STORE_KEY, storeSchema, emptyStore()))
-  const [settings, setSettings] = useState<Settings>(() =>
-    load(SETTINGS_KEY, settingsSchema, settingsSchema.parse({ theme: 'system' })),
+  const [store, setStore] = useState<Store>(() =>
+    loadFromStorage(defaultStorage(), STORE_KEY, storeSchema, emptyStore()),
   )
-  const [later, setLater] = useState<string[]>(() => load(LATER_KEY, z.array(z.string()), []))
+  const [settings, setSettings] = useState<Settings>(() =>
+    loadFromStorage(
+      defaultStorage(),
+      SETTINGS_KEY,
+      settingsSchema,
+      settingsSchema.parse({ theme: 'system' }),
+    ),
+  )
+  const [later, setLater] = useState<string[]>(() =>
+    loadFromStorage(defaultStorage(), LATER_KEY, z.array(z.string()), []),
+  )
+  /* 保存失敗を一度だけ検知して保持する（Issue #31）。アプリは動作し続ける */
+  const [saveError, setSaveError] = useState(false)
 
-  useEffect(() => save(STORE_KEY, store), [store])
-  useEffect(() => save(SETTINGS_KEY, settings), [settings])
-  useEffect(() => save(LATER_KEY, later), [later])
+  useEffect(() => {
+    if (!saveToStorage(defaultStorage(), STORE_KEY, store)) setSaveError(true)
+  }, [store])
+  useEffect(() => {
+    if (!saveToStorage(defaultStorage(), SETTINGS_KEY, settings)) setSaveError(true)
+  }, [settings])
+  useEffect(() => {
+    if (!saveToStorage(defaultStorage(), LATER_KEY, later)) setSaveError(true)
+  }, [later])
 
   /* テーマを <html data-theme> に反映（system は CSS の media query に任せる） */
   useEffect(() => {
@@ -152,30 +209,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const today = todayJst()
 
-  const recordAttempt = useCallback((fieldId: string, questionId: string, correct: boolean) => {
-    const date = todayJst()
-    setStore((prev) => {
-      const attempt: Attempt = { questionId, correct, at: new Date().toISOString() }
-      const sessions = [...prev.sessions]
-      const idx = sessions.findIndex((s) => s.date === date && s.fieldId === fieldId)
-      if (idx >= 0) {
-        const s = sessions[idx]
-        sessions[idx] = {
-          ...s,
-          correct: s.correct + (correct ? 1 : 0),
-          total: s.total + 1,
-        }
-      } else {
-        sessions.push({ date, fieldId, correct: correct ? 1 : 0, total: 1 })
-      }
-      /* 間隔反復: 解答のたびに次回出題日を更新する（Issue #11） */
-      const reviews = {
-        ...prev.reviews,
-        [questionId]: nextReviewState(prev.reviews[questionId], correct, date),
-      }
-      return { ...prev, attempts: [...prev.attempts, attempt], sessions, reviews }
-    })
-  }, [])
+  const recordAttempt = useCallback(
+    (fieldId: string, questionId: string, correct: boolean, choice?: number) => {
+      const date = todayJst()
+      const at = new Date().toISOString()
+      setStore((prev) => applyAttempt(prev, fieldId, questionId, correct, at, date, choice))
+    },
+    [],
+  )
 
   const reviewTerm = useCallback((termId: string, confidence: 'known' | 'unsure') => {
     setStore((prev) => ({
@@ -239,6 +280,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       store,
       settings,
       later,
+      saveError,
       activityDates,
       streak,
       todayActive,
@@ -256,6 +298,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       store,
       settings,
       later,
+      saveError,
       activityDates,
       streak,
       todayActive,
@@ -288,6 +331,40 @@ export function fieldProgress(store: Store, questionIds: readonly string[]): num
     store.attempts.filter((a) => ids.has(a.questionId)).map((a) => a.questionId),
   ).size
   return Math.min(1, answered / questionIds.length)
+}
+
+/**
+ * 解答を1件記録する純粋関数（Issue #12 で choice を追加）。sessions の集計と間隔反復の
+ *復習状態も更新する。recordAttempt からのみ使う。
+ */
+export function applyAttempt(
+  prev: Store,
+  fieldId: string,
+  questionId: string,
+  correct: boolean,
+  at: string,
+  date: string,
+  choice?: number,
+): Store {
+  const attempt: Attempt = { questionId, correct, at, ...(choice != null ? { choice } : {}) }
+  const sessions = [...prev.sessions]
+  const idx = sessions.findIndex((s) => s.date === date && s.fieldId === fieldId)
+  if (idx >= 0) {
+    const s = sessions[idx]
+    sessions[idx] = {
+      ...s,
+      correct: s.correct + (correct ? 1 : 0),
+      total: s.total + 1,
+    }
+  } else {
+    sessions.push({ date, fieldId, correct: correct ? 1 : 0, total: 1 })
+  }
+  /* 間隔反復: 解答のたびに次回出題日を更新する（Issue #11） */
+  const reviews = {
+    ...prev.reviews,
+    [questionId]: nextReviewState(prev.reviews[questionId], correct, date),
+  }
+  return { ...prev, attempts: [...prev.attempts, attempt], sessions, reviews }
 }
 
 /**

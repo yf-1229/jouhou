@@ -661,13 +661,13 @@ export function SocFig12() {
 
 export function SocFig13() {
   const [fs, setFs] = useState(30)
-  const ok = fs >= 40
+  const ok = fs > 40
   const points = Math.max(3, Math.round((fs / 60) * 16))
   const xs = Array.from({ length: points }, (_, i) => 16 + (i * 288) / (points - 1))
   return (
     <FigShell
       title="図解: 標本化周波数を上げてみる"
-      status={ok ? `${fs}kHz ≥ 2×20kHz → 音の成分をほぼ完全に再現できる。` : `${fs}kHz < 40kHz → 20kHzの成分を再現できない。`}
+      status={ok ? `${fs}kHz > 40kHz（2×20kHz）→ 音の成分をほぼ完全に再現できる。` : `${fs}kHz ≤ 40kHz → 20kHzの成分を再現できない。`}
       statusKind={ok ? 'ok' : 'ng'}
     >
       <View label={`標本化周波数${fs}kHzで上限20kHzの音を拾う様子`}>
@@ -688,7 +688,7 @@ export function SocFig13() {
       <Slider label="標本化周波数 [kHz]" value={fs} min={10} max={60} step={5} onChange={setFs} />
       <Calc
         parts={[
-          { k: '求める最小値', v: '40 kHz（2倍）', strong: true },
+          { k: '必要な値', v: '40kHzより大きい値（例: 44.1kHz）', strong: true },
           { k: '選んだ値', v: `${fs} kHz`, ok, ng: !ok },
           { k: '44.1kHz (CD)', v: '条件を満たす値の一つ' },
         ]}

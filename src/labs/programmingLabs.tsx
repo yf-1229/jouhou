@@ -773,7 +773,7 @@ export function AlgorithmNotationLab() {
         )}
         {choice === 'ledger' && <p className={s.cipherBox}>4月1日 文房具 500円 ／ 4月3日 昼食 380円 ／ …</p>}
       </Canvas>
-      <Note>アルゴリズムの表現には、フローチャート・疑似言語・プログラム言語・流れ図などがある。帳簿は記録であって手順ではない。</Note>
+      <Note>アルゴリズムの表現には、フローチャート（流れ図）・疑似言語・プログラム言語などがある。帳簿は記録であって手順ではない。</Note>
     </FigureFrame>
   )
 }

@@ -34,7 +34,7 @@ export function json(data: unknown, status = 200): Response {
 }
 
 /** 長さ・内容に依存して早期リターンしない比較（タイミング差の低減） */
-function safeEqual(a: string, b: string): boolean {
+export function safeEqual(a: string, b: string): boolean {
   const len = Math.max(a.length, b.length)
   let diff = a.length ^ b.length
   for (let i = 0; i < len; i++) {
@@ -59,12 +59,14 @@ export function isAuthorizedAdmin(headers: Headers, env: Env): boolean {
  * 検証に失敗した送信は保存しない（呼び出し側で 403 を返す）。
  * expectedHostname を渡すと、siteverify が返す hostname も検証する
  * （サイトキーは公開情報のため、他ドメインで発行されたトークンの流用を防ぐ）。
+ * タイムアウト（既定5秒）を過ぎたら検証失敗として扱う（保存しない）。
  */
 export async function verifyCaptcha(
   token: string,
   secret: string,
   remoteip?: string | null,
   expectedHostname?: string,
+  timeoutMs = 5000,
 ): Promise<boolean> {
   const body = new URLSearchParams({ secret, response: token })
   if (remoteip) body.set('remoteip', remoteip)
@@ -73,6 +75,7 @@ export async function verifyCaptcha(
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: body.toString(),
+      signal: AbortSignal.timeout(timeoutMs),
     })
     if (!res.ok) return false
     const result = (await res.json()) as { success?: boolean; hostname?: string }
@@ -98,8 +101,9 @@ export async function verifyCaptcha(
  * レート制限ルールを併用する（README「セキュリティ」参照）。
  */
 type Bucket = { count: number; resetAt: number }
-const buckets = new Map<string, Bucket>()
-const MAX_BUCKETS = 5000
+/** テストからも参照できるよう export する（isolate内のメモリ保持バケツ） */
+export const buckets = new Map<string, Bucket>()
+export const MAX_BUCKETS = 5000
 
 export function rateLimit(
   key: string,
@@ -110,8 +114,17 @@ export function rateLimit(
   const bucket = buckets.get(key)
   if (!bucket || bucket.resetAt <= now) {
     if (buckets.size >= MAX_BUCKETS) {
+      // 期限切れのバケツをまず回収する
       for (const [k, v] of buckets) {
         if (v.resetAt <= now) buckets.delete(k)
+      }
+      // 期限切れでなくても上限に達している場合は古い順（resetAt が早い順）に退避し、無制限に膨らまないようにする
+      if (buckets.size >= MAX_BUCKETS) {
+        const oldestFirst = [...buckets.entries()].sort((a, b) => a[1].resetAt - b[1].resetAt)
+        for (const [k] of oldestFirst) {
+          if (buckets.size < MAX_BUCKETS) break
+          buckets.delete(k)
+        }
       }
     }
     buckets.set(key, { count: 1, resetAt: now + windowMs })

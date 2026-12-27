@@ -32,9 +32,17 @@
  * **解説**
  *
  * 解説の段落
+ *
+ * **誤答タグ**（任意。Issue #12）
+ *
+ * 1. タグID（src/content/misconceptionTags.ts の id）
+ * 2. -（タグなし・正解の選択肢は `-` か空欄）
+ * 3. -
+ * 4. タグID
  * ```
  */
 import { FIELD_IDS, isFieldId, type FieldId } from '../lib/fields'
+import { misconceptionTagById } from './misconceptionTags'
 
 export type ParsedQuestion = {
   id: string
@@ -46,7 +54,12 @@ export type ParsedQuestion = {
   choices: string[]
   answerIndex: number
   explanation: string
+  /** 選択肢番号順の誤答タグID（正解・タグなしは null）。**誤答タグ** セクションが無い問題は undefined */
+  choiceTags?: (string | null)[]
 }
+
+/** タグIDの形式（kebab-case） */
+const TAG_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 /** 1問分のブロック（`###` から次の `###` まで）を解析する */
 function parseBlock(id: string, body: string): ParsedQuestion {
@@ -116,6 +129,36 @@ function parseBlock(id: string, body: string): ParsedQuestion {
     .join('\n\n')
   if (!explanation) fail('解説がありません')
 
+  /* 任意セクション「誤答タグ」: 選択肢番号順に 1〜4 の4行。正解・タグなしは `-` か空欄（null） */
+  let choiceTags: (string | null)[] | undefined
+  const tagSection = sections['誤答タグ']
+  if (tagSection) {
+    const entries: { num: number; value: string }[] = []
+    for (const raw of tagSection) {
+      const line = raw.trim()
+      if (!line) continue
+      const m = /^(\d+)\.\s*(.*)$/.exec(line)
+      if (!m) fail(`誤答タグの行が不正です: 「${line}」（「1. タグID」形式で書いてください）`)
+      entries.push({ num: Number(m[1]), value: m[2].trim() })
+    }
+    if (entries.length !== 4 || entries.some((e, i) => e.num !== i + 1)) {
+      fail(`誤答タグは選択肢番号順に 1〜4 の4行が必要です（${entries.length}行見つかりました）`)
+    }
+    choiceTags = entries.map((e) => {
+      if (e.value === '' || e.value === '-') return null
+      if (!TAG_ID_PATTERN.test(e.value)) {
+        fail(`誤答タグのIDが不正です: ${e.value}（kebab-case で書いてください）`)
+      }
+      if (!misconceptionTagById(e.value)) {
+        fail(`未知の誤答タグIDです: ${e.value}（src/content/misconceptionTags.ts に定義が必要）`)
+      }
+      return e.value
+    })
+    if (choiceTags[answerRaw - 1] != null) {
+      fail('正解の選択肢には誤答タグを付けられません（`-` か空欄にしてください）')
+    }
+  }
+
   return {
     id,
     fieldId,
@@ -126,6 +169,7 @@ function parseBlock(id: string, body: string): ParsedQuestion {
     choices,
     answerIndex: answerRaw - 1,
     explanation,
+    choiceTags,
   }
 }
 
@@ -190,6 +234,11 @@ export function renderQuestionsTs(questions: ParsedQuestion[]): string {
       for (const c of q.choices) lines.push(`      ${tsString(c)},`)
       lines.push(`    ],`)
       lines.push(`    answerIndex: ${q.answerIndex},`)
+      if (q.choiceTags) {
+        lines.push(
+          `    choiceTags: [${q.choiceTags.map((t) => (t == null ? 'null' : tsString(t))).join(', ')}],`,
+        )
+      }
       lines.push(`    explanation: ${tsString(q.explanation)},`)
       return `  {\n${lines.join('\n')}\n  },`
     })

@@ -262,6 +262,68 @@
   background: var(--color-success);
 }
 
+/* --- アンケート設計の偏りシミュレーション（Issue #27） --- */
+/* バーのラベルと数値は flex の別アイテムなので、モバイル幅でも重ならない */
+.barTrue {
+  background: var(--color-secondary-label);
+}
+
+.barShownNg {
+  background: var(--color-error);
+}
+
+.barShownOk {
+  background: var(--color-success);
+}
+
+.biasList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+}
+
+.biasList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.biasList li span {
+  min-width: 0;
+}
+
+.biasList strong {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.biasTotal {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--color-border);
+  font-weight: 700;
+}
+
+.biasNone {
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-success-ink);
+}
+
+.simNote {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-secondary-label);
+}
+
 /* --- データ分布 --- */
 .valueList {
   margin: 0;

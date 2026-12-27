@@ -916,6 +916,8 @@ export function PivotTableLab() {
   const { rows, cols, sums, rowTotals } = pivotSum(SALES, by)
   const rowLabel = by === 'item' ? '商品' : '月'
   const colLabel = by === 'item' ? '月' : '商品'
+  const topRow = rows[rowTotals.indexOf(Math.max(...rowTotals))]!
+  const topRowLabel = by === 'item' ? topRow : `${topRow}月`
 
   return (
     <FigureFrame
@@ -962,7 +964,7 @@ export function PivotTableLab() {
       </Canvas>
       <Readout
         items={[
-          { k: '最も売れた商品', v: rows[rowTotals.indexOf(Math.max(...rowTotals))]!, strong: true },
+          { k: by === 'item' ? '最も売れた商品' : '最も売上が多い月', v: topRowLabel, strong: true },
           { k: '全体の売上', v: `${rowTotals.reduce((a, b) => a + b, 0)}個` },
           { k: '集計のしかた', v: '行ごと・列ごとの合計' },
         ]}

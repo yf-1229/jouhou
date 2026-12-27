@@ -24,6 +24,8 @@ import { dueQuestionIds } from '@/lib/spacedRepetition'
 import { todayJst } from '@/lib/dates'
 import { useStore } from '@/lib/store'
 import { questionById, questions } from '@/content/questions'
+import { misconceptionTagById } from '@/content/misconceptionTags'
+import { labById } from '@/labs'
 import { usePageTitle } from '@/lib/usePageTitle'
 import NotFoundPage from './NotFoundPage'
 import ui from '@/styles/ui.module.css'
@@ -103,6 +105,10 @@ function QuizQuestionContent() {
   const answered = result != null
   const expId = `exp-${q.id}`
 
+  /* 不正解で選んだ選択肢に誤答タグがあれば、解説内に「ありがちな誤解」の1行を出す（Issue #12） */
+  const wrongTagId = !result && selected != null ? (q.choiceTags?.[selected] ?? null) : null
+  const wrongTag = wrongTagId ? misconceptionTagById(wrongTagId) : undefined
+
   /* 前回の結果（Storeに記録されている最新の解答）を表示用に取得 */
   const prevAttempt = [...store.attempts].reverse().find((a) => a.questionId === q.id)
   const introText = prevAttempt
@@ -114,7 +120,8 @@ function QuizQuestionContent() {
   const answer = () => {
     if (selected == null || answered) return
     const correct = selected === q.answerIndex
-    recordAttempt(q.fieldId, q.id, correct)
+    /* 選んだ選択肢も記録する（Issue #12 誤答パターン診断。旧記録は choice 無しのまま） */
+    recordAttempt(q.fieldId, q.id, correct, selected)
     setResult(correct)
     setShowExp(false)
   }
@@ -275,6 +282,23 @@ function QuizQuestionContent() {
                     {para}
                   </p>
                 ))}
+              {wrongTag && (
+                <p className={s.misconception}>
+                  ありがちな誤解: {wrongTag.label}
+                  {wrongTag.labIds.length > 0 && (
+                    <span className={s.misconceptionLabs}>
+                      （関連実験:{' '}
+                      {wrongTag.labIds.map((id, i) => (
+                        <span key={id}>
+                          {i > 0 && '・'}
+                          <Link to={`/labs/${id}`}>{labById(id)?.title ?? id}</Link>
+                        </span>
+                      ))}
+                      ）
+                    </span>
+                  )}
+                </p>
+              )}
               {showExp && (
                 <div className={s.figure}>
                   <Suspense

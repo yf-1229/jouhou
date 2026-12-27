@@ -369,7 +369,7 @@ const Quantization: FC = () => (
 const Compression: FC = () => (
   <svg viewBox="0 0 200 120" role="img" aria-label="長いデータが矢印で短いデータに圧縮されている様子">
     <title>圧縮</title>
-    <desc>データを小さくする処理。可逆圧縮は元に完全に戻せるが、非可逆圧縮は戻らず劣化する。</desc>
+    <desc>データを小さくする処理。可逆圧縮は元に完全に戻せるが、不可逆圧縮は戻らず劣化する。</desc>
     <rect x={10} y={30} width={120} height={24} rx={5} fill={TINT} stroke={BORDER} />
     <text x={70} y={46} fontSize={10} textAnchor="middle" fill={LABEL}>
       AAAAABBBBBBBCC

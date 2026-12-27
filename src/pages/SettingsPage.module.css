@@ -32,6 +32,11 @@
   min-height: 1.75em;
 }
 
+.warn {
+  font-size: 0.875rem;
+  color: var(--color-warning-ink, var(--color-error-ink));
+}
+
 .version {
   font-size: 0.7813rem;
   color: var(--color-secondary-label);
