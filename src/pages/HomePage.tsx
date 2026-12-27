@@ -4,6 +4,7 @@ import { TopAppBar } from '@/components/TopAppBar'
 import { StreakCard } from '@/components/StreakCard'
 import { FieldCard } from '@/components/FieldCard'
 import { LabCard } from '@/components/LabCard'
+import { AdSlot } from '@/components/AdSlot'
 import { GearIcon } from '@/components/Icons'
 import { FIELDS } from '@/lib/fields'
 import { LABS, labsByField, pickTodaysLab } from '@/labs'
@@ -137,9 +138,15 @@ export default function HomePage() {
         }
       />
       <div className={`${ui.page} ${s.page}`}>
-        {homeSectionOrder(hasRecord).map((id) => (
-          <Fragment key={id}>{sections[id]}</Fragment>
+        {homeSectionOrder(hasRecord).map((id, index) => (
+          <Fragment key={id}>
+            {sections[id]}
+            {/* 広告枠1: 先頭セクションの直後（ホーム上部付近。学習操作の直前には置かない） */}
+            {index === 0 && <AdSlot slotKey="home-1" />}
+          </Fragment>
         ))}
+        {/* 広告枠2: ページ最下部 */}
+        <AdSlot slotKey="home-2" />
       </div>
     </>
   )

@@ -1,0 +1,57 @@
+/* 広告枠。背景・枠線・ラベル色は既存テーマのCSS変数に連動する（ダークモード対応）。
+   広告未読込・PRフォールバック時も同じ min-height を保ち、レイアウトシフトを防ぐ */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caption);
+  color: var(--color-secondary-label);
+}
+
+.box {
+  min-height: 250px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .box {
+    min-height: 280px;
+  }
+}
+
+/* 自社プロモーション（フォールバック）。広告と誤認させない控えめな表示 */
+.promo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: var(--card-padding);
+}
+
+.promoText {
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--color-secondary-label);
+}
+
+.promoList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+}
+
+.promoList a {
+  color: var(--color-label);
+  font-weight: var(--weight-medium);
+}
