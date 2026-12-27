@@ -9,3 +9,15 @@
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self' https://js.hcaptcha.com https://hcaptcha.com https://*.hcaptcha.com; frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com; img-src 'self' data: https://hcaptcha.com https://*.hcaptcha.com; connect-src 'self' https://api.hcaptcha.com https://hcaptcha.com https://*.hcaptcha.com; font-src 'self' data:; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'
+
+# ホーム（/）だけ Google AdSense に必要な最小限のドメインを許可する CSP。
+# /* の厳格な CSP はそのまま残り、同名ヘッダ（Content-Security-Policy）は後段のこのルールで上書きされる。
+# 追加するのは Google の広告配信ドメインのみ:
+#   script-src: pagead2.googlesyndication.com（adsbygoogle.js）
+#   frame-src:  googleads.g.doubleclick.net / tpc.googlesyndication.com（広告 iframe）
+#   img-src / connect-src: googlesyndication.com / doubleclick.net（広告素材・計測）
+# 広い許可（https: 全許可・unsafe-eval 等）は入れない。
+# 注意: SPA なので / で初回表示したセッションでは client-side 遷移後もこの CSP が効く。
+#       デプロイ後に curl で / と /quiz 等の CSP が分かれているか確認する（docs/adsense.md 参照）。
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://js.hcaptcha.com https://hcaptcha.com https://*.hcaptcha.com https://pagead2.googlesyndication.com; frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com; img-src 'self' data: https://hcaptcha.com https://*.hcaptcha.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.doubleclick.net; connect-src 'self' https://api.hcaptcha.com https://hcaptcha.com https://*.hcaptcha.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net; font-src 'self' data:; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'
