@@ -5,8 +5,9 @@ import { StreakCard } from '@/components/StreakCard'
 import { pickTodaysQuestion, attemptedTodayIds } from '@/lib/today'
 import { FIELDS } from '@/lib/fields'
 import { useStore, fieldAccuracy, labExperienceCount } from '@/lib/store'
-import { LABS } from '@/labs'
+import { LABS, labById } from '@/labs'
 import { latestAttemptMap, statusCounts } from '@/lib/quizFilter'
+import { diagnoseMisconceptions, countTaggedWrongAttempts } from '@/lib/misconception'
 import { accuracyView } from '@/lib/accuracy'
 import { dueQuestions } from '@/lib/spacedRepetition'
 import { todayJst } from '@/lib/dates'
@@ -54,6 +55,13 @@ export default function RecordsPage() {
 
   /* 今日の復習キュー（間隔反復で期限が来た問題）の件数 */
   const dueCount = dueQuestions(questions, store.reviews, todayJst()).length
+
+  /* 誤答パターン診断（Issue #12）: choice 付き誤答のタグ集計 Top3 と、空状態の出し分け用件数 */
+  const patterns = useMemo(() => diagnoseMisconceptions(store.attempts, questions), [store.attempts])
+  const taggedWrong = useMemo(
+    () => countTaggedWrongAttempts(store.attempts, questions),
+    [store.attempts],
+  )
 
   /* 実験の体験状況（Issue #16）。未体験の実験への導線に使う */
   const labDoneCount = labExperienceCount(store)
@@ -133,6 +141,48 @@ export default function RecordsPage() {
               間違えた問題を復習する（{wrongCount}問）
             </Link>
           </div>
+        </section>
+
+        <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="rec-misconceptions">
+          <h2 className={ui.sectionTitle} id="rec-misconceptions">
+            誤答パターン
+          </h2>
+          {patterns.length === 0 ? (
+            <p className={ui.lead}>
+              {taggedWrong === 0
+                ? 'タグ付きの誤答がまだありません。問題を解いていくと、よくある間違いの傾向がここに表示されます。'
+                : `タグ付きの誤答はまだ${taggedWrong}件あり、同じ誤解がまだ2回以上くり返されていないため、パターンはまだ表示されません。`}
+            </p>
+          ) : (
+            <>
+              <p className={ui.lead}>
+                同じ誤解を2回以上くり返しているパターンです。関連する実験で確認しましょう。
+              </p>
+              <div className={ui.stack}>
+                {patterns.map((p) => (
+                  <div key={p.tagId} className={s.pattern}>
+                    <div className={s.patternHead}>
+                      <span className={s.patternLabel}>{p.label}でつまずいている</span>
+                      <span className={s.patternCount}>{p.count}回</span>
+                    </div>
+                    {p.labIds.length > 0 && (
+                      <div className={s.patternLabs}>
+                        関連実験:{' '}
+                        {p.labIds.map((id, i) => (
+                          <span key={id}>
+                            {i > 0 && '・'}
+                            <Link to={`/labs/${id}`} className={s.patternLabLink}>
+                              {labById(id)?.title ?? id}
+                            </Link>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </section>
 
         <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="rec-unsure">

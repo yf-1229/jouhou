@@ -128,3 +128,43 @@
   color: var(--color-warning-ink);
   text-decoration: none;
 }
+
+/* --- 誤答パターン（Issue #12） --- */
+.pattern {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.patternHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.patternLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  flex: 1;
+}
+
+.patternCount {
+  font-size: 0.8125rem;
+  color: var(--color-secondary-label);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.patternLabs {
+  font-size: 0.8125rem;
+  color: var(--color-secondary-label);
+}
+
+.patternLabLink {
+  color: var(--color-warning-ink);
+  font-weight: 600;
+}

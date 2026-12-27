@@ -7,10 +7,13 @@ import { usePageTitle } from '@/lib/usePageTitle'
 import ui from '@/styles/ui.module.css'
 import s from './TermsPage.module.css'
 
+/** 検索語の長さ上限（超過分は切り捨てる。実験一覧の LAB_QUERY_MAX と同じ流儀） */
+export const TERM_QUERY_MAX = 100
+
 export default function TermsPage() {
   usePageTitle('用語')
   const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
+  const query = (params.get('q') ?? '').slice(0, TERM_QUERY_MAX)
   const { store } = useStore()
 
   const setQuery = (q: string) => {
@@ -38,6 +41,7 @@ export default function TermsPage() {
             placeholder="用語を検索"
             aria-label="用語を検索"
             value={query}
+            maxLength={TERM_QUERY_MAX}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>

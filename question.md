@@ -48,6 +48,13 @@
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. universal-design
+3. universal-design
+4. universal-design
+
 **解説**
 
 指先で操作する画面では、ボタンの見た目だけでなく、実際に反応する領域の広さが重要になる。一般的には一辺44px程度以上を目安にし、余白を取ると押し間違いが減る。
@@ -73,6 +80,13 @@
 4. 公開されている作品であれば、加工して自分の作品として発表できる
 
 **正解**: 2
+
+**誤答タグ**
+
+1. quotation-conditions
+2. -
+3. intellectual-property-scope
+4. intellectual-property-scope
 
 **解説**
 
@@ -100,11 +114,18 @@
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. quotation-conditions
+3. quotation-conditions
+4. quotation-conditions
+
 **解説**
 
-引用の3条件は「出所明示」「公正な慣行に合致」「主要な構成要素を改変しないこと（かつ引用が正当な目的の範囲内）」である。
+引用の3条件は「主従関係」（引用する側が主で、引用される側が従であること）、「明瞭区別性」（「」などで引用部分が明確に区別されていること）、「出所の明示」（著作者名・タイトルなどを明記すること）である。これに加えて、公正な慣行に合致し、引用の目的上正当な範囲内で行うことが求められる。
 
-引用した割合の多寡や順番の入れ替えは条件に含まれないため、選択肢2・3は誤り。著作者名を省くのは出所明示に反するので選択肢4も誤りである。
+引用した割合の多寡や順番の入れ替えだけでは引用の要件にはならないため、選択肢2・3は誤り。著作者名を省くのは出所の明示に反するので選択肢4も誤りである。
 
 ### q-soc-4
 
@@ -125,6 +146,13 @@
 4. 規格を秘密にしたまま独占できるため、関係者が利益を得られる
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. intellectual-property-scope
+3. intellectual-property-scope
+4. intellectual-property-scope
 
 **解説**
 
@@ -152,6 +180,13 @@
 
 **正解**: 2
 
+**誤答タグ**
+
+1. intellectual-property-scope
+2. -
+3. intellectual-property-scope
+4. intellectual-property-scope
+
 **解説**
 
 日本を含む多くの国では、著作権表示の有無に関わらず、創作した時点で著作権が自動的に発生する（ベルヌ条約の「無方式主義」）。保護期間を過ぎた作品はパブリックドメインとなる。
@@ -177,6 +212,13 @@
 4. 商標権と所有権
 
 **正解**: 2
+
+**誤答タグ**
+
+1. personal-info-judgment
+2. -
+3. personal-info-judgment
+4. personal-info-judgment
 
 **解説**
 
@@ -204,6 +246,13 @@
 
 **正解**: 2
 
+**誤答タグ**
+
+1. personal-info-judgment
+2. -
+3. personal-info-judgment
+4. personal-info-judgment
+
 **解説**
 
 個人情報を扱う際は、利用目的を特定して本人に示し、その範囲を超えて利用しないこと、漏えいや紛失を防ぐ安全管理措置を講じることが求められる。
@@ -229,6 +278,13 @@
 4. 自分が知らない出来事なら、話題性を優先して広める
 
 **正解**: 2
+
+**誤答タグ**
+
+1. credibility-criteria
+2. -
+3. credibility-criteria
+4. credibility-criteria
 
 **解説**
 
@@ -256,6 +312,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 
 **正解**: 2
 
+**誤答タグ**
+
+1. system-parts-confusion
+2. -
+3. system-parts-confusion
+4. system-parts-confusion
+
 **解説**
 
 情報システムは「人・機器（EQUIP）・技術・手順・法規」の要素からなる。選択肢1の5つの装置はハードウェアの構成、選択肢3はネットワークの構成、選択肢4は開発工程であり、いずれも情報システム全体の構成要素ではない。
@@ -280,6 +343,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. process-order-confusion
+3. process-order-confusion
+4. process-order-confusion
+
 **解説**
 
 問題解決は「課題把握 → 調査 → 立案 → 実行 → 評価」という流れで進む。評価と改善の過程が重要であり、実行すれば正しいという保証はない。
@@ -303,6 +373,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 4. 配布数と回収数の差が大きいほど、回答率としてよいものとする
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. survey-bias
+3. survey-bias
+4. survey-bias
 
 **解説**
 
@@ -330,6 +407,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 
 **正解**: 3
 
+**誤答タグ**
+
+1. sns-moral-response
+2. sns-moral-response
+3. -
+4. sns-moral-response
+
 **解説**
 
 誹謗中傷を受けたときは、証拠として投稿のURL・日時・内容を保存し、サイトの通報機能で削除や対応を求める。
@@ -355,6 +439,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 4. 44.1kHz
 
 **正解**: 4
+
+**誤答タグ**
+
+1. nyquist-boundary
+2. nyquist-boundary
+3. nyquist-boundary
+4. -
 
 **解説**
 
@@ -382,6 +473,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 
 **正解**: 2
 
+**誤答タグ**
+
+1. quantization-levels
+2. -
+3. quantization-levels
+4. quantization-levels
+
 **解説**
 
 量子化ビット数（ビット深度）を増やすと、音量を表す段階数が増えて原音に忠実な表現ができる。一方、1標本あたりのデータ量はビット数に比例して増える。
@@ -397,7 +495,7 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 
 **問題文**
 
-解像度が1920×1080のディスプレイを、3840×2160のディスプレイに替えたときに生じる変化として、最も適切なものはどれか。
+同じ大きさの画面のディスプレイとして、解像度が1920×1080のものを3840×2160のものに替えたときに生じる変化として、最も適切なものはどれか。
 
 **選択肢**
 
@@ -407,6 +505,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 4. フレームレートが4倍になる
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. unit-confusion
+3. unit-confusion
+4. unit-confusion
 
 **解説**
 
@@ -434,6 +539,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. lossy-vs-lossless
+3. lossy-vs-lossless
+4. lossy-vs-lossless
+
 **解説**
 
 可逆圧縮（ZIP、PNGなど）は圧縮前のデータに完全に復元できる。不可逆圧縮（JPEG、MP3など）は人が感じにくい情報を削って圧縮率を高めるため、完全に復元することはできない。
@@ -460,6 +572,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 
 **正解**: 2
 
+**誤答タグ**
+
+1. universal-design
+2. -
+3. universal-design
+4. universal-design
+
 **解説**
 
 ユニバーサルデザインは、特定の人のための特別扱いではなく、年齢・障害・言語などの違いを超えて多くの人が使えるようにする考え方である。
@@ -485,6 +604,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 4. 約62MB
 
 **正解**: 2
+
+**誤答タグ**
+
+1. unit-confusion
+2. -
+3. unit-confusion
+4. unit-confusion
 
 **解説**
 
@@ -514,6 +640,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 
 **正解**: 3
 
+**誤答タグ**
+
+1. bit-count-power
+2. bit-count-power
+3. -
+4. bit-count-power
+
 **解説**
 
 各ビットは0と1の2通りを表す。8ビットでは、それぞれの位で2通りずつ選べるので、2×2×…×2（2の8乗）＝256通りになる。
@@ -539,6 +672,13 @@ SNSの情報は、発信元が明確でないものや古い情報が再投稿�
 4. SMTP
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. protocol-role-confusion
+3. protocol-role-confusion
+4. protocol-role-confusion
 
 **解説**
 
@@ -566,6 +706,13 @@ DHCPは端末にIPアドレスを自動で割り当てる、FTPはファイル�
 
 **正解**: 2
 
+**誤答タグ**
+
+1. binary-weight
+2. -
+3. binary-weight
+4. binary-weight
+
 **解説**
 
 右端から順に、2の0乗、2の1乗…の重みを当てはめる。1011010 では、64＋16＋8＋2＝90 となる。
@@ -591,6 +738,13 @@ DHCPは端末にIPアドレスを自動で割り当てる、FTPはファイル�
 4. 5B
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. hex-digit-value
+3. hex-digit-value
+4. hex-digit-value
 
 **解説**
 
@@ -618,6 +772,13 @@ DHCPは端末にIPアドレスを自動で割り当てる、FTPはファイル�
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. bit-rule-confusion
+3. bit-rule-confusion
+4. bit-rule-confusion
+
 **解説**
 
 ANDは両方が1のときだけ1になる。各桁を順に比較すると、1&1=1, 0&1=0, 1&0=0, 0&0=0, 1&1=1, 1&1=1, 0&1=0, 0&1=0 となり、結果は10001100である。
@@ -643,6 +804,13 @@ ANDは両方が1のときだけ1になる。各桁を順に比較すると、1&1
 4. 101101111
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. bit-rule-confusion
+3. bit-rule-confusion
+4. bit-rule-confusion
 
 **解説**
 
@@ -670,6 +838,13 @@ ANDは両方が1のときだけ1になる。各桁を順に比較すると、1&1
 
 **正解**: 3
 
+**誤答タグ**
+
+1. unit-confusion
+2. unit-confusion
+3. -
+4. unit-confusion
+
 **解説**
 
 データ量 8MB = 8×10^6×8 = 64,000,000 ビット。通信速度 2Mbps = 2×10^6 ビット/秒なので、64,000,000 ÷ 2,000,000 = 32秒となる。
@@ -695,6 +870,13 @@ bpsは1秒あたりに転送できるビット数であり、MBは8ビットを1
 4. 20秒
 
 **正解**: 2
+
+**誤答タグ**
+
+1. theoretical-vs-effective
+2. -
+3. theoretical-vs-effective
+4. theoretical-vs-effective
 
 **解説**
 
@@ -722,6 +904,13 @@ bpsは1秒あたりに転送できるビット数であり、MBは8ビットを1
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. protocol-role-confusion
+3. protocol-role-confusion
+4. protocol-role-confusion
+
 **解説**
 
 HTTP（暗号化されたものはHTTPS）はWebページやWeb資源の取得に使われ、DHCPはIPアドレス等の自動割り当て、DNSは名前解決、SMTPとPOP3・IMAPはメールの送信と受信に使われる。
@@ -747,6 +936,13 @@ HTTP（暗号化されたものはHTTPS）はWebページやWeb資源の取得�
 4. 512
 
 **正解**: 3
+
+**誤答タグ**
+
+1. subnet-count-confusion
+2. subnet-count-confusion
+3. -
+4. subnet-count-confusion
 
 **解説**
 
@@ -774,6 +970,13 @@ HTTP（暗号化されたものはHTTPS）はWebページやWeb資源の取得�
 
 **正解**: 2
 
+**誤答タグ**
+
+1. packet-purpose-confusion
+2. -
+3. packet-purpose-confusion
+4. packet-purpose-confusion
+
 **解説**
 
 通信は「パケット（データのまとまり）」単位で行われる。回線を複数人で共有でき、途中で一部だけが失われても、必要なものだけを再送すればよい、という利点がある。
@@ -799,6 +1002,13 @@ HTTP（暗号化されたものはHTTPS）はWebページやWeb資源の取得�
 4. 公開鍵暗号方式では、受信者の鍵で暗号化し、送信者の鍵で復号する
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. key-role-confusion
+3. key-role-confusion
+4. key-role-confusion
 
 **解説**
 
@@ -826,6 +1036,13 @@ HTTP（暗号化されたものはHTTPS）はWebページやWeb資源の取得�
 
 **正解**: 2
 
+**誤答タグ**
+
+1. key-role-confusion
+2. -
+3. key-role-confusion
+4. key-role-confusion
+
 **解説**
 
 デジタル署名では、送信者が自分の秘密鍵で署名を作り、受信者が送信者の公開鍵で検証する。
@@ -851,6 +1068,13 @@ IDとパスワードによるログインに加えて、利用者のスマート
 4. 共通鍵暗号方式
 
 **正解**: 2
+
+**誤答タグ**
+
+1. auth-factor-count
+2. -
+3. auth-factor-count
+4. auth-factor-count
 
 **解説**
 
@@ -878,6 +1102,13 @@ IDとパスワードによるログインに加えて、利用者のスマート
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. attack-name-confusion
+3. attack-name-confusion
+4. attack-name-confusion
+
 **解説**
 
 フィッシングは、正規のサイトや銀行を装った偽のサイトやメールで人を誘い込む手口である。DoS攻撃は大量のリクエストでシステムを停止させ、中間者攻撃は通信の途中で盗聴・改ざんする。総当たり攻撃はパスワードを一つずつ試して当てる。
@@ -904,6 +1135,13 @@ IDとパスワードによるログインに加えて、利用者のスマート
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. attack-name-confusion
+3. attack-name-confusion
+4. attack-name-confusion
+
 **解説**
 
 ファイアウォールは、外部からの通信を検査して許可・遮断する装置である。選択肢2は暗号化、選択肢3はログの記録、選択肢4はウイルス対策であり、いずれもアクセス制御そのものではない。
@@ -927,6 +1165,13 @@ IDとパスワードによるログインに加えて、利用者のスマート
 4. プライベートIPアドレスは暗号化をされていないから
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. private-ip-meaning
+3. private-ip-meaning
+4. private-ip-meaning
 
 **解説**
 
@@ -953,6 +1198,13 @@ IDとパスワードによるログインに加えて、利用者のスマート
 4. 無線LANではNATが不要になるので、自分のIPアドレスを必ず外部に公開する
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. wifi-encryption-need
+3. wifi-encryption-need
+4. wifi-encryption-need
 
 **解説**
 
@@ -982,6 +1234,13 @@ IDとパスワードによるログインに加えて、利用者のスマート
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. algorithm-step-confusion
+3. algorithm-step-confusion
+4. algorithm-step-confusion
+
 **解説**
 
 条件に合う要素をすべて集めるには、先頭から末尾まで繰り返し、各要素が条件を満たすかを判定し、満たしたものだけを別の配列に追加する。
@@ -1007,6 +1266,13 @@ IDとパスワードによるログインに加えて、利用者のスマート
 4. 5つの値のうち、中央に位置する値を最大値とする
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. algorithm-step-confusion
+3. algorithm-step-confusion
+4. algorithm-step-confusion
 
 **解説**
 
@@ -1040,6 +1306,13 @@ i を 1 から 5 まで 1 ずつ増やしながら繰り返す:
 
 **正解**: 3
 
+**誤答タグ**
+
+1. loop-count
+2. loop-count
+3. -
+4. loop-count
+
 **解説**
 
 `total = total + i` は、繰り返しのたびに今の total に i を加えて total に入れ直す代入である。i は1, 2, 3, 4, 5 と変化するので、合計は 1+2+3+4+5 = 15 となる。
@@ -1065,6 +1338,13 @@ i を 1 から 5 まで 1 ずつ増やしながら繰り返す:
 4. `表示する(処理)`
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. branch-order
+3. branch-order
+4. branch-order
 
 **解説**
 
@@ -1097,6 +1377,13 @@ i を 1 から 3 まで 1 ずつ増やしながら繰り返す:
 
 **正解**: 2
 
+**誤答タグ**
+
+1. loop-count
+2. -
+3. loop-count
+4. loop-count
+
 **解説**
 
 `i を 1 から 3 まで 1 ずつ増やしながら繰り返す:` は、i が1, 2, 3 のとき、繰り返しの本体を実行する。`表示する(i)` が3回実行されるので、1, 2, 3 が順に表示される。
@@ -1120,6 +1407,13 @@ i を 1 から 3 まで 1 ずつ増やしながら繰り返す:
 4. 添字は使わず、値は入れた順にしか取り出せない
 
 **正解**: 3
+
+**誤答タグ**
+
+1. index-zero-based
+2. index-zero-based
+3. -
+4. index-zero-based
 
 **解説**
 
@@ -1147,6 +1441,13 @@ i を 1 から 3 まで 1 ずつ増やしながら繰り返す:
 
 **正解**: 2
 
+**誤答タグ**
+
+1. index-zero-based
+2. -
+3. index-zero-based
+4. index-zero-based
+
 **解説**
 
 二次元配列では、1つ目の添字が行、2つ目の添字が列を表す。2行2列目は `a[2,2]` である。
@@ -1172,6 +1473,13 @@ i を 1 から 3 まで 1 ずつ増やしながら繰り返す:
 4. データ数を増やしても、比較回数は増えない
 
 **正解**: 2
+
+**誤答タグ**
+
+1. algorithm-step-confusion
+2. -
+3. algorithm-step-confusion
+4. algorithm-step-confusion
 
 **解説**
 
@@ -1199,6 +1507,13 @@ i を 1 から 3 まで 1 ずつ増やしながら繰り返す:
 
 **正解**: 2
 
+**誤答タグ**
+
+1. algorithm-step-confusion
+2. -
+3. algorithm-step-confusion
+4. algorithm-step-confusion
+
 **解説**
 
 二分探索は、並んだデータの「中央付近」と比較して、探したい値が小さければ前半を、大きければ後半だけを残し、範囲を半分ずつ狭めながら進む。100件なら最大でも約7回の比較で到達できる。
@@ -1225,6 +1540,13 @@ i を 1 から 3 まで 1 ずつ増やしながら繰り返す:
 
 **正解**: 2
 
+**誤答タグ**
+
+1. algorithm-step-confusion
+2. -
+3. algorithm-step-confusion
+4. algorithm-step-confusion
+
 **解説**
 
 選択ソートは「並べ替えされていない部分で最小の値を探し、先頭の位置と交換する」処理を繰り返す。
@@ -1250,6 +1572,13 @@ i を 1 から 3 まで 1 ずつ増やしながら繰り返す:
 4. 1, 1, 3, 4, 5
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. algorithm-step-confusion
+3. algorithm-step-confusion
+4. algorithm-step-confusion
 
 **解説**
 
@@ -1282,6 +1611,13 @@ i を 1 から 3 まで 1 ずつ増やしながら繰り返す:
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. algorithm-step-confusion
+3. algorithm-step-confusion
+4. algorithm-step-confusion
+
 **解説**
 
 データ数が増えたとき、比較回数の増え方の目安が計算量である。逐次探索は最悪 n 回なので O(n)、二分探索は範囲を半分ずつ狭めるので O(log n)、選択ソートは二重の繰り返しで O(n²) となる。
@@ -1307,6 +1643,13 @@ O(n²) は n が少し増えるだけで大きく増える計算量であり、n
 4. 入力装置・出力装置・演算装置・記憶装置・通信装置
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. system-parts-confusion
+3. system-parts-confusion
+4. system-parts-confusion
 
 **解説**
 
@@ -1334,6 +1677,13 @@ O(n²) は n が少し増えるだけで大きく増える計算量であり、n
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. bit-rule-confusion
+3. bit-rule-confusion
+4. bit-rule-confusion
+
 **解説**
 
 この回路はAND（論理積）である。ANDは入力のすべてが1のときだけ1を出力し、それ以外は0になる。A=1、B=0では条件を満たさないため出力は0である。
@@ -1360,6 +1710,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. algorithm-notation
+3. algorithm-notation
+4. algorithm-notation
+
 **解説**
 
 関数は「処理に名前を付け、引数（値）を渡して戻り値（結果）を受け取る」仕組みであり、同じ処理を何度も書かずに済む。処理のまとまりを部品として再利用できる点が利点である。
@@ -1383,6 +1740,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 4. 実測した待ち人数をそのまま答えとする
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. simulation-trials
+3. simulation-trials
+4. simulation-trials
 
 **解説**
 
@@ -1410,6 +1774,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. simulation-trials
+3. simulation-trials
+4. simulation-trials
+
 **解説**
 
 シミュレーションは確率的な現象を扱うため、1回の結果を一般化することはできない。100回程度のくり返しで「傾向」を読み取り、差があると判断する。最大待ち人数の分布が小さい側に移ったことから、最大値が小さくなる傾向があると考えられる。平均値については、この結果だけでは判断できない。
@@ -1435,6 +1806,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 4. 会計帳簿
 
 **正解**: 4
+
+**誤答タグ**
+
+1. algorithm-notation
+2. algorithm-notation
+3. algorithm-notation
+4. -
 
 **解説**
 
@@ -1464,6 +1842,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. statistics-indicator-confusion
+3. statistics-indicator-confusion
+4. statistics-indicator-confusion
+
 **解説**
 
 平均値はすべての値を足して個数で割るので、(2＋3＋3＋10)÷4＝4.5。中央値は値を小さい順に並べたときの中央で、今回は2番目と3番目がともに3なので3になる。
@@ -1489,6 +1874,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 4. グラフにすると、データの中央値が変わる
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. visualization-reading
+3. visualization-reading
+4. visualization-reading
 
 **解説**
 
@@ -1516,6 +1908,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. statistics-indicator-confusion
+3. statistics-indicator-confusion
+4. statistics-indicator-confusion
+
 **解説**
 
 最も多く現れる値（度数最大の値）が最頻値。5が3回現れ、他の値は1回ずつなので最頻値は5である。
@@ -1541,6 +1940,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 4. ひげの先は必ず外れ値を指しており、外れ値がない場合は描けない
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. statistics-indicator-confusion
+3. statistics-indicator-confusion
+4. outlier-missing-effect
 
 **解説**
 
@@ -1568,6 +1974,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. statistics-indicator-confusion
+3. statistics-indicator-confusion
+4. statistics-indicator-confusion
+
 **解説**
 
 標準偏差は、各値が平均からどれだけ離れているかをまとめた指標である。どちらの組も平均は70だが、2組目は50と90に偏っており、平均からの差が大きい値が多い。
@@ -1593,6 +2006,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 4. 点が一直線に並ぶグラフ
 
 **正解**: 3
+
+**誤答タグ**
+
+1. correlation-causation
+2. correlation-causation
+3. -
+4. correlation-causation
 
 **解説**
 
@@ -1620,6 +2040,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 
 **正解**: 2
 
+**誤答タグ**
+
+1. outlier-missing-effect
+2. -
+3. outlier-missing-effect
+4. outlier-missing-effect
+
 **解説**
 
 回帰直線は、散布図の点全体が示す傾向を1本の直線で表したものである。すべての点を通る必要はなく、原点を通る必要もない。
@@ -1645,6 +2072,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 4. 10000も欠損値も、すべて0に置き換えればよい
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. outlier-missing-effect
+3. outlier-missing-effect
+4. outlier-missing-effect
 
 **解説**
 
@@ -1672,6 +2106,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. scale-level-confusion
+3. scale-level-confusion
+4. scale-level-confusion
+
 **解説**
 
 名義尺度は分類の違いだけを表し、順序尺度は大小の順序を表す。間隔尺度は差に意味があるが0は基準点にすぎず、比例尺度は0が「無」を意味し比も考えられる。
@@ -1697,6 +2138,13 @@ ORはどちらかが1なら1、NOTは入力を反転する。
 4. 表の列を定義するときの名前のこと
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. db-sql-role-confusion
+3. db-sql-role-confusion
+4. db-sql-role-confusion
 
 **解説**
 
@@ -1724,6 +2172,13 @@ SQL文 `SELECT 商品名 FROM 商品 WHERE 在庫数 < 10` で取得できるも
 
 **正解**: 2
 
+**誤答タグ**
+
+1. db-sql-role-confusion
+2. -
+3. db-sql-role-confusion
+4. db-sql-role-confusion
+
 **解説**
 
 `SELECT 取得する列 FROM 表 WHERE 条件` の順に読む。取得する列は「商品名」だけ、条件で絞り込むのは「在庫数が10未満」の行なので、該当商品の商品名だけが得られる。
@@ -1750,6 +2205,13 @@ SQL文 `SELECT 商品名 FROM 商品 WHERE 在庫数 < 10` で取得できるも
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. visualization-reading
+3. visualization-reading
+4. visualization-reading
+
 **解説**
 
 ヒストグラムは、連続した値の範囲（階級）ごとの度数を棒グラフで表したもので、データの分布の様子を確かめるのに使う。選択肢2は円グラフ、選択肢3は散布図、選択肢4は折れ線グラフの説明である。
@@ -1773,6 +2235,13 @@ SQL文 `SELECT 商品名 FROM 商品 WHERE 在庫数 < 10` で取得できるも
 4. 分析が終わったら、結論だけを述べ、集計の過程を示さない
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. process-order-confusion
+3. process-order-confusion
+4. process-order-confusion
 
 **解説**
 
@@ -1800,6 +2269,13 @@ SQL文 `SELECT 商品名 FROM 商品 WHERE 在庫数 < 10` で取得できるも
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. visualization-reading
+3. visualization-reading
+4. visualization-reading
+
 **解説**
 
 時間に沿った変化を見せたいときは折れ線グラフ、項目ごとの大小を比べたいときは棒グラフが適している。円グラフは全体に対する割合、ヒストグラムは値の分布、散布図は2つの量の関係を表す。
@@ -1825,6 +2301,13 @@ SQL文 `SELECT 商品名 FROM 商品 WHERE 在庫数 < 10` で取得できるも
 4. 他の条件を無視して、学習時間を増やせば得点が高くなる
 
 **正解**: 2
+
+**誤答タグ**
+
+1. correlation-causation
+2. -
+3. correlation-causation
+4. correlation-causation
 
 **解説**
 
@@ -1852,6 +2335,13 @@ SQL文 `SELECT 商品名 FROM 商品 WHERE 在庫数 < 10` で取得できるも
 
 **正解**: 1
 
+**誤答タグ**
+
+1. -
+2. visualization-reading
+3. visualization-reading
+4. visualization-reading
+
 **解説**
 
 ピボットテーブルは、複数の項目（行・列の見出し）ごとにデータをまとめて集計（合計・平均・度数など）する表である。グラフは集計結果を視覚的に見せるもの、関数は個々の計算、印刷は出力であり集計機能ではない。
@@ -1875,6 +2365,13 @@ SQL文 `SELECT 商品名 FROM 商品 WHERE 在庫数 < 10` で取得できるも
 4. 来館者数の合計が元の3倍になる
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. visualization-reading
+3. visualization-reading
+4. visualization-reading
 
 **解説**
 
@@ -1901,6 +2398,13 @@ SQL文 `SELECT 商品名 FROM 商品 WHERE 在庫数 < 10` で取得できるも
 4. 値が1つでも変動があれば、傾向を読み取ることはできない
 
 **正解**: 1
+
+**誤答タグ**
+
+1. -
+2. visualization-reading
+3. visualization-reading
+4. visualization-reading
 
 **解説**
 

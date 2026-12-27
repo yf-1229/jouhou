@@ -23,7 +23,7 @@ const TEXT_SIZE_OPTIONS: readonly { value: TextSize; label: string }[] = [
 
 export default function SettingsPage() {
   usePageTitle('設定')
-  const { store, settings, setTheme, setTextSize, exportJson, importJson, resetData } = useStore()
+  const { store, settings, saveError, setTheme, setTextSize, exportJson, importJson, resetData } = useStore()
   const [message, setMessage] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -35,7 +35,8 @@ export default function SettingsPage() {
     a.href = url
     a.download = `jouhou-records-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
-    URL.revokeObjectURL(url)
+    // 一部ブラウザでは click 直後に revoke するとダウンロードが始まらないため遅延する
+    setTimeout(() => URL.revokeObjectURL(url), 0)
     setMessage('記録をエクスポートしました。')
   }
 
@@ -88,6 +89,11 @@ export default function SettingsPage() {
           <p className={s.stats} aria-label="記録の件数">
             演習の記録 {store.attempts.length}件／用語の記録 {Object.keys(store.termReviews).length}件
           </p>
+          {saveError && (
+            <p className={s.warn} role="alert">
+              記録をこの端末に保存できませんでした（ストレージの容量不足など）。学習記録は端末に残っていない可能性があります。「エクスポート（JSONを保存）」でバックアップしてください。
+            </p>
+          )}
           <div className={s.btnCol}>
             <button type="button" className={ui.subtleBtn} onClick={exportData}>
               エクスポート（JSONを保存）

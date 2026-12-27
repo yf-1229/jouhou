@@ -144,6 +144,22 @@
   white-space: pre-line;
 }
 
+/* 解説内の「ありがちな誤解」1行（Issue #12 誤答パターン診断） */
+.misconception {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--color-warning-tint);
+  color: var(--color-warning-ink);
+}
+
+.misconceptionLabs a {
+  color: inherit;
+  font-weight: 600;
+}
+
 /* 解説内の図解（問題ごとのインタラクティブ図解） */
 .figure {
   margin-top: 4px;
