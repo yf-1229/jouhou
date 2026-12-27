@@ -24,6 +24,21 @@ describe('content validation', () => {
     }
   })
 
+  it('用語: 合計32語以上で、各分野に7語以上ある（分野バランス）', () => {
+    expect(terms.length).toBeGreaterThanOrEqual(32)
+    for (const f of FIELD_IDS) {
+      const count = terms.filter((t) => t.fieldId === f).length
+      expect(count, `分野 ${f} の用語数`).toBeGreaterThanOrEqual(7)
+    }
+  })
+
+  it('用語: デジタル表現系の必須用語がすべて存在する', () => {
+    const termIds = new Set(terms.map((t) => t.id))
+    for (const id of ['sampling', 'quantization', 'compression', 'resolution', 'byte', 'hexadecimal']) {
+      expect(termIds.has(id), `必須用語 ${id} がない`).toBe(true)
+    }
+  })
+
   it('問題: 選択肢が4つで、解答が選択肢の範囲内', () => {
     for (const q of questions) {
       expect(q.choices).toHaveLength(4)

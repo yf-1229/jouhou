@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { getField } from '@/lib/fields'
+import { getTheme } from '@/lib/themes'
 import type { Lab } from '@/labs'
 import ui from '@/styles/ui.module.css'
 import styles from './LabCard.module.css'
@@ -14,6 +15,7 @@ type Props = {
 /** 実験の一覧カード（ホーム・実験一覧・分野ページで共用） */
 export function LabCard({ lab, today = false, done = false }: Props) {
   const field = getField(lab.fieldId)!
+  const theme = getTheme(lab.themeId)!
   return (
     <Link
       to={`/labs/${lab.id}`}
@@ -25,6 +27,7 @@ export function LabCard({ lab, today = false, done = false }: Props) {
         <span className={ui.chip} style={{ background: field.tintVar }}>
           {field.name}
         </span>
+        <span className={`${ui.chip} ${styles.theme}`}>{theme.name}</span>
         {today && <span className={`${ui.chip} ${styles.today}`}>今日の実験</span>}
         {done && <span className={`${ui.chip} ${styles.done}`}>体験済み</span>}
       </span>

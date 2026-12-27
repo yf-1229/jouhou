@@ -121,6 +121,11 @@ export default function SettingsPage() {
             図表はすべて自作で、過去問の図表は転載していません。
             本サイトは非公式の学習サイトで、大学入試センターとは関係ありません。
           </p>
+          <p className={s.stats}>
+            運営者情報: jouhou は branchead の学習サイトです
+            （<a href="https://branchead.com" target="_blank" rel="noopener noreferrer">branchead サイト</a>）。
+            本サイトは非公式の学習サイトで、大学入試センター等とは関係ありません。
+          </p>
           <p className={s.version}>Version 0.1.0（初期リリース目標: 2027年1月）</p>
         </section>
       </div>

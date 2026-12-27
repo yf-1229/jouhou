@@ -325,6 +325,547 @@ const TruncatedAxis: FC = () => (
   </svg>
 )
 
+const Sampling: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="波を一定間隔で取り出している様子。等間隔の縦線と波の交点に丸印が付く">
+    <title>標本化（サンプリング）</title>
+    <desc>連続した波を一定間隔で取り出す。間隔（標本化周波数）が細かいほど元の波に近くなる。</desc>
+    <path
+      d="M 12 60 C 32 20, 52 20, 72 60 S 112 100, 132 60 S 172 20, 190 55"
+      fill="none"
+      stroke={LABEL}
+      strokeWidth={2}
+    />
+    {[32, 72, 112, 152].map((x) => (
+      <g key={x}>
+        <line x1={x} y1={18} x2={x} y2={100} stroke={BORDER} strokeDasharray="3 3" />
+        <circle cx={x} cy={x === 32 ? 34 : x === 72 ? 60 : x === 112 ? 84 : 46} r={4} fill={ACCENT} />
+      </g>
+    ))}
+    <text x={100} y={114} fontSize={10} textAnchor="middle" fill={MUTED}>
+      一定間隔で値を取り出す
+    </text>
+  </svg>
+)
+
+const Quantization: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="波が4段階の階段状の線に丸められている様子">
+    <title>量子化</title>
+    <desc>連続な値を段階（レベル）に分け、最も近い段階の数値に丸める。段階が多いほど滑らか。</desc>
+    <path
+      d="M 12 78 L 40 78 L 40 46 L 76 46 L 76 78 L 112 78 L 112 30 L 148 30 L 148 62 L 188 62"
+      fill="none"
+      stroke={ACCENT}
+      strokeWidth={2.5}
+    />
+    {[26, 54, 88, 112].map((y) => (
+      <line key={y} x1={8} y1={y} x2={192} y2={y} stroke={BORDER} strokeDasharray="2 4" />
+    ))}
+    <text x={100} y={18} fontSize={10} textAnchor="middle" fill={MUTED}>
+      段階に丸める（量子化）
+    </text>
+  </svg>
+)
+
+const Compression: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="長いデータが矢印で短いデータに圧縮されている様子">
+    <title>圧縮</title>
+    <desc>データを小さくする処理。可逆圧縮は元に完全に戻せるが、非可逆圧縮は戻らず劣化する。</desc>
+    <rect x={10} y={30} width={120} height={24} rx={5} fill={TINT} stroke={BORDER} />
+    <text x={70} y={46} fontSize={10} textAnchor="middle" fill={LABEL}>
+      AAAAABBBBBBBCC
+    </text>
+    <text x={100} y={74} fontSize={13} textAnchor="middle" fill={ACCENT}>
+      ↓ 圧縮
+    </text>
+    <rect x={52} y={84} width={96} height={24} rx={5} fill={ACCENT} />
+    <text x={100} y={100} fontSize={10} textAnchor="middle" fill="#fff">
+      A4B5C2
+    </text>
+  </svg>
+)
+
+const Resolution: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="左は粗い3かける3の画素、右は細かい6かける6の画素で同じ絵を表している様子">
+    <title>解像度・画素</title>
+    <desc>画像は画素（ピクセル）の集まり。解像度が高いほど細かく表せるが容量は大きくなる。</desc>
+    {[0, 1, 2].map((r) =>
+      [0, 1, 2].map((c) => (
+        <rect
+          key={`a${r}${c}`}
+          x={14 + c * 22}
+          y={20 + r * 22}
+          width={20}
+          height={20}
+          rx={2}
+          fill={(r + c) % 2 ? ACCENT : TINT}
+          stroke={BORDER}
+        />
+      )),
+    )}
+    <text x={47} y={94} fontSize={9} textAnchor="middle" fill={MUTED}>
+      低解像度
+    </text>
+    {[0, 1, 2, 3, 4, 5].map((r) =>
+      [0, 1, 2, 3, 4, 5].map((c) => (
+        <rect
+          key={`b${r}${c}`}
+          x={112 + c * 11}
+          y={20 + r * 11}
+          width={10}
+          height={10}
+          rx={1}
+          fill={(r + c) % 2 ? ACCENT : TINT}
+          stroke={BORDER}
+        />
+      )),
+    )}
+    <text x={145} y={94} fontSize={9} textAnchor="middle" fill={MUTED}>
+      高解像度
+    </text>
+    <text x={100} y={112} fontSize={10} textAnchor="middle" fill={LABEL}>
+      画素が細かいほど容量は大きい
+    </text>
+  </svg>
+)
+
+const PersonalInfo: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="身分証のようなカードに氏名や住所が書かれ、一部がマスクされている様子">
+    <title>個人情報</title>
+    <desc>氏名・住所など特定の個人を識別できる情報。組み合わせで個人が特定できるものも含む。</desc>
+    <rect x={40} y={14} width={120} height={76} rx={8} fill={TINT} stroke={BORDER} />
+    <circle cx={66} cy={40} r={12} fill={ACCENT} />
+    <text x={86} y={36} fontSize={10} fill={LABEL}>
+      氏名: 山田 太郎
+    </text>
+    <text x={86} y={52} fontSize={10} fill={LABEL}>
+      住所: …県…市…
+    </text>
+    <text x={52} y={74} fontSize={9} fill={MUTED}>
+      他の情報と組み合わせると個人が特定できる
+    </text>
+    <text x={100} y={106} fontSize={10} textAnchor="middle" fill={ACCENT}>
+      本人の同意なく第三者に提供しない
+    </text>
+  </svg>
+)
+
+const Quotation: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="「」でくくられた引用文と、その下に出典が明記されている様子">
+    <title>引用</title>
+    <desc>他人の著作物の一部を、出典を明記して自分の著作物に使う。条件を満たさない利用は許諾が必要。</desc>
+    <rect x={24} y={16} width={152} height={52} rx={8} fill={TINT} stroke={BORDER} />
+    <text x={100} y={38} fontSize={11} textAnchor="middle" fill={LABEL}>
+      「引用部分の文章…」
+    </text>
+    <text x={100} y={58} fontSize={9} textAnchor="middle" fill={MUTED}>
+      （必要最小限の範囲で、引用と分かるように）
+    </text>
+    <text x={100} y={90} fontSize={10} textAnchor="middle" fill={LABEL}>
+      出典: 著者名『書名』出版社, 2024, p.30
+    </text>
+    <text x={100} y={110} fontSize={10} textAnchor="middle" fill={ACCENT}>
+      出典の明示がない無断転載は原則禁止
+    </text>
+  </svg>
+)
+
+const Byte: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="8個のビットがひとかたまりになり、それが1バイトであることを示す図">
+    <title>バイト</title>
+    <desc>1バイトは8ビット。0〜255の256通りの値を表せる。ファイルサイズの単位にも使われる。</desc>
+    {bitRow(28, 30, [1, 0, 1, 1, 0, 0, 1, 0])}
+    <path d="M 24 52 L 188 52 L 188 60 L 24 60 Z" fill="none" stroke={ACCENT} strokeWidth={1.5} />
+    <text x={100} y={76} fontSize={11} textAnchor="middle" fill={LABEL}>
+      8ビット = 1バイト
+    </text>
+    <text x={100} y={98} fontSize={10} textAnchor="middle" fill={MUTED}>
+      1バイトで 0〜255（256通り）
+    </text>
+  </svg>
+)
+
+const Hexadecimal: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="10進数の10と255が16進数のAとFFに対応している対応表">
+    <title>16進数</title>
+    <desc>0〜9とA〜Fの16種類で数を表す。2進数4桁が16進数1桁に対応する。</desc>
+    <rect x={30} y={22} width={56} height={22} rx={5} fill={TINT} stroke={BORDER} />
+    <text x={58} y={37} fontSize={10} textAnchor="middle" fill={LABEL}>
+      10進数
+    </text>
+    <rect x={114} y={22} width={56} height={22} rx={5} fill={ACCENT} />
+    <text x={142} y={37} fontSize={10} textAnchor="middle" fill="#fff">
+      16進数
+    </text>
+    {[
+      { d: '10', h: 'A' },
+      { d: '15', h: 'F' },
+      { d: '255', h: 'FF' },
+    ].map((r) => (
+      <g key={r.d}>
+        <text x={58} y={66 + Number(r.d === '255') * 24} fontSize={11} textAnchor="middle" fill={LABEL}>
+          {r.d}
+        </text>
+        <text x={100} y={66 + Number(r.d === '255') * 24} fontSize={12} textAnchor="middle" fill={MUTED}>
+          →
+        </text>
+        <text x={142} y={66 + Number(r.d === '255') * 24} fontSize={11} textAnchor="middle" fill={ACCENT}>
+          {r.h}
+        </text>
+      </g>
+    ))}
+    <text x={100} y={112} fontSize={9} textAnchor="middle" fill={MUTED}>
+      2進数4桁 = 16進数1桁（1111 → F）
+    </text>
+  </svg>
+)
+
+const Protocol: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="HTTP、TCP、IPの3つの層が積み重なったプロトコルスタックの図">
+    <title>プロトコル</title>
+    <desc>通信の決まりごと。HTTPやTCP、IPなどが層になって積み重なり、用途に応じて使い分けられる。</desc>
+    {[
+      { y: 16, label: 'HTTP（Webページ）' },
+      { y: 46, label: 'TCP（確実な転送）' },
+      { y: 76, label: 'IP（宛先へ届ける）' },
+    ].map((l) => (
+      <g key={l.label}>
+        <rect x={40} y={l.y} width={120} height={24} rx={5} fill={TINT} stroke={BORDER} />
+        <text x={100} y={l.y + 16} fontSize={10} textAnchor="middle" fill={LABEL}>
+          {l.label}
+        </text>
+      </g>
+    ))}
+    <text x={100} y={114} fontSize={10} textAnchor="middle" fill={MUTED}>
+      決まりごと（プロトコル）が層になっている
+    </text>
+  </svg>
+)
+
+const Dns: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="ドメイン名がDNSを通じてIPアドレスに変換される様子">
+    <title>DNS</title>
+    <desc>ドメイン名をIPアドレスに変換する名前解決の仕組み。DNSサーバが対応を管理する。</desc>
+    <rect x={10} y={38} width={72} height={28} rx={5} fill={TINT} stroke={BORDER} />
+    <text x={46} y={56} fontSize={9} textAnchor="middle" fill={LABEL}>
+      www.example.jp
+    </text>
+    <text x={100} y={52} fontSize={10} textAnchor="middle" fill={ACCENT}>
+      → DNS →
+    </text>
+    <rect x={128} y={38} width={62} height={28} rx={5} fill={ACCENT} />
+    <text x={159} y={50} fontSize={9} textAnchor="middle" fill="#fff">
+      IPアドレス
+    </text>
+    <text x={159} y={62} fontSize={9} textAnchor="middle" fill="#fff">
+      192.0.2.1
+    </text>
+    <text x={100} y={94} fontSize={10} textAnchor="middle" fill={MUTED}>
+      名前解決: 人が覚えやすい名前を番号に変換
+    </text>
+  </svg>
+)
+
+const Nat: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="プライベートIPアドレスの2台の端末がNATルータを通じて1つのグローバルIPアドレスに変換されている様子">
+    <title>NAT（プライベートIPアドレス）</title>
+    <desc>プライベートIPアドレスをNATがグローバルIPアドレスに変換し、複数の機器で1つを共有する。</desc>
+    {[
+      { y: 22, ip: '192.168.0.2' },
+      { y: 62, ip: '192.168.0.3' },
+    ].map((m) => (
+      <g key={m.ip}>
+        <rect x={8} y={m.y} width={64} height={22} rx={5} fill={TINT} stroke={BORDER} />
+        <text x={40} y={m.y + 15} fontSize={8} textAnchor="middle" fill={LABEL}>
+          {m.ip}
+        </text>
+        <line x1={72} y1={m.y + 11} x2={92} y2={52} stroke={BORDER} />
+      </g>
+    ))}
+    <rect x={92} y={40} width={44} height={24} rx={5} fill={ACCENT} />
+    <text x={114} y={55} fontSize={9} textAnchor="middle" fill="#fff">
+      NAT
+    </text>
+    <line x1={136} y1={52} x2={158} y2={52} stroke={BORDER} />
+    <rect x={158} y={36} width={34} height={32} rx={5} fill={TINT} stroke={BORDER} />
+    <text x={175} y={49} fontSize={7} textAnchor="middle" fill={LABEL}>
+      グローバル
+    </text>
+    <text x={175} y={60} fontSize={8} textAnchor="middle" fill={LABEL}>
+      IP 1つ
+    </text>
+    <text x={100} y={94} fontSize={9} textAnchor="middle" fill={MUTED}>
+      複数の機器でグローバルIPを共有
+    </text>
+  </svg>
+)
+
+const Authentication: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="知っているもの、持っているもの、自分自身の3つの要素がそろって認証される様子">
+    <title>認証</title>
+    <desc>パスワードなどの知識、ICカードなどの所持物、指紋などの生体情報で本人確認を行う。</desc>
+    {[
+      { y: 14, label: '知っている: パスワード' },
+      { y: 44, label: '持っている: ICカード・スマホ' },
+      { y: 74, label: '自分自身: 指紋・顔' },
+    ].map((f) => (
+      <g key={f.label}>
+        <rect x={16} y={f.y} width={118} height={22} rx={5} fill={TINT} stroke={BORDER} />
+        <text x={75} y={f.y + 15} fontSize={9} textAnchor="middle" fill={LABEL}>
+          {f.label}
+        </text>
+      </g>
+    ))}
+    <text x={152} y={60} fontSize={12} textAnchor="middle" fill={ACCENT}>
+      → 本人確認
+    </text>
+    <text x={100} y={114} fontSize={10} textAnchor="middle" fill={MUTED}>
+      複数の要素を組み合わせるとより安全（多要素認証）
+    </text>
+  </svg>
+)
+
+const ArrayFig: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="添字0から3までの4つの箱に値が入った配列。a[2]が強調されている様子">
+    <title>配列</title>
+    <desc>複数の値を添字（番号）を付けて並べたもの。a[0]のように指定して読み書きする。</desc>
+    {['5', '8', '3', '9'].map((v, i) => (
+      <g key={i}>
+        <rect
+          x={24 + i * 40}
+          y={36}
+          width={32}
+          height={32}
+          rx={5}
+          fill={i === 2 ? ACCENT : TINT}
+          stroke={i === 2 ? ACCENT : BORDER}
+        />
+        <text
+          x={40 + i * 40}
+          y={57}
+          fontSize={12}
+          textAnchor="middle"
+          fill={i === 2 ? '#fff' : LABEL}
+        >
+          {v}
+        </text>
+        <text x={40 + i * 40} y={82} fontSize={9} textAnchor="middle" fill={MUTED}>
+          a[{i}]
+        </text>
+      </g>
+    ))}
+    <text x={100} y={104} fontSize={10} textAnchor="middle" fill={LABEL}>
+      添字は0から始まる（最初は a[0]）
+    </text>
+  </svg>
+)
+
+const FunctionFig: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="xが関数fに入り、2x+1の計算を経て結果が出てくる様子">
+    <title>関数</title>
+    <desc>処理に名前を付けたもの。f(x)のように値を受け取り、計算して戻り値を返す。</desc>
+    <text x={22} y={64} fontSize={13} fill={LABEL}>
+      x = 3
+    </text>
+    <text x={56} y={64} fontSize={13} textAnchor="middle" fill={ACCENT}>
+      →
+    </text>
+    <rect x={70} y={44} width={60} height={32} rx={8} fill={ACCENT} />
+    <text x={100} y={64} fontSize={11} textAnchor="middle" fill="#fff">
+      関数 f
+    </text>
+    <text x={142} y={64} fontSize={13} textAnchor="middle" fill={ACCENT}>
+      →
+    </text>
+    <text x={168} y={64} fontSize={13} fill={LABEL}>
+      7
+    </text>
+    <text x={100} y={100} fontSize={10} textAnchor="middle" fill={MUTED}>
+      f(x) = 2x + 1 のとき、f(3) = 7
+    </text>
+  </svg>
+)
+
+const Algorithm: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="開始から処理1、処理2を経て終了に至る手順の流れ図">
+    <title>アルゴリズム</title>
+    <desc>問題を解くための手順。入力・処理・出力が順序立てて書かれている。</desc>
+    <rect x={70} y={10} width={60} height={20} rx={10} fill={ACCENT} />
+    <text x={100} y={24} fontSize={10} textAnchor="middle" fill="#fff">
+      開始
+    </text>
+    <line x1={100} y1={30} x2={100} y2={40} stroke={LABEL} />
+    <rect x={58} y={42} width={84} height={22} rx={5} fill={TINT} stroke={BORDER} />
+    <text x={100} y={57} fontSize={10} textAnchor="middle" fill={LABEL}>
+      処理1
+    </text>
+    <line x1={100} y1={64} x2={100} y2={74} stroke={LABEL} />
+    <rect x={58} y={76} width={84} height={22} rx={5} fill={TINT} stroke={BORDER} />
+    <text x={100} y={91} fontSize={10} textAnchor="middle" fill={LABEL}>
+      処理2
+    </text>
+    <line x1={100} y1={98} x2={100} y2={106} stroke={LABEL} />
+    <text x={100} y={116} fontSize={10} textAnchor="middle" fill={MUTED}>
+      手順を順序立てたもの = アルゴリズム
+    </text>
+  </svg>
+)
+
+const BinarySearch: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="並んだ9個の値のうち中央の5が選ばれ、範囲が半分に絞られている様子">
+    <title>二分探索</title>
+    <desc>大きさ順のデータの中央と比べて、探す範囲を半分に絞っていく探索方法。</desc>
+    {['1', '3', '4', '5', '6', '7', '8', '9', '10'].map((v, i) => (
+      <g key={i}>
+        <rect
+          x={14 + i * 19}
+          y={36}
+          width={16}
+          height={24}
+          rx={3}
+          fill={i === 4 ? ACCENT : i < 4 ? TINT : '#eee'}
+          stroke={i === 4 ? ACCENT : BORDER}
+          opacity={i > 4 ? 0.4 : 1}
+        />
+        <text
+          x={22 + i * 19}
+          y={52}
+          fontSize={9}
+          textAnchor="middle"
+          fill={i === 4 ? '#fff' : LABEL}
+        >
+          {v}
+        </text>
+      </g>
+    ))}
+    <text x={100} y={80} fontSize={10} textAnchor="middle" fill={ACCENT}>
+      中央の 5 と比べる
+    </text>
+    <text x={100} y={98} fontSize={10} textAnchor="middle" fill={MUTED}>
+      探す範囲を半分に絞る
+    </text>
+  </svg>
+)
+
+const Complexity: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="データ量の増加に対し、O(n)はゆるやかに、O(n²)は急激に計算時間が増える2本の曲線">
+    <title>計算量</title>
+    <desc>データ量が増えたときの計算時間の増え方。O(n²)はO(n)よりずっと速く増える。</desc>
+    <line x1={30} y1={100} x2={30} y2={16} stroke={BORDER} />
+    <line x1={30} y1={100} x2={184} y2={100} stroke={BORDER} />
+    <path d="M 30 100 L 184 62" fill="none" stroke={ACCENT} strokeWidth={2.5} />
+    <path d="M 30 100 Q 100 98 184 20" fill="none" stroke="var(--color-error)" strokeWidth={2.5} />
+    <text x={150} y={58} fontSize={10} fill={ACCENT}>
+      O(n)
+    </text>
+    <text x={150} y={34} fontSize={10} fill="var(--color-error-ink)">
+      O(n²)
+    </text>
+    <text x={100} y={114} fontSize={9} textAnchor="middle" fill={MUTED}>
+      データ量（横軸）と計算時間（縦軸）
+    </text>
+  </svg>
+)
+
+const Correlation: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="右上がりに点が散らばり、中央に傾きの線が引かれた散布図。正の相関を表す">
+    <title>相関</title>
+    <desc>2つのデータの関係を表す散布図。右上がりなら正の相関。相関があっても因果とは限らない。</desc>
+    <line x1={24} y1={100} x2={184} y2={100} stroke={BORDER} />
+    <line x1={24} y1={100} x2={24} y2={16} stroke={BORDER} />
+    <line x1={34} y1={88} x2={176} y2={30} stroke={ACCENT} strokeDasharray="4 3" strokeWidth={2} />
+    {[
+      [44, 84],
+      [60, 78],
+      [76, 70],
+      [92, 74],
+      [108, 56],
+      [124, 52],
+      [140, 44],
+      [156, 40],
+      [168, 28],
+    ].map(([x, y], i) => (
+      <circle key={i} cx={x} cy={y} r={4} fill={ACCENT} />
+    ))}
+    <text x={100} y={114} fontSize={10} textAnchor="middle" fill={MUTED}>
+      右上がり = 正の相関
+    </text>
+  </svg>
+)
+
+const StandardDeviation: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="釣り鐘型の分布曲線と、平均を中心に標準偏差の範囲を示した図">
+    <title>標準偏差</title>
+    <desc>データの散らばりを表す値。標準偏差が大きいほど分布の幅が広い。</desc>
+    <line x1={16} y1={96} x2={184} y2={96} stroke={BORDER} />
+    <path d="M 16 96 Q 60 92 100 30 Q 140 92 184 96" fill="none" stroke={ACCENT} strokeWidth={2.5} />
+    <line x1={100} y1={96} x2={100} y2={30} stroke={LABEL} strokeDasharray="3 3" />
+    <line x1={58} y1={96} x2={142} y2={96} stroke={LABEL} strokeWidth={2} />
+    <text x={100} y={110} fontSize={9} textAnchor="middle" fill={LABEL}>
+      平均
+    </text>
+    <text x={100} y={24} fontSize={9} textAnchor="middle" fill={MUTED}>
+      ±1標準偏差の範囲
+    </text>
+  </svg>
+)
+
+const Quartile: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="最小値から最大値までの線の上に、Q1からQ3までの箱をのせた箱ひげ図">
+    <title>四分位数・箱ひげ図</title>
+    <desc>データを4等分する位置の値。箱がQ1〜Q3、ひげが最小値〜最大値を表す。</desc>
+    <line x1={20} y1={60} x2={180} y2={60} stroke={LABEL} strokeWidth={1.5} />
+    <line x1={20} y1={52} x2={20} y2={68} stroke={LABEL} strokeWidth={1.5} />
+    <line x1={180} y1={52} x2={180} y2={68} stroke={LABEL} strokeWidth={1.5} />
+    <rect x={60} y={46} width={80} height={28} rx={3} fill={TINT} stroke={ACCENT} strokeWidth={2} />
+    <line x1={100} y1={46} x2={100} y2={74} stroke={ACCENT} strokeWidth={2} />
+    <text x={20} y={86} fontSize={9} textAnchor="middle" fill={MUTED}>
+      最小値
+    </text>
+    <text x={60} y={86} fontSize={9} textAnchor="middle" fill={MUTED}>
+      Q1
+    </text>
+    <text x={100} y={40} fontSize={9} textAnchor="middle" fill={ACCENT}>
+      中央値
+    </text>
+    <text x={140} y={86} fontSize={9} textAnchor="middle" fill={MUTED}>
+      Q3
+    </text>
+    <text x={180} y={86} fontSize={9} textAnchor="middle" fill={MUTED}>
+      最大値
+    </text>
+  </svg>
+)
+
+const PrimaryKey: FC = () => (
+  <svg viewBox="0 0 200 120" role="img" aria-label="ID列が主キーとして強調された表。各行のIDは重複しない">
+    <title>主キー</title>
+    <desc>表の各行を一意に区別する項目。主キーの値は表の中で重複してはならない。</desc>
+    <rect x={30} y={18} width={140} height={20} fill={ACCENT} />
+    {['ID（主キー）', '氏名', '点数'].map((h, i) => (
+      <text key={h} x={44 + i * 48} y={32} fontSize={9} fill="#fff">
+        {h}
+      </text>
+    ))}
+    {[
+      ['101', '山田', '80'],
+      ['102', '佐藤', '65'],
+      ['103', '鈴木', '72'],
+    ].map((row, r) => (
+      <g key={r}>
+        <rect x={30} y={38 + r * 20} width={140} height={20} fill={r % 2 ? TINT : '#fff'} stroke={BORDER} />
+        {row.map((c, i) => (
+          <text key={c} x={44 + i * 48} y={52 + r * 20} fontSize={9} fill={LABEL}>
+            {c}
+          </text>
+        ))}
+      </g>
+    ))}
+    <text x={100} y={110} fontSize={10} textAnchor="middle" fill={MUTED}>
+      主キーは重複してはならない
+    </text>
+  </svg>
+)
+
 const REGISTRY: Record<string, FC> = {
   'digital-data': DigitalData,
   encryption: Encryption,
@@ -339,6 +880,27 @@ const REGISTRY: Record<string, FC> = {
   average: Average,
   median: Median,
   'truncated-axis': TruncatedAxis,
+  sampling: Sampling,
+  quantization: Quantization,
+  compression: Compression,
+  resolution: Resolution,
+  'personal-info': PersonalInfo,
+  quotation: Quotation,
+  byte: Byte,
+  hexadecimal: Hexadecimal,
+  protocol: Protocol,
+  dns: Dns,
+  nat: Nat,
+  authentication: Authentication,
+  array: ArrayFig,
+  function: FunctionFig,
+  algorithm: Algorithm,
+  'binary-search': BinarySearch,
+  'computational-complexity': Complexity,
+  correlation: Correlation,
+  'standard-deviation': StandardDeviation,
+  quartile: Quartile,
+  'primary-key': PrimaryKey,
 }
 
 export const FIGURE_IDS = Object.keys(REGISTRY)

@@ -1,6 +1,8 @@
+import { Link } from 'react-router-dom'
 import { TopAppBar } from '@/components/TopAppBar'
 import { FieldCard } from '@/components/FieldCard'
 import { FIELDS } from '@/lib/fields'
+import { THEMES } from '@/lib/themes'
 import { useStore, fieldProgress } from '@/lib/store'
 import { questionsByField } from '@/content/questions'
 import { usePageTitle } from '@/lib/usePageTitle'
@@ -27,6 +29,23 @@ export default function FieldsPage() {
           ))}
         </div>
         <p className={ui.lead}>全72問。分野を選ぶと、用語とミニ問題の一覧へ進めます。</p>
+
+        <section aria-labelledby="theme-section">
+          <h2 className={ui.sectionTitle} id="theme-section">
+            テーマで探す
+          </h2>
+          <p className={ui.lead}>
+            4つの分野は学習記録のための分類です。デジタル表現（標本化・量子化・圧縮・ビットと2進数など）のように
+            分野をまたいで並べて見たい切り口は、テーマとして横断して探せます。
+          </p>
+          <div className={ui.chipRow}>
+            {THEMES.map((t) => (
+              <Link key={t.id} to={`/labs?theme=${t.id}`} className={ui.chip} title={t.short}>
+                {t.name}
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </>
   )
