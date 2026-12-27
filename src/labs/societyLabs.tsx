@@ -16,9 +16,12 @@ import {
   rleEncode,
   sanitizeRleInput,
   slanderResponseOk,
+  simulateSurveyResult,
   SOLVE_STEPS,
   soundBytes,
   stepAt,
+  SURVEY_CHECK_BIASES,
+  SURVEY_TRUE_RATE,
 } from './sim'
 import s from './labs.module.css'
 
@@ -644,17 +647,15 @@ export function PatentTermLab() {
 
 /* ---------- アンケート設計 ---------- */
 
-const SURVEY_CHECKS = [
-  '選択肢が重ならない',
-  '選択肢がすべてを網羅している',
-  '中立な聞き方になっている',
-  '回答者に偏りがない',
-]
+const SURVEY_CHECKS = SURVEY_CHECK_BIASES.map((b) => b.label)
+
+const fmtDelta = (d: number) => `${d > 0 ? '+' : ''}${d}ポイント`
 
 export function SurveyDesignLab() {
   const [met, setMet] = useState<boolean[]>(SURVEY_CHECKS.map(() => false))
   const missing = SURVEY_CHECKS.filter((_, i) => !met[i])
   const ok = missing.length === 0
+  const sim = simulateSurveyResult(SURVEY_TRUE_RATE, met)
 
   return (
     <FigureFrame
@@ -688,6 +689,54 @@ export function SurveyDesignLab() {
           {!ok && <span className={s.verdictReason}>（足りない点: {missing.join('、')}）</span>}
         </span>
       </div>
+      <Canvas label={`表示結果のシミュレーション（例: 真の支持率${SURVEY_TRUE_RATE}%）`} interactive>
+        <div
+          className={s.bars}
+          role="img"
+          aria-label={`真の支持率（例）${sim.trueRate}%に対し、表示される結果は${sim.shownRate}%。ずれは${ok ? 'なし' : fmtDelta(sim.totalDelta)}`}
+        >
+          <div className={s.barRow}>
+            <div className={s.barHead}>
+              <span>真の支持率（例）</span>
+              <strong>{sim.trueRate}%</strong>
+            </div>
+            <div className={s.barTrack}>
+              <div className={`${s.barFill} ${s.barTrue}`} style={{ width: `${sim.trueRate}%` }} />
+            </div>
+          </div>
+          <div className={s.barRow}>
+            <div className={s.barHead}>
+              <span>表示される結果</span>
+              <strong>{sim.shownRate}%</strong>
+            </div>
+            <div className={s.barTrack}>
+              <div
+                className={`${s.barFill} ${ok ? s.barShownOk : s.barShownNg}`}
+                style={{ width: `${sim.shownRate}%` }}
+              />
+            </div>
+          </div>
+        </div>
+        {ok ? (
+          <p className={s.biasNone}>4つの点がそろったので、表示結果は真の値と一致する。</p>
+        ) : (
+          <ul className={s.biasList} aria-label="不足している点ごとのずれ（例）">
+            {sim.missing.map((m) => (
+              <li key={m.label}>
+                <span>{m.label}が満たされていない</span>
+                <strong>{fmtDelta(m.delta)}</strong>
+              </li>
+            ))}
+            <li className={s.biasTotal}>
+              <span>合計のずれ</span>
+              <strong>{fmtDelta(sim.totalDelta)}</strong>
+            </li>
+          </ul>
+        )}
+        <p className={s.simNote}>
+          ※ここでの数値は説明用の例です。実際の調査では、偏りの出方や大きさは状況によって異なります。
+        </p>
+      </Canvas>
       <Note>選択肢は重ならず漏れなく、中立な聞き方で、偏りのない相手に聞く。1つでも欠けると結果がゆがむ。</Note>
     </FigureFrame>
   )
