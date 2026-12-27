@@ -599,3 +599,42 @@ export function changeFromPrevious(values: readonly number[], index: number): nu
   return values[index]! - values[index - 1]!
 }
 
+/* ---------- アンケート設計の偏りシミュレーション（Issue #27） ---------- */
+
+/**
+ * アンケート設計の4つのチェックと、それぞれが満たされないときに
+ * 表示結果へ与えるずれ（ポイント）。ずれの値は説明用の例示値。
+ */
+export const SURVEY_CHECK_BIASES: readonly { label: string; delta: number }[] = [
+  { label: '選択肢が重ならない', delta: 8 },
+  { label: '選択肢がすべてを網羅している', delta: 6 },
+  { label: '中立な聞き方になっている', delta: 10 },
+  { label: '回答者に偏りがない', delta: -14 },
+]
+
+/** シミュレーションで例示する真の支持率（%） */
+export const SURVEY_TRUE_RATE = 50
+
+export type SurveySimulation = {
+  /** 真の値（%） */
+  trueRate: number
+  /** 表示される結果（%）。0〜100に丸められる */
+  shownRate: number
+  /** 表示結果のずれの合計（ポイント） */
+  totalDelta: number
+  /** 満たされていないチェックごとのずれ */
+  missing: { label: string; delta: number }[]
+}
+
+/**
+ * 満たしたチェック（met[i] が true）に応じて、真の値に対する表示結果のずれを返す。
+ * 4つそろえばずれは0（表示結果は真の値と一致する）。
+ * 数値はあくまで例示であり、実際の調査の偏りを予測するものではない。
+ */
+export function simulateSurveyResult(trueRate: number, met: readonly boolean[]): SurveySimulation {
+  const missing = SURVEY_CHECK_BIASES.filter((_, i) => !met[i]).map((b) => ({ ...b }))
+  const totalDelta = missing.reduce((sum, m) => sum + m.delta, 0)
+  const shownRate = Math.min(100, Math.max(0, Math.round(trueRate + totalDelta)))
+  return { trueRate, shownRate, totalDelta, missing }
+}
+

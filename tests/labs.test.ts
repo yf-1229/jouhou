@@ -48,8 +48,11 @@ import {
   seededRng,
   selectionSortPasses,
   simulatePackets,
+  simulateSurveyResult,
   slanderResponseOk,
   SOLVE_STEPS,
+  SURVEY_CHECK_BIASES,
+  SURVEY_TRUE_RATE,
   soundBytes,
   stddev,
   stepAt,
@@ -340,6 +343,16 @@ describe('実験の一覧', () => {
     expect(html).toContain('A–Zと空白のみ・最大24文字')
   })
 
+  it('survey-design実験は偏りシミュレーションと例示文言を含む（Issue #27）', () => {
+    const html = renderToStaticMarkup(createElement(LAB_COMPONENTS['survey-design']!))
+    expect(html).toContain('真の支持率（例）')
+    expect(html).toContain('表示される結果')
+    // 初期状態は4チェックすべて不足なので、ずれの合計分だけ表示結果が動く
+    const expectedDelta = SURVEY_CHECK_BIASES.reduce((sum, b) => sum + b.delta, 0)
+    expect(html).toContain(`${SURVEY_TRUE_RATE + expectedDelta}%`)
+    expect(html).toContain('説明用の例')
+  })
+
   it('今日の実験は一覧から選ばれる', () => {
     expect(LABS).toContain(pickTodaysLab())
   })
@@ -470,5 +483,51 @@ describe('追加分（17本）の計算', () => {
     expect(byMonth.rows).toEqual(['4', '5'])
     expect(byMonth.cols).toEqual(['鉛筆', 'ノート'])
     expect(byMonth.sums[0]).toEqual([30, 5])
+  })
+})
+
+describe('アンケート設計の偏りシミュレーション（Issue #27）', () => {
+  it('4つのチェックのラベルは従来の4点と一致する', () => {
+    expect(SURVEY_CHECK_BIASES.map((b) => b.label)).toEqual([
+      '選択肢が重ならない',
+      '選択肢がすべてを網羅している',
+      '中立な聞き方になっている',
+      '回答者に偏りがない',
+    ])
+    expect(SURVEY_TRUE_RATE).toBe(50)
+  })
+
+  it('4つそろえば表示結果は真の値と一致する', () => {
+    const sim = simulateSurveyResult(SURVEY_TRUE_RATE, [true, true, true, true])
+    expect(sim.trueRate).toBe(50)
+    expect(sim.shownRate).toBe(50)
+    expect(sim.totalDelta).toBe(0)
+    expect(sim.missing).toEqual([])
+  })
+
+  it('不足チェックの分だけ表示結果がずれ、どの点がいくらずらしたかわかる', () => {
+    const all = simulateSurveyResult(SURVEY_TRUE_RATE, [false, false, false, false])
+    const expectedDelta = SURVEY_CHECK_BIASES.reduce((sum, b) => sum + b.delta, 0)
+    expect(all.totalDelta).toBe(expectedDelta)
+    expect(all.shownRate).toBe(SURVEY_TRUE_RATE + expectedDelta)
+    expect(all.missing).toEqual(SURVEY_CHECK_BIASES.map((b) => ({ ...b })))
+
+    const some = simulateSurveyResult(SURVEY_TRUE_RATE, [true, false, true, false])
+    expect(some.missing.map((m) => m.label)).toEqual([
+      '選択肢がすべてを網羅している',
+      '回答者に偏りがない',
+    ])
+    expect(some.totalDelta).toBe(SURVEY_CHECK_BIASES[1]!.delta + SURVEY_CHECK_BIASES[3]!.delta)
+    expect(some.shownRate).toBe(SURVEY_TRUE_RATE + some.totalDelta)
+  })
+
+  it('表示結果は0〜100に収まる', () => {
+    expect(simulateSurveyResult(95, [false, false, false, false]).shownRate).toBe(100)
+    expect(simulateSurveyResult(5, [true, true, true, false]).shownRate).toBe(0)
+  })
+
+  it('met が足りないチェックは不足として扱う', () => {
+    expect(simulateSurveyResult(50, [true]).missing).toHaveLength(3)
+    expect(simulateSurveyResult(50, []).missing).toHaveLength(4)
   })
 })
