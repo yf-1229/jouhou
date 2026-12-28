@@ -1,6 +1,6 @@
 /* 共通UIパーツ（カード・チップ・セグメント・ボタンなど）
-   系列の「無彩色＋ヘアライン＋18/24px 角丸」に寄せる。操作色は --color-action。
-   --color-accent は図解専用なのでここでは使わない。 */
+   「無彩色＋ヘアライン＋角丸スケール 8/6/4px（--radius-surface/control/small）」に寄せる。
+   操作色は --color-action。--color-accent は図解専用なのでここでは使わない。 */
 
 .card {
   background: var(--color-card);
@@ -67,12 +67,12 @@
   border: 1px solid var(--color-border);
 }
 
-/* --- セグメントボタン: 入れ子の面なので 10px。選択は色ではなく面とヘアラインで示す --- */
+/* --- セグメントボタン: タブ相当の操作要素なので control。選択は色ではなく面とヘアラインで示す --- */
 .segmented {
   display: flex;
   background: var(--color-fill);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-nested);
+  border-radius: var(--radius-control);
   padding: 3px;
   gap: 3px;
   width: 100%;
@@ -110,7 +110,7 @@
   gap: 6px;
   min-height: var(--tap-min);
   padding: 0 20px;
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-control);
   background: var(--color-action);
   color: var(--color-action-text);
   font-size: 0.9375rem;
@@ -132,7 +132,7 @@
   gap: 6px;
   min-height: var(--tap-min);
   padding: 0 16px;
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-card);
   color: var(--color-label);
@@ -162,7 +162,7 @@
   text-decoration: none;
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-control);
   transition: background 0.15s ease;
 }
 
@@ -208,7 +208,7 @@
   background: var(--color-warning-tint);
   color: var(--color-label);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-nested);
+  border-radius: var(--radius-surface);
   padding: 12px;
   font-size: 0.875rem;
 }
@@ -217,7 +217,7 @@
   background: var(--color-surface);
   color: var(--color-label);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-nested);
+  border-radius: var(--radius-surface);
   padding: 12px;
   font-size: 0.875rem;
 }

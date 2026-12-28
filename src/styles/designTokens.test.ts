@@ -231,9 +231,9 @@ describe('色の逸脱', () => {
 })
 
 describe('角丸', () => {
-  it('シェルの角丸は 6 / 10 / 18 / 24px と円形だけ', () => {
+  it('シェルの角丸は oyster スケールの 8 / 6 / 4px と円形だけ', () => {
     const vars = declarations(read(TOKENS), ':root')
-    const allowed = new Set(['6px', '10px', '18px', '24px', '50%'])
+    const allowed = new Set(['8px', '6px', '4px', '50%'])
     const offenders: string[] = []
     for (const file of SHELL_SOURCES) {
       stripComments(read(file))

@@ -148,11 +148,24 @@
   --field-data: #d63a8f;
   --field-data-tint: rgba(214, 58, 143, 0.13);
 
-  /* 形: 6 / 10 / 18 / 24px だけ。50% は円形のタップ領域と状態ドットの例外 */
-  --radius-card: var(--bh-r-card);
-  --radius-chip: var(--bh-r-pill);
-  --radius-nested: var(--bh-r-nested);
-  --radius-sm: var(--bh-r-sm);
+  /* 形: oyster の角丸スケール 8 / 6 / 4px のみ。
+     面（カード・ダイアログ・メニュー・アラート・パネル）= 8px /
+     操作要素（ボタン・入力・セレクト・タブ）= 6px /
+     小要素（チップ・バッジ・タグ・メニュー項目・ツールチップ）= 4px。
+     50% は円形が意味を持つ例外（アバター・状態ドット・スイッチのつまみ・
+     プログレスバーの丸端・アクセントバー等）のみに使う */
+  --radius-surface: 8px;
+  --radius-control: 6px;
+  --radius-small: 4px;
+  /* 既存エイリアス（互換のため残し、正準トークンへ向ける）:
+     card は面、chip / nested は小要素へ。
+     sm は支配的な用途がセグメント項目等の操作要素（タブ）なので control へ
+     （値は 6px のまま変わらない。ロゴマークやアクセントバーの --radius-sm 参照も
+     従来どおり 6px で、アクセントバーは高さ6pxに対する丸端として円形例外を維持） */
+  --radius-card: var(--radius-surface);
+  --radius-chip: var(--radius-small);
+  --radius-nested: var(--radius-small);
+  --radius-sm: var(--radius-control);
   --radius-round: 50%;
   --shadow-card: var(--bh-shadow-card);
   --shadow-pop: var(--bh-shadow-pop);
