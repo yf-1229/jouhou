@@ -6,6 +6,7 @@ import {
   loadFromStorage,
   saveToStorage,
   storeSchema,
+  withTargetDate,
   type StorageLike,
 } from '../src/lib/store'
 
@@ -185,5 +186,63 @@ describe('saveToStorage（Issue #31: 保存失敗の検知）', () => {
   it('保存に失敗したら false を返し、例外は握りつぶさず呼び出し側へ伝える', () => {
     const storage = failingStorage()
     expect(saveToStorage(storage, STORE_KEY, emptyStore())).toBe(false)
+  })
+})
+
+/* ---------- targetDate（Issue #28: 目標日の後方互換と設定・解除） ---------- */
+
+describe('targetDate（Issue #28）', () => {
+  it('targetDate を持たない旧形式（schemaVersion 1）の記録もそのまま読み込める', () => {
+    const oldJson = JSON.stringify({
+      schemaVersion: 1,
+      sessions: [],
+      attempts: [],
+      termReviews: {},
+    })
+    const storage = memStorage({ [STORE_KEY]: oldJson })
+    const loaded = loadFromStorage(storage, STORE_KEY, storeSchema, emptyStore())
+    expect(loaded.targetDate).toBeUndefined()
+    expect(storage.data.has('jouhou.store.v1.corrupt')).toBe(false)
+  })
+
+  it('withTargetDate で有効な日付を設定でき、保存→再読込でも保持される', () => {
+    const withDate = withTargetDate(emptyStore(), '2027-01-17')
+    expect(withDate.targetDate).toBe('2027-01-17')
+    const storage = memStorage()
+    expect(saveToStorage(storage, STORE_KEY, withDate)).toBe(true)
+    const reloaded = loadFromStorage(storage, STORE_KEY, storeSchema, emptyStore())
+    expect(reloaded.targetDate).toBe('2027-01-17')
+  })
+
+  it('null で解除するとキー自体が消え、過去の記録（キーなし）と同じ形に戻る', () => {
+    const withDate = withTargetDate(emptyStore(), '2027-01-17')
+    const cleared = withTargetDate(withDate, null)
+    expect(cleared.targetDate).toBeUndefined()
+    expect('targetDate' in cleared).toBe(false)
+    expect(cleared).toEqual(emptyStore())
+  })
+
+  it('不正な日付文字列は未設定として扱い、既存の値を解除する', () => {
+    const withDate = withTargetDate(emptyStore(), '2027-01-17')
+    const cleared = withTargetDate(withDate, '2027-13-40')
+    expect(cleared.targetDate).toBeUndefined()
+    expect('targetDate' in cleared).toBe(false)
+  })
+
+  it('未設定の記録に不正な日付文字列を渡してもキーは増えず変化しない', () => {
+    const prev = emptyStore()
+    expect(withTargetDate(prev, 'not-a-date')).toBe(prev)
+  })
+
+  it('未設定の記録に null を渡しても変化しない（同一インスタンスを返す）', () => {
+    const prev = emptyStore()
+    expect(withTargetDate(prev, null)).toBe(prev)
+  })
+
+  it('targetDate を持つ記録はエクスポート→インポート相当のラウンドトリップで保持される', () => {
+    const withDate = withTargetDate(emptyStore(), '2027-01-17')
+    const json = JSON.stringify(withDate)
+    const reloaded = storeSchema.parse(JSON.parse(json))
+    expect(reloaded.targetDate).toBe('2027-01-17')
   })
 })

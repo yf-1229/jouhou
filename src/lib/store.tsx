@@ -18,6 +18,7 @@ import { calcStreak, todayJst } from './dates'
 import { FIELD_IDS, isFieldId } from './fields'
 import { LABS } from '../labs'
 import { nextReviewState, reviewStateSchema, type ReviewState } from './spacedRepetition'
+import { parseTargetDate } from './targetDate'
 
 /* ---------- スキーマ ---------- */
 
@@ -55,6 +56,8 @@ export const storeSchema = z.object({
   reviews: z.record(reviewStateSchema).default({}),
   /** 実験の体験記録（Issue #16）。旧形式の記録には無いため default で補う（後方互換） */
   labExperiences: z.record(labExperienceSchema).default({}),
+  /** 目標日（試験日。YYYY-MM-DD）。Issue #28。未設定ならキー自体を持たない（旧形式のまま） */
+  targetDate: z.string().optional(),
 })
 
 export type Store = z.infer<typeof storeSchema>
@@ -151,6 +154,8 @@ type StoreContextValue = {
   reviewTerm: (termId: string, confidence: 'known' | 'unsure') => void
   /** 実験ページで初回操作を検知したときに「体験済み」を記録する（Issue #16） */
   recordLabExperience: (labId: string) => void
+  /** 目標日（試験日）を登録・変更する。null または不正な文字列で解除（Issue #28） */
+  setTargetDate: (date: string | null) => void
   toggleLater: (questionId: string) => void
   setTheme: (theme: Settings['theme']) => void
   setTextSize: (size: NonNullable<Settings['textSize']>) => void
@@ -232,6 +237,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setStore((prev) => withLabExperience(prev, labId, new Date().toISOString()))
   }, [])
 
+  const setTargetDate = useCallback((date: string | null) => {
+    setStore((prev) => withTargetDate(prev, date))
+  }, [])
+
   const toggleLater = useCallback((questionId: string) => {
     setLater((prev) =>
       prev.includes(questionId) ? prev.filter((id) => id !== questionId) : [...prev, questionId],
@@ -287,6 +296,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       recordAttempt,
       reviewTerm,
       recordLabExperience,
+      setTargetDate,
       toggleLater,
       setTheme,
       setTextSize,
@@ -305,6 +315,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       recordAttempt,
       reviewTerm,
       recordLabExperience,
+      setTargetDate,
       toggleLater,
       setTheme,
       setTextSize,
@@ -386,6 +397,22 @@ export function withLabExperience(store: Store, labId: string, at: string): Stor
 export function labExperienceCount(store: Store): number {
   const ids = new Set(LABS.map((l) => l.id))
   return Object.keys(store.labExperiences).filter((id) => ids.has(id)).length
+}
+
+/**
+ * 目標日（試験日）を記録に設定する（純粋関数・Issue #28）。
+ * 有効な日付なら targetDate を設定し、null または不正な文字列ならキーごと取り除く
+ * （未設定時はキー自体を持たないため、過去の記録の形式がそのまま保たれる）。
+ */
+export function withTargetDate(store: Store, targetDate: string | null): Store {
+  const parsed = parseTargetDate(targetDate)
+  if (parsed == null) {
+    if (store.targetDate == null) return store
+    const next = { ...store }
+    delete next.targetDate
+    return next
+  }
+  return { ...store, targetDate: parsed }
 }
 
 /** 分野ごとの正答率（sessions から集計） */

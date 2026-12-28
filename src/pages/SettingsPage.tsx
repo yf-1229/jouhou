@@ -23,7 +23,17 @@ const TEXT_SIZE_OPTIONS: readonly { value: TextSize; label: string }[] = [
 
 export default function SettingsPage() {
   usePageTitle('設定')
-  const { store, settings, saveError, setTheme, setTextSize, exportJson, importJson, resetData } = useStore()
+  const {
+    store,
+    settings,
+    saveError,
+    setTheme,
+    setTextSize,
+    setTargetDate,
+    exportJson,
+    importJson,
+    resetData,
+  } = useStore()
   const [message, setMessage] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -54,6 +64,13 @@ export default function SettingsPage() {
     }
   }
 
+  /* 目標日（試験日）の登録・変更。空にされたときや不正な値は解除として扱う（Issue #28） */
+  const onTargetDate = (e: ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value
+    setTargetDate(v === '' ? null : v)
+    setMessage(v === '' ? '目標日を解除しました。' : '目標日を設定しました。ホームに残り日数と今日のペースが表示されます。')
+  }
+
   const onReset = () => {
     if (window.confirm('学習記録・用語の記録・「後で解く」をすべて消します。よろしいですか？（元に戻せません）')) {
       resetData()
@@ -77,6 +94,40 @@ export default function SettingsPage() {
             options={TEXT_SIZE_OPTIONS}
             onChange={setTextSize}
           />
+        </section>
+
+        <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="set-target">
+          <h2 className={ui.sectionTitle} id="set-target">
+            目標日（試験日）
+          </h2>
+          <p className={ui.lead}>
+            目標日を設定すると、ホームに「試験まであと○日／未回答○問／今日は○問ペース」が表示されます。設定しなくてもそのまま使えます。端末内（localStorage）にだけ保存されます。
+          </p>
+          <div className={s.targetRow}>
+            <label className={ui.srOnly} htmlFor="target-date">
+              目標日（試験日）
+            </label>
+            <input
+              id="target-date"
+              type="date"
+              className={s.dateInput}
+              value={store.targetDate ?? ''}
+              onChange={onTargetDate}
+              aria-label="目標日（試験日）"
+            />
+            {store.targetDate != null && (
+              <button
+                type="button"
+                className={ui.subtleBtn}
+                onClick={() => {
+                  setTargetDate(null)
+                  setMessage('目標日を解除しました。')
+                }}
+              >
+                解除する
+              </button>
+            )}
+          </div>
         </section>
 
         <section className={`${ui.card} ${ui.cardPad}`} aria-labelledby="set-data">
