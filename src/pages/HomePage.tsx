@@ -11,6 +11,8 @@ import { LABS, labsByField, pickTodaysLab } from '@/labs'
 import { useStore, fieldProgress, labExperienceCount } from '@/lib/store'
 import { pickTodaysQuestion, attemptedTodayIds } from '@/lib/today'
 import { dueQuestions } from '@/lib/spacedRepetition'
+import { latestAttemptMap, statusCounts } from '@/lib/quizFilter'
+import { formatTargetPlan, targetDatePlan } from '@/lib/targetDate'
 import { todayJst } from '@/lib/dates'
 import {
   homeSectionOrder,
@@ -39,6 +41,12 @@ export default function HomePage() {
     new Set(Object.keys(store.labExperiences)),
   )
   const todaysField = FIELDS.find((f) => f.id === todays.fieldId)!
+  /* 目標日（試験日）からの逆算。未設定・不正な日付なら null で、従来表示のまま何も出さない（Issue #28） */
+  const targetPlan = targetDatePlan({
+    targetDate: store.targetDate,
+    today: todayJst(),
+    unanswered: statusCounts(questions, latestAttemptMap(store.attempts)).unanswered,
+  })
 
   /* 「今日やること」ブロック。今日の1問への導線はこの中の1枚だけにする */
   const todaySection = (
@@ -47,6 +55,11 @@ export default function HomePage() {
         今日やること
       </h2>
       <div className={ui.stack}>
+        {targetPlan != null && (
+          <div className={s.todayCard}>
+            <p className={s.targetPlan}>{formatTargetPlan(targetPlan)}</p>
+          </div>
+        )}
         {/* ホームでは ctaTo を渡さず、連続学習カードの CTA との重複導線を消す */}
         <StreakCard streak={streak} todayActive={todayActive} />
         {dueCount > 0 ? (
