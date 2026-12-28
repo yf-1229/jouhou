@@ -24,6 +24,7 @@ npm run build          # 型チェック + 本番ビルド (dist/)
 npm run preview        # ビルド結果の確認
 npm test               # questions.ts の一致 + コンテンツ検証 + 図解の静的/SSRチェック + 実験の計算テスト + DNCLエンジンのテスト
 npm run check:figures  # 図解のSVG構造チェック（移行中の文字サイズ・インラインstyle警告も表示）
+npm run check:dist     # ビルド成果物 dist/ の検証（npm run build のあとに実行。npm test には含めない。Cloudflare Pages 用（base=/）の dist が対象で、GitHub Pages 用サブパスビルド（PAGES_BASE_PATH=/jouhou/）には使わない）
 npm run questions:build # question.md → src/content/questions.ts を再生成
 npm run questions:check # question.md と questions.ts の一致を確認（差分あれば終了コード1）
 npm run check:functions # Pages Functions の型チェック
@@ -59,6 +60,30 @@ npx wrangler pages dev dist                                    # Functions + 静
 - Function 側のシークレットは `.dev.vars` に書く（`.dev.vars.example` 参照・Gitにコミットしない）
 - `public/_routes.json` により Functions の起動範囲を `/api/*` に限定している（静的ページのリクエストでFunctionsを消費しない）
 - 管理者ページは `/admin` をURL直打ちで開き、`ADMIN_TOKEN` と一致するトークンを入力すると報告一覧を取得・更新できる。トークン値は端末の sessionStorage に保存する（タブを閉じると消える。報告データ自体はD1のみ）
+
+### Cloudflare Pages のビルド設定（重要: 出力ディレクトリは必ず `dist`）
+
+Cloudflare Pages プロジェクトのダッシュボードのビルド設定（**設定 → ビルド設定（Build configuration）**。メニュー名はダッシュボードの UI 変更で表記が揺れることがあるので、「ビルド」「Build configuration」などのキーワードで探す）は次の値にする（ビルド設定はリポジトリ内のファイルではなくダッシュボード側が正規の管理場所。詳細は後述の wrangler.toml の注意を参照）。
+
+- **Production branch**: `main`
+- **Build command**: `npm run build`
+- **Build output directory**: `dist`（`/` や `.` や `public` ではない）
+- **Root directory**: `/`（空欄）
+
+**出力ディレクトリをルート（`/`, `.`, `public` など）に設定するとソースツリーがそのまま配信され、本番障害になる。** 具体的な症状は以下の通り（2026-12-28 の本番障害事例）。
+
+- ソースの `index.html` は `<script type="module" src="/src/main.tsx">` を参照しており、配信された `.tsx` は未知の MIME タイプ（`application/octet-stream`）+ `X-Content-Type-Options: nosniff` のためモジュールとして実行できず、コンソールに `main.tsx:1 Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "application/octet-stream"` が出る
+- ルート直下には `manifest.json` が無い（`public/manifest.json` にある）ため、SPA フォールバックで `index.html`（HTML）が返り、コンソールに `Manifest: Line: 1, column: 1, Syntax error` が出る
+
+**デプロイ後の確認方法**（ブラウザの開発者ツール、または curl でも可。確認の要点はステータスコードではなく「返ってくる中身が生ソースでないこと」）:
+
+1. `https://jouhou.branchead.com/package.json` や `https://jouhou.branchead.com/src/main.tsx` を開くと、**生ソース（package.json の中身や TypeScript ソース）は返らず、`public/_redirects` の SPA フォールバック（`/*  /index.html  200`）により index.html（HTML、200）が返る**こと
+2. `https://jouhou.branchead.com/manifest.json` が現行の内容（`theme_color: #ffffff`、PNG アイコンあり）であること
+3. トップページの HTML で最初の script がハッシュ付きの `/assets/*.js` であること
+
+ローカルでビルド成果物が正しいか確認するには `npm run build` のあとに `npm run check:dist` を実行する（`dist/index.html` が `/src/main.tsx` を参照していない・`/assets/*.js` を参照している、`dist/manifest.json` がパースでき参照アイコンが存在する、`dist/_headers`・`_redirects`・`_routes.json` があることを検証し、違反時は非ゼロ終了で理由を表示する。`npm test` には組み込んでいないので、CI のテストがビルド前に走っても失敗しない。**Cloudflare Pages 用（base=/）の dist を対象とし、GitHub Pages 用のサブパスビルド（`PAGES_BASE_PATH=/jouhou/`）には使わない**）
+
+**wrangler.toml についての注意**: リポジトリに `wrangler.toml` / `wrangler.jsonc` を追加して `pages_build_output_dir` を書くと、それが Pages 設定の source of truth になり、ダッシュボードで設定している D1 バインディング（`DB`）など他の設定を上書き・消失させる危険がある（`database_id` はダッシュボード側のみで管理されている）。よって現状は wrangler.toml を追加しないこと。もし追加する場合は、先に `npx wrangler pages download config <project名>` で現行のダッシュボード設定をすべて取り込んでからにすること。
 
 ## GitHub Pages での公開（通報機能なし）
 
