@@ -319,7 +319,10 @@ function QuizQuestionContent() {
           </section>
         )}
 
-        {/* 下部固定ボタン: 回答後は次の問題へ進める（文脈があれば絞り込みキュー内・Issue #17） */}
+        {/* 下部固定ボタン: 回答後はまず解説へ促す（Issue #36: 「解説を見る」を「次の問題へ」より上に置き、
+            塗りの primary ボタンを解説側に渡して視覚的優先度も解説側を同等以上にする。
+            「次の問題へ」は文脈があれば絞り込みキュー内の次へ（Issue #17）。
+            DOM順 = 見た目の順序 = フォーカス順序。 */}
         <div className={ui.bottomBar}>
           {!answered ? (
             <button
@@ -343,7 +346,17 @@ function QuizQuestionContent() {
                   {queueNext?.remaining ?? 0}問）
                 </p>
               )}
-              <Link to={nextTo} className={`${ui.primaryBtn} ${ui.fullWidth}`}>
+              <button
+                ref={expBtnRef}
+                type="button"
+                className={`${ui.primaryBtn} ${ui.fullWidth}`}
+                aria-expanded={showExp}
+                aria-controls={expId}
+                onClick={showExp ? hideExplanation : showExplanation}
+              >
+                {showExp ? '解説を隠す' : '解説を見る'}
+              </button>
+              <Link to={nextTo} className={`${ui.subtleBtn} ${ui.fullWidth}`}>
                 {nextLabel}
               </Link>
               {queueDone && (
@@ -356,16 +369,6 @@ function QuizQuestionContent() {
                   </Link>
                 </>
               )}
-              <button
-                ref={expBtnRef}
-                type="button"
-                className={`${ui.subtleBtn} ${ui.fullWidth}`}
-                aria-expanded={showExp}
-                aria-controls={expId}
-                onClick={showExp ? hideExplanation : showExplanation}
-              >
-                {showExp ? '解説を隠す' : '解説を見る'}
-              </button>
             </div>
           )}
         </div>
