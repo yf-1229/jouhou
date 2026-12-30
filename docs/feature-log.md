@@ -108,3 +108,14 @@
 - **機能概要**: `question.md` に新規10問を追加し、全82問に拡充した（情報社会 q-soc-19〜21: 知的財産権の保護期間、個人情報保護法・本人の権利、情報モラル・AI生成の偽情報への対応。ネットワーク q-net-19〜21: TCP/IPの階層モデル、Webページ取得の流れ、クライアントサーバモデル。プログラミング q-pro-19〜20: 手順のトレース、バブルソート。データ活用 q-dat-19〜20: 度数分布表からの平均値、相関係数の範囲と読み方）。`npm run questions:build` で `src/content/questions.ts` を再生成し、新規10問それぞれに対応するインタラクティブ図解を `src/figures/` に追加・実装した（分野別図面の society / network / programming / data に各問の図を登録）。既存問題の解説を充実させ、実験の注記（Note）を修正した（移動平均の先頭データの扱い、引用の4条件の明記、挿入ソートの表記、著作権保護期間の終期の明記など）。テストは `tests/questions.test.ts`・`tests/figures.test.ts`・`tests/content.test.ts`・`tests/labs.test.ts`・`tests/misconception.test.ts`・`tests/codeText.test.ts` を更新し、`npm test` 317件すべて合格。
 - **利用理由への効果**: 出題範囲が広がり、苦手単元を集中的に演習できる問題が増えるため、毎日の演習のバリエーションが増えて継続しやすくなる。新規問題にも図解が対応するため、「動かして理解する」体験が新しい単元でも保たれる。
 - **互換性**: localStorage の学習記録（`jouhou.store.v1`、schemaVersion 1）・既存URL・既存72問のIDと内容・報告APIは不変。問題追加に伴い演習一覧・分野ページの母数のみ変わる。新規依存なし。
+## 2026-12-30 — セキュリティ監査と依存更新
+
+- **機能概要**: セキュリティ監査（Functions 全APIの認可・入力検証・レート制限・CAPTCHA・D1パラメータ化、XSS描画経路、セキュリティヘッダ/CSP、秘密露出、オープンリダイレクト、localStorage改竄経路を確認）の結果、管理系 PATCH API に POST と同等のリクエストサイズ上限（超過時は body を読まず 413）を追加した。回帰テストを `tests/api.test.ts` に追加（PATCH のサイズガード・認可・status検証・正常系・404）。依存は semver 範囲内の patch/minor のみ更新（@capacitor 各種 8.7.2、@cloudflare/workers-types、@types/node、@types/react、react-router-dom 7.18.8、tsx）。メジャー更新を要する脆弱性は実装せず要判断として報告。
+- **利用理由への効果**: API の一貫した堅牢性により報告機能の悪用リスクをさらに下げ、依存の最新化で既知の問題を解消した。
+- **互換性**: 既存APIの正常系・localStorage 形式（jouhou.store.v1 schemaVersion 1）・URL・エクスポート/インポート形式は不変。新規依存なし、wrangler.toml 変更なし。
+
+## 2026-12-30 — アクセシビリティ＋パフォーマンス改善と報告APIの小追補
+
+- **機能概要**: (1) 報告APIの追補として、POST/PATCH 共通で body を「text として最大上限まで読み、超過で 413、JSON パース失敗で従来どおり 400」に強化した（共通ヘルパ `readJsonBody` を `functions/api/_lib.ts` に新設し `reports.ts` / `reports/[id].ts` から使用。Content-Length が無い・実際と異なる場合でも読込が上限で止まる。マルチバイト文字はバイト結合後に decode）。回帰テスト4件を `tests/api.test.ts` に追加（ストリーム body で content-length 無しの超過 413、詐称 content-length で超過 413、上限以内の非JSONは 400、上限以内の正常系は従来どおり）。(2) アクセシビリティ: 共通レイアウト `AppLayout` にスキップリンク「本文へスキップ」（`#content` へ、フォーカス時のみ表示）を追加し、`<main id="content">` に `tabIndex={-1}` を付与。スキップリンクのスタイルは `AppLayout.module.css` に追加（z-index 40 でタブバー30より前面）。(3) パフォーマンス: 3D図解（`src/figures/figure3d.tsx`）の rAF ループを、IntersectionObserver（rootMargin 100px）と visibilitychange で画面外・非表示タブ時に停止・再開するようにした。表示中の見た目・挙動は不変で、three.js は従来どおり `await import('three')` の遅延読込（753KB の three チャンクは初期表示に含まれない）。
+- **利用理由への効果**: キーボード操作でナビゲーションを飛ばして本文に素早く到達でき、3D図解が画面外で回り続けないため実験/解説ページの体感負荷が下がる。
+- **互換性**: 既存APIの正常系・エラーメッセージ・ステータスコード・localStorage 形式（`jouhou.store.v1` schemaVersion 1）・URL・問題/実験IDは不変。見た目の変更はスキップリンク（フォーカス時のみ表示）のみ。新規依存なし、wrangler.toml 変更なし、designTokens テストの許可色・コントラスト・角丸スケール・44px タッチターゲットは無変更。
