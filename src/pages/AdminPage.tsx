@@ -16,6 +16,7 @@ import {
   type Report,
 } from '@/lib/report'
 import { questions } from '@/content/questions'
+import { CodeText, InlineCode } from '@/components/CodeText'
 import { usePageTitle } from '@/lib/usePageTitle'
 import ui from '@/styles/ui.module.css'
 import s from './AdminPage.module.css'
@@ -185,17 +186,17 @@ export default function AdminPage() {
                   </span>
                   <span className={s.at}>{q.id}</span>
                 </div>
-                <p className={s.qText}>{q.text}</p>
+                <CodeText text={q.text} className={s.qText} />
                 {q.topic && <p className={s.qMeta}>テーマ: {q.topic}</p>}
                 <ol className={s.choices}>
                   {q.choices.map((c, i) => (
                     <li key={i} className={`${s.choice} ${i === q.answerIndex ? s.choiceAnswer : ''}`}>
-                      {i + 1}. {c}
+                      {i + 1}. <InlineCode text={c} />
                       {i === q.answerIndex && <span className={s.answerMark}>（正解）</span>}
                     </li>
                   ))}
                 </ol>
-                <p className={s.qExp}>{q.explanation}</p>
+                <CodeText text={q.explanation} className={s.qExp} />
                 {q.source && <p className={s.qMeta}>参考: {q.source}</p>}
               </div>
             )

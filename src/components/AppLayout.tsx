@@ -81,6 +81,9 @@ export function AppLayout() {
           <p>
             運営: <a href="https://branchead.com" target="_blank" rel="noopener noreferrer">branchead</a>
           </p>
+          <p>
+            <NavLink to="/articles">対策記事</NavLink>
+          </p>
           <p>本サイトは非公式の学習サイトです。大学入試センターとは関係ありません。</p>
         </footer>
       </div>

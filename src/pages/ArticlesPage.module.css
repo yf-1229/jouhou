@@ -1,0 +1,9 @@
+.page {
+  padding-top: 4px;
+}
+
+.meta {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}

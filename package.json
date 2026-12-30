@@ -13,6 +13,7 @@
     "check:functions": "tsc -p functions/tsconfig.json",
     "questions:build": "tsx scripts/build-questions.ts",
     "questions:check": "tsx scripts/build-questions.ts --check",
+    "sitemap:build": "tsx scripts/generate-sitemap.ts",
     "app:build": "VITE_REPORTS_ENABLED=false npm run build && cap sync",
     "app:assets": "node scripts/generate-app-assets.mjs && capacitor-assets generate --android --ios --iconBackgroundColor \"#007aff\" --splashBackgroundColor \"#ffffff\" --splashBackgroundColorDark \"#1c1c1e\"",
     "app:android": "npm run app:build && cap open android",
