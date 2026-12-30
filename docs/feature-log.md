@@ -91,3 +91,15 @@
 - **機能概要**: 角丸を3段スケールに統一した。正準トークンとして `src/styles/tokens.css` に `--radius-surface: 8px`（面: カード・ダイアログ・メニュー・アラート・パネル）／`--radius-control: 6px`（操作要素: ボタン・入力・セレクト・タブ）／`--radius-small: 4px`（小要素: チップ・バッジ・タグ・メニュー項目・ツールチップ）を定義し、既存エイリアスは互換のため残して正準トークンへ向けた（`--radius-card`→surface、`--radius-chip`→small、`--radius-nested`→small、`--radius-sm`→control。sm は支配的な用途がセグメント項目等の操作要素のため control で、値は 6px のまま変わらない）。系列コピーの `--bh-r-*`（6/10/18/24px）は正本一致テストの対象なので定義を変更せず、jouhou 側のエイリアスで上書きする形にした。各 module.css の直書き角丸（7/8/10/12px、3px、5px）は役割に応じて 8/6/4 のトークン参照に置き換え（面: visual・packet・cipherBox・preview・feedback・misconception・figSkeleton・pattern・report・note/info・各カード等、操作: 各ボタン・入力・検索・選択肢・セグメント・セル等、小: チップ相当・readoutItem・codeLine・凡例スウォッチ等）。円形が意味を持つものは例外として現状維持した（アバター/ロゴ丸・分野ドット・ステップドット・後で解くボタン等の `--radius-round: 50%`、高さ14pxに対して 7px のプログレスバー/メーターの丸端 8箇所）。ピル型のボタン（旧 `--radius-chip` 参照の primaryBtn / subtleBtn / rowLink）は 6px（control）へ re-point した。高さ・padding・44px タッチターゲットは一切変更していない。`src/styles/designTokens.test.ts` の角丸許可リストはスケール変更に合わせて `8/6/4px と円形のみ` に更新した（厳格な許可リストのまま。許可色一覧・コントラスト検証は無変更）。
 - **利用理由への効果**: 面・操作・小要素の角丸が一貫したスケールになるため、どの画面でも「これは触れる要素か、ただの表示か」が形で直感的に読み取れ、学習画面に落ち着いた一貫性が生まれる。
 - **互換性**: 見た目（CSS の角丸）のみの変更。localStorage キー・schemaVersion・問題データ・URL・API は一切変更していない。チャートのデータ色（分野色・状態色・図解アクセント）は不変。罫線（strong / line の2段）と色役割（primary=ink モノクロ、error のみ赤）は監査の結果すでに準拠していたため変更なし。`package.json`・ロックファイルは未変更。
+
+## 2026-12-30 — セキュリティ監査と依存更新
+
+- **機能概要**: セキュリティ監査（Functions 全APIの認可・入力検証・レート制限・CAPTCHA・D1パラメータ化、XSS描画経路、セキュリティヘッダ/CSP、秘密露出、オープンリダイレクト、localStorage改竄経路を確認）の結果、管理系 PATCH API に POST と同等のリクエストサイズ上限（超過時は body を読まず 413）を追加した。回帰テストを `tests/api.test.ts` に追加（PATCH のサイズガード・認可・status検証・正常系・404）。依存は semver 範囲内の patch/minor のみ更新（@capacitor 各種 8.7.2、@cloudflare/workers-types、@types/node、@types/react、react-router-dom 7.18.8、tsx）。メジャー更新を要する脆弱性は実装せず要判断として報告。
+- **利用理由への効果**: API の一貫した堅牢性により報告機能の悪用リスクをさらに下げ、依存の最新化で既知の問題を解消した。
+- **互換性**: 既存APIの正常系・localStorage 形式（jouhou.store.v1 schemaVersion 1）・URL・エクスポート/インポート形式は不変。新規依存なし、wrangler.toml 変更なし。
+
+## 2026-12-30 — アクセシビリティ＋パフォーマンス改善と報告APIの小追補
+
+- **機能概要**: (1) 報告APIの追補として、POST/PATCH 共通で body を「text として最大上限まで読み、超過で 413、JSON パース失敗で従来どおり 400」に強化した（共通ヘルパ `readJsonBody` を `functions/api/_lib.ts` に新設し `reports.ts` / `reports/[id].ts` から使用。Content-Length が無い・実際と異なる場合でも読込が上限で止まる。マルチバイト文字はバイト結合後に decode）。回帰テスト4件を `tests/api.test.ts` に追加（ストリーム body で content-length 無しの超過 413、詐称 content-length で超過 413、上限以内の非JSONは 400、上限以内の正常系は従来どおり）。(2) アクセシビリティ: 共通レイアウト `AppLayout` にスキップリンク「本文へスキップ」（`#content` へ、フォーカス時のみ表示）を追加し、`<main id="content">` に `tabIndex={-1}` を付与。スキップリンクのスタイルは `AppLayout.module.css` に追加（z-index 40 でタブバー30より前面）。(3) パフォーマンス: 3D図解（`src/figures/figure3d.tsx`）の rAF ループを、IntersectionObserver（rootMargin 100px）と visibilitychange で画面外・非表示タブ時に停止・再開するようにした。表示中の見た目・挙動は不変で、three.js は従来どおり `await import('three')` の遅延読込（753KB の three チャンクは初期表示に含まれない）。
+- **利用理由への効果**: キーボード操作でナビゲーションを飛ばして本文に素早く到達でき、3D図解が画面外で回り続けないため実験/解説ページの体感負荷が下がる。
+- **互換性**: 既存APIの正常系・エラーメッセージ・ステータスコード・localStorage 形式（`jouhou.store.v1` schemaVersion 1）・URL・問題/実験IDは不変。見た目の変更はスキップリンク（フォーカス時のみ表示）のみ。新規依存なし、wrangler.toml 変更なし、designTokens テストの許可色・コントラスト・角丸スケール・44px タッチターゲットは無変更。
