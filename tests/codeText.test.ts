@@ -118,7 +118,7 @@ describe('CodeText の描画（Issue #43）', () => {
 })
 
 describe('問題データ全体の走査（Issue #43）', () => {
-  it('全72問の問題文・選択肢・解説でコード記法が素のまま残らない', () => {
+  it('全82問の問題文・選択肢・解説でコード記法が素のまま残らない', () => {
     const offenders: string[] = []
     for (const q of questions) {
       const rendered = [

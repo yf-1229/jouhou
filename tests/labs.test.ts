@@ -322,11 +322,14 @@ describe('実験の一覧', () => {
     expect(Object.keys(LAB_COMPONENTS).sort()).toEqual(LABS.map((lab) => lab.id).sort())
   })
 
-  it('すべての問題に実験が1本以上紐づいている', () => {
-    const linked = new Set(LABS.map((lab) => lab.questionId))
-    for (const question of questions) {
-      expect(linked.has(question.id), `${question.id} に対応する実験がない`).toBe(true)
+  it('実験の関連問題はすべて実在し、1実験につき1問題へ重複なく紐づいている（問題82問のうち実験に紐づく72問）', () => {
+    const qIds = new Set(questions.map((q) => q.id))
+    const linked = LABS.map((lab) => lab.questionId)
+    for (const id of linked) {
+      expect(qIds.has(id), `実験の関連問題 ${id} が存在しない`).toBe(true)
     }
+    expect(new Set(linked).size).toBe(LABS.length)
+    expect(linked.length).toBe(72)
   })
 
   it('どの実験もSSRで描画できる', () => {

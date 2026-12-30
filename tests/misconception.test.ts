@@ -177,12 +177,12 @@ describe('misconceptionTags: 語彙マスタの整合性', () => {
   })
 })
 
-/* ---------- 実問題データの網羅性（全72問） ---------- */
+/* ---------- 実問題データの網羅性（全82問） ---------- */
 
-describe('実問題データ: 全72問の誤答選択肢すべてにタグがあることの網羅テスト', () => {
-  it('全72問で choiceTags があり、誤答選択肢はすべて非 null タグ・正解選択肢は null・全タグがマスタに実在する', () => {
+describe('実問題データ: 全82問の誤答選択肢すべてにタグがあることの網羅テスト', () => {
+  it('全82問で choiceTags があり、誤答選択肢はすべて非 null タグ・正解選択肢は null・全タグがマスタに実在する', () => {
     const tagIds = new Set(MISCONCEPTION_TAGS.map((t) => t.id))
-    expect(questions).toHaveLength(72)
+    expect(questions).toHaveLength(82)
     let wrongChoices = 0
     for (const q of questions) {
       expect(q.choiceTags, `${q.id} に choiceTags がない`).toBeDefined()
@@ -198,8 +198,8 @@ describe('実問題データ: 全72問の誤答選択肢すべてにタグがあ
         }
       }
     }
-    /* 誤答選択肢は1問あたり3つ → 全72問で計216箇所 */
-    expect(wrongChoices).toBe(72 * 3)
+    /* 誤答選択肢は1問あたり3つ → 全82問で計246箇所 */
+    expect(wrongChoices).toBe(82 * 3)
   })
 })
 

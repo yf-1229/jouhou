@@ -5,7 +5,7 @@ import { misconceptionTagsSchema, type MisconceptionTag } from './schema'
  * - question.md の各問題ブロックの「誤答タグ」セクションでは、このマスタのタグIDだけを書く
  * - label は「ありがちな誤解: {label}」「{label}でつまずいている」の両方に使える平易な日本語
  * - labIds は関連実験への誘導（/labs/{id}）に使う。実在する実験IDのみ（tests で LABS と照合）
- * - 全72問の誤答選択肢（計216箇所）に付けられる粒度で設計（20〜40語）
+ * - 全82問の誤答選択肢（計246箇所）に付けられる粒度で設計（20〜40語）
  */
 export const MISCONCEPTION_TAGS: MisconceptionTag[] = misconceptionTagsSchema.parse([
   /* ---------- デジタル表現・ネットワーク ---------- */

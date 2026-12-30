@@ -1,5 +1,5 @@
 /**
- * 情報社会（society, q-soc-1〜18）: 問題ごとに付けた個別のインタラクティブ図解。
+ * 情報社会（society, q-soc-1〜21）: 問題ごとに付けた個別のインタラクティブ図解。
  * 1問 = 1コンポーネント。図は SVG + DOM、「押す・動かす」結果が即時に図へ反映される。
  */
 import { useState } from 'react'
@@ -22,6 +22,8 @@ import {
   Btn,
   Slider,
   GBox,
+  GArrow,
+  GBar,
   svgButton,
 } from './parts'
 
@@ -973,6 +975,160 @@ export function SocFig18() {
   )
 }
 
+/* ---------- q-soc-19: 著作権と特許権の保護期間 ---------- */
+
+export function SocFig19() {
+  const [years, setYears] = useState(30)
+  const copyrightActive = years <= 70
+  const patentActive = years <= 20
+  return (
+    <FigShell
+      title="図解: 著作権は死後70年、特許権は出願から20年"
+      status={
+        years <= 20
+          ? `経過${years}年: 著作権も特許権も保護期間内。`
+          : years <= 70
+            ? `経過${years}年: 特許権は終了。著作権のみ保護期間内。`
+            : `経過${years}年: 両方とも保護期間終了（パブリックドメイン）。`
+      }
+      statusKind={years > 70 ? 'ng' : copyrightActive || patentActive ? 'ok' : 'plain'}
+    >
+      <Canvas label={`経過年数${years}年時点で保護期間内かどうかを示した図`}>
+        <svg viewBox="0 0 320 132" className={styles.svg}>
+          <text x={12} y={24} fontSize={12} fill={LABEL} fontWeight={700}>
+            著作権（著作者の死後）
+          </text>
+          <rect x={12} y={32} width={280} height={18} rx={4} fill="var(--color-card)" stroke={BORDER} />
+          <GBar x={12} y={32} w={280 * (70 / 80)} h={18} fill={copyrightActive ? ACCENT : 'var(--color-border)'} stroke={copyrightActive ? ACCENT : BORDER} />
+          <text x={20} y={45} fontSize={11} fill={copyrightActive ? '#fff' : MUTED}>
+            死後70年まで{copyrightActive ? '（保護内）' : '（終了）'}
+          </text>
+          <text x={12} y={76} fontSize={12} fill={LABEL} fontWeight={700}>
+            特許権（出願から）
+          </text>
+          <rect x={12} y={84} width={280} height={18} rx={4} fill="var(--color-card)" stroke={BORDER} />
+          <GBar x={12} y={84} w={280 * (20 / 80)} h={18} fill={patentActive ? ACCENT : 'var(--color-border)'} stroke={patentActive ? ACCENT : BORDER} />
+          <text x={20} y={97} fontSize={11} fill={patentActive ? '#fff' : MUTED}>
+            出願から20年まで{patentActive ? '（保護内）' : '（終了）'}
+          </text>
+          <line x1={12 + 280 * (years / 80)} y1={28} x2={12 + 280 * (years / 80)} y2={106} stroke={NGINK} strokeWidth={2} strokeDasharray="4 3" />
+          <text x={12 + 280 * (years / 80)} y={122} fontSize={11} textAnchor="middle" fill={NGINK}>
+            経過 {years} 年
+          </text>
+        </svg>
+      </Canvas>
+      <div className={styles.ctrl}>
+        <Slider
+          label="経過年数"
+          min={0}
+          max={80}
+          step={5}
+          value={years}
+          onChange={setYears}
+          fmt={(v) => `${v}年`}
+        />
+      </div>
+      <Note>著作権は創作とともに自動発生し死後70年。特許権は出願・登録が必要で出願から20年。</Note>
+    </FigShell>
+  )
+}
+
+/* ---------- q-soc-20: 開示・訂正・利用停止の請求 ---------- */
+
+const SOC20_RIGHTS = [
+  { k: '開示', d: '保有個人データがどのようなものか、本人は開示を請求できる。' },
+  { k: '訂正', d: '内容に誤りがあれば、訂正・追加・削除を請求できる。' },
+  { k: '利用停止', d: '目的外利用などがあれば、利用の停止・消去を請求できる。' },
+] as const
+
+export function SocFig20() {
+  const [sel, setSel] = useState(0)
+  return (
+    <FigShell
+      title="図解: 本人が請求できる3つの権利"
+      status={`${SOC20_RIGHTS[sel].k}請求: ${SOC20_RIGHTS[sel].d}`}
+      statusKind="ok"
+    >
+      <Canvas label="本人から事業者への請求の流れと、請求できる内容">
+        <svg viewBox="0 0 320 96" className={styles.svg}>
+          <GBox x={10} y={30} w={76} h={36} text="本人" bold />
+          <GArrow x1={90} y1={48} x2={150} y2={48} />
+          <GBox x={154} y={30} w={90} h={36} text="事業者" bold />
+          <GArrow x1={248} y1={48} x2={308} y2={48} />
+          <GBox x={246} y={58} w={64} h={30} text="開示など" fs={10} />
+          <text x={160} y={20} fontSize={12} textAnchor="middle" fill={MUTED}>
+            保有個人データについて請求できる
+          </text>
+          <text x={160} y={90} fontSize={11} textAnchor="middle" fill={MUTED}>
+            公的機関や法人に限らず、本人が請求できる
+          </text>
+        </svg>
+      </Canvas>
+      <div className={styles.ctrl}>
+        {SOC20_RIGHTS.map((r, i) => (
+          <Btn key={r.k} small on={sel === i} ariaPressed={sel === i} onClick={() => setSel(i)}>
+            {r.k}
+          </Btn>
+        ))}
+      </div>
+      <Note>個人情報保護法では、開示・訂正・利用停止などを本人が請求できる権利がある。</Note>
+    </FigShell>
+  )
+}
+
+/* ---------- q-soc-21: 偽情報を共有する前の確認 ---------- */
+
+export function SocFig21() {
+  const [checks, setChecks] = useState([false, false, false, false])
+  const labels = ['発信元を確認した', '投稿日時を確認した', '一次情報か確認した', '複数の情報源と照合した']
+  const all = checks.every(Boolean)
+  const toggle = (i: number) => setChecks((prev) => prev.map((c, j) => (j === i ? !c : c)))
+  return (
+    <FigShell
+      title="図解: 共有する前に4つの確認"
+      status={all ? '4つすべて確認できた。この情報は信頼できそうだ。' : '未確認の項目がある。安易に共有しない。'}
+      statusKind={all ? 'ok' : 'ng'}
+    >
+      <Canvas label="偽情報チェックの4項目。ボタンで確認済みにできる" interactive>
+        <svg viewBox="0 0 320 132" className={styles.svg}>
+          {labels.map((lb, i) => (
+            <g key={lb}>
+              <rect
+                x={16}
+                y={14 + i * 28}
+                width={20}
+                height={20}
+                rx={4}
+                fill={checks[i] ? ACCENT : 'var(--color-card)'}
+                stroke={checks[i] ? ACCENT : BORDER}
+                strokeWidth={2}
+                {...svgButton(`${lb} を切り替え`, () => toggle(i), checks[i])}
+              />
+              {checks[i] && (
+                <path d={`M ${21} ${24 + i * 28} l 4 5 l 7 -9`} stroke="#fff" strokeWidth={2.5} fill="none" strokeLinecap="round" />
+              )}
+              <text x={44} y={28 + i * 28} fontSize={12} fill={LABEL}>
+                {lb}
+              </text>
+            </g>
+          ))}
+          <text x={160} y={128} fontSize={11} textAnchor="middle" fill={MUTED}>
+            確認 {checks.filter(Boolean).length} / 4
+          </text>
+        </svg>
+      </Canvas>
+      <div className={styles.ctrl}>
+        {labels.map((lb, i) => (
+          <Btn key={lb} small on={checks[i]} ariaPressed={checks[i]} onClick={() => toggle(i)}>
+            {i + 1}. {lb.replace('した', '')}
+          </Btn>
+        ))}
+      </div>
+      <Note>見た目が精巧でも、発信元・日時・一次情報か・複数ソースの4点を確認してから判断する。</Note>
+    </FigShell>
+  )
+}
+
 export const SOC_FIGURES = {
   'q-soc-1': SocFig1,
   'q-soc-2': SocFig2,
@@ -992,4 +1148,7 @@ export const SOC_FIGURES = {
   'q-soc-16': SocFig16,
   'q-soc-17': SocFig17,
   'q-soc-18': SocFig18,
+  'q-soc-19': SocFig19,
+  'q-soc-20': SocFig20,
+  'q-soc-21': SocFig21,
 } as const

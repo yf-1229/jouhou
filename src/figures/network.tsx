@@ -1,5 +1,5 @@
 /**
- * ネットワーク（network, q-net-1〜18）: 問題ごとのインタラクティブ図解。
+ * ネットワーク（network, q-net-1〜21）: 問題ごとのインタラクティブ図解。
  */
 import { useEffect, useState } from 'react'
 import styles from './figures.module.css'
@@ -18,12 +18,14 @@ import {
   MUTED,
   NGINK,
   Note,
+  OK,
   OKINK,
   TINT,
   View,
   Btn,
   Slider,
   GBox,
+  GArrow,
   GBitRow,
   GCircle,
   svgButton,
@@ -963,6 +965,168 @@ export function NetFig18() {
   )
 }
 
+/* ---------- q-net-19: TCP/IPの4層モデルとプロトコルの位置 ---------- */
+
+const NET19_LAYERS = [
+  { name: 'アプリケーション層', protos: 'HTTP・SMTP・DNS・FTP' },
+  { name: 'トランスポート層', protos: 'TCP・UDP' },
+  { name: 'インターネット層', protos: 'IP・ICMP' },
+  { name: 'ネットワークインターフェース層', protos: 'イーサネット・Wi-Fi' },
+] as const
+
+export function NetFig19() {
+  const [pick, setPick] = useState<'HTTP' | 'IP'>('HTTP')
+  const layer = pick === 'HTTP' ? 0 : 2
+  return (
+    <FigShell
+      title="図解: TCP/IPの4層モデルと各層のプロトコル"
+      status={pick === 'HTTP' ? 'HTTP は最上位のアプリケーション層のプロトコル。' : 'IP はインターネット層のプロトコル。'}
+      statusKind="ok"
+    >
+      <Segmented
+        label="どのプロトコルの層を見るか"
+        value={pick}
+        options={[
+          { value: 'HTTP' as const, label: 'HTTP' },
+          { value: 'IP' as const, label: 'IP' },
+        ]}
+        onChange={setPick}
+      />
+      <Canvas label="TCP/IPの4層モデル。選んだプロトコルが属する層を強調した図">
+        <svg viewBox="0 0 320 150" className={styles.svg}>
+          {NET19_LAYERS.map((l, i) => {
+            const active = i === layer
+            const y = 8 + i * 34
+            return (
+              <g key={l.name}>
+                <rect x={40} y={y} width={240} height={26} rx={6} fill={active ? 'var(--color-success-tint)' : TINT} stroke={active ? 'var(--color-success)' : BORDER} strokeWidth={active ? 2 : 1} />
+                <text x={160} y={y + 11} fontSize={11} textAnchor="middle" fill={LABEL} fontWeight={700}>
+                  {l.name}
+                </text>
+                <text x={160} y={y + 23} fontSize={11} textAnchor="middle" fill={active ? OKINK : MUTED}>
+                  {l.protos}
+                </text>
+              </g>
+            )
+          })}
+          <text x={160} y={146} fontSize={11} textAnchor="middle" fill={OKINK} fontWeight={700}>
+            {pick} は「{NET19_LAYERS[layer].name}」
+          </text>
+        </svg>
+      </Canvas>
+      <Note>上から アプリケーション層 → トランスポート層 → インターネット層 → ネットワークインターフェース層。HTTPはアプリケーション層、IPはインターネット層。</Note>
+    </FigShell>
+  )
+}
+
+/* ---------- q-net-20: ブラウザでページが表示されるまでの流れ ---------- */
+
+const NET20_STEPS = ['ブラウザでURLを入力', 'DNSで名前解決（ドメイン名→IP）', 'HTTPでリクエスト送信', 'サーバからレスポンス', 'ブラウザが描画'] as const
+
+export function NetFig20() {
+  const [k, setK] = useState(0)
+  const done = k >= NET20_STEPS.length
+  return (
+    <FigShell
+      title="図解: URL入力からページ表示までの流れ"
+      status={done ? 'この順序がページ取得の流れ。最初にDNSで名前解決してからHTTPでリクエスト。' : `手順 ${k + 1}: ${NET20_STEPS[k]}`}
+      statusKind={done ? 'ok' : 'plain'}
+    >
+      <Canvas label={`ページ取得の5つの手順。現在は手順${Math.min(k + 1, NET20_STEPS.length)}を強調`}>
+        <svg viewBox="0 0 320 174" className={styles.svg}>
+          {NET20_STEPS.map((s, i) => {
+            const past = i < k
+            const active = i === k
+            const y = 8 + i * 34
+            return (
+              <g key={s}>
+                <rect
+                  x={48}
+                  y={y}
+                  width={224}
+                  height={24}
+                  rx={6}
+                  fill={active ? ACCENT : past ? 'var(--color-success-tint)' : TINT}
+                  stroke={active ? ACCENT : past ? 'var(--color-success)' : BORDER}
+                  strokeWidth={active || past ? 2 : 1}
+                />
+                <text x={160} y={y + 16} fontSize={11} textAnchor="middle" fill={active ? '#fff' : past ? OKINK : LABEL} fontWeight={active || past ? 700 : 400}>
+                  {i + 1}. {s}
+                </text>
+                {i < NET20_STEPS.length - 1 && <GArrow x1={160} y1={y + 24} x2={160} y2={y + 32} stroke={MUTED} w={1.5} />}
+              </g>
+            )
+          })}
+        </svg>
+      </Canvas>
+      <div className={styles.ctrl}>
+        <Btn small onClick={() => setK(Math.min(NET20_STEPS.length, k + 1))} disabled={done}>
+          次へ ▶
+        </Btn>
+        <Btn small onClick={() => setK(Math.max(0, k - 1))} disabled={k <= 0}>
+          ◀ 戻る
+        </Btn>
+        <Btn small onClick={() => setK(0)} disabled={k === 0}>
+          リセット
+        </Btn>
+      </div>
+      <Note>最初にDNSで名前解決してからHTTPでリクエスト。DHCPは端末自身のIP割当、SMTPはメール送信、FTPはファイル転送で、ページ取得の流れには直接使われない。</Note>
+    </FigShell>
+  )
+}
+
+/* ---------- q-net-21: クライアントサーバモデル ---------- */
+
+export function NetFig21() {
+  const [mode, setMode] = useState<'cs' | 'p2p'>('cs')
+  return (
+    <FigShell
+      title="図解: クライアントサーバモデルとP2Pの違い"
+      status={mode === 'cs' ? 'クライアントが要求を送り、サーバが処理して応答を返す。' : 'P2Pではすべての端末が対等で、中央のサーバは存在しない。'}
+    >
+      <Segmented
+        label="モデルの種類"
+        value={mode}
+        options={[
+          { value: 'cs' as const, label: 'クライアントサーバ' },
+          { value: 'p2p' as const, label: 'P2P' },
+        ]}
+        onChange={setMode}
+      />
+      <Canvas label={mode === 'cs' ? 'クライアントとサーバの間で要求と応答が行き交う図' : '中央サーバなしに端末同士が対等につながる図'}>
+        {mode === 'cs' ? (
+          <svg viewBox="0 0 320 112" className={styles.svg}>
+            <GBox x={16} y={36} w={100} h={34} text="クライアント" fs={11} bold />
+            <GBox x={204} y={36} w={100} h={34} text="サーバ" fs={11} bold />
+            <GArrow x1={120} y1={48} x2={200} y2={48} stroke={ACCENT} w={2.5} />
+            <text x={160} y={42} fontSize={11} textAnchor="middle" fill={ACCENT} fontWeight={700}>
+              要求
+            </text>
+            <GArrow x1={200} y1={62} x2={120} y2={62} stroke={OK} w={2.5} />
+            <text x={160} y={80} fontSize={11} textAnchor="middle" fill={OKINK} fontWeight={700}>
+              応答
+            </text>
+            <text x={160} y={102} fontSize={11} textAnchor="middle" fill={MUTED}>
+              クライアント → 要求 → サーバが処理 → 応答 → クライアント
+            </text>
+          </svg>
+        ) : (
+          <svg viewBox="0 0 320 112" className={styles.svg}>
+            <GBox x={110} y={10} w={100} h={30} text="端末A" fs={11} />
+            <GBox x={16} y={66} w={100} h={30} text="端末B" fs={11} />
+            <GBox x={204} y={66} w={100} h={30} text="端末C" fs={11} />
+            <path d="M 145 40 L 80 66 M 175 40 L 240 66 M 116 81 L 204 81" stroke={BORDER} strokeWidth={2} fill="none" />
+            <text x={160} y={106} fontSize={11} textAnchor="middle" fill={MUTED}>
+              すべて対等。中央にサーバはいない（これがP2P）
+            </text>
+          </svg>
+        )}
+      </Canvas>
+      <Note>Webやメールの多くはクライアントサーバモデル。選択肢2の「すべて対等・中央サーバなし」はP2Pの説明であり、設問の答えではない。</Note>
+    </FigShell>
+  )
+}
+
 export const NET_FIGURES = {
   'q-net-1': NetFig1,
   'q-net-2': NetFig2,
@@ -982,4 +1146,7 @@ export const NET_FIGURES = {
   'q-net-16': NetFig16,
   'q-net-17': NetFig17,
   'q-net-18': NetFig18,
+  'q-net-19': NetFig19,
+  'q-net-20': NetFig20,
+  'q-net-21': NetFig21,
 } as const

@@ -586,7 +586,7 @@ export function InsertionSortLab() {
       status={
         done
           ? `完成。${INSERT_VALUES.join(', ')} が ${current.join(', ')} に整列した。`
-          : `${step + 1}パス目: ${pos}個めの値を、左の整列済みの部分の正しい位置へ挿入する。`
+          : `${step + 1}パス目: 右の値を、左の整列済みの部分の ${pos}個めの位置へ挿入する。`
       }
       statusKind={done ? 'ok' : 'plain'}
       onPrev={() => setStep((v) => Math.max(0, v - 1))}
@@ -602,7 +602,7 @@ export function InsertionSortLab() {
                 {i + 1}
               </span>
               <span>
-                {p.join(', ')}（{positions[i]}個めの値を挿入）
+                {p.join(', ')}（{positions[i]}個めの位置に挿入）
               </span>
             </li>
           ))}
