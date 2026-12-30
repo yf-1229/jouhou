@@ -1,5 +1,5 @@
 /**
- * プログラミング（programming, q-pro-1〜18）: 問題ごとのインタラクティブ図解。
+ * プログラミング（programming, q-pro-1〜20）: 問題ごとのインタラクティブ図解。
  * - q-pro-3 / q-pro-4 は、src/lib/dncl-engine.ts のステップ実行エンジンを使う
  * - それ以外は問題に合わせた個別のステップ・シミュレーション図解
  */
@@ -1211,6 +1211,138 @@ export function ProFig18() {
   )
 }
 
+/* ---------- q-pro-19: 繰り返しと条件分岐のトレース ---------- */
+
+const P19_A = [4, 2, 7, 5, 1]
+
+type P19Frame = { arr: number[]; i: number; sum: number; note: string; marks: Record<number, string> }
+
+function buildP19Frames(): P19Frame[] {
+  const frames: P19Frame[] = []
+  let sum = 0
+  frames.push({ arr: [...P19_A], i: 0, sum, note: 'sum ← 0 から開始。i を 1 から 5 まで 1 ずつ増やす。', marks: {} })
+  for (let i = 1; i <= P19_A.length; i++) {
+    const v = P19_A[i - 1]
+    if (v > 3) {
+      sum += v
+      frames.push({ arr: [...P19_A], i, sum, note: `A[${i}] = ${v} は 3 より大きい → sum = ${sum - v} + ${v} = ${sum}`, marks: { [i - 1]: '加算' } })
+    } else {
+      frames.push({ arr: [...P19_A], i, sum, note: `A[${i}] = ${v} は 3 より大きくない → sum は ${sum} のまま`, marks: { [i - 1]: '対象外' } })
+    }
+  }
+  frames.push({ arr: [...P19_A], i: P19_A.length, sum, note: `繰り返し終了。最後の sum の値は ${sum}。`, marks: {} })
+  return frames
+}
+
+const P19_FRAMES = buildP19Frames()
+
+export function ProFig19() {
+  const [k, setK] = useState(0)
+  const f = P19_FRAMES[Math.min(k, P19_FRAMES.length - 1)]
+  const last = k >= P19_FRAMES.length - 1
+  return (
+    <FigShell
+      title="図解: 条件つき繰り返しのトレース（sum の変化）"
+      status={last ? `結果: sum = ${f.sum}` : f.note}
+      statusKind={last ? 'ok' : 'plain'}
+    >
+      <Canvas label={`配列Aとsumの値。手順${Math.min(k + 1, P19_FRAMES.length)}の時点で sum は ${f.sum}`}>
+        <svg viewBox="0 0 320 98" className={styles.svg}>
+          <GArrayRow x={30} y={10} values={f.arr} cw={48} ch={26} marks={f.marks} />
+          <GBox
+            x={30}
+            y={64}
+            w={110}
+            h={26}
+            text={`sum = ${f.sum}`}
+            fs={12}
+            bold
+            fill={last ? 'var(--color-success-tint)' : TINT}
+            stroke={last ? 'var(--color-success)' : ACCENT}
+            ink={last ? OKINK : LABEL}
+          />
+          <text x={160} y={81} fontSize={11} fill={MUTED}>
+            {f.i > 0 ? `i = ${f.i}（1〜5を繰り返し）` : '開始'}
+          </text>
+        </svg>
+      </Canvas>
+      <div className={styles.ctrl}>
+        <Btn small onClick={() => setK(Math.min(P19_FRAMES.length - 1, k + 1))} disabled={last}>
+          次へ ▶
+        </Btn>
+        <Btn small onClick={() => setK(Math.max(0, k - 1))} disabled={k <= 0}>
+          ◀ 戻る
+        </Btn>
+        <Btn small onClick={() => setK(0)} disabled={k === 0}>
+          リセット
+        </Btn>
+      </div>
+      <Note>3より大きい要素 4・7・5 だけが加算され、sum = 4 + 7 + 5 = 16。個数の3や全要素の合計19は、条件を取り違えた誤り。</Note>
+    </FigShell>
+  )
+}
+
+/* ---------- q-pro-20: バブルソート1回目のパス ---------- */
+
+const P20_A0 = [5, 3, 4, 1, 2]
+
+type P20Frame = { arr: number[]; note: string; marks: Record<number, string> }
+
+function buildP20Frames(): P20Frame[] {
+  const frames: P20Frame[] = []
+  const arr = [...P20_A0]
+  frames.push({ arr: [...arr], note: '初期状態。i を 1 から 4 まで進めながら、隣り合う要素を比べる。', marks: {} })
+  for (let i = 0; i < arr.length - 1; i++) {
+    const a = arr[i]
+    const b = arr[i + 1]
+    if (a > b) {
+      arr[i] = b
+      arr[i + 1] = a
+      frames.push({ arr: [...arr], note: `i=${i + 1}: A[${i + 1}]=${a} > A[${i + 2}]=${b} → 交換 → ${arr.join(' ')}`, marks: { [i]: '交換', [i + 1]: '交換' } })
+    } else {
+      frames.push({ arr: [...arr], note: `i=${i + 1}: A[${i + 1}]=${a} は A[${i + 2}]=${b} 以下 → 交換なし`, marks: { [i]: '比較', [i + 1]: '比較' } })
+    }
+  }
+  frames.push({ arr: [...arr], note: `1回目のパスの結果: ${arr.join(' ')}。最大値 ${Math.max(...P20_A0)} が末尾に運ばれた。`, marks: {} })
+  return frames
+}
+
+const P20_FRAMES = buildP20Frames()
+
+export function ProFig20() {
+  const [k, setK] = useState(0)
+  const f = P20_FRAMES[Math.min(k, P20_FRAMES.length - 1)]
+  const last = k >= P20_FRAMES.length - 1
+  return (
+    <FigShell
+      title="図解: バブルソート1回目のパス（最大値が末尾へ）"
+      status={last ? `1回目の結果: [${f.arr.join(', ')}]` : f.note}
+      statusKind={last ? 'ok' : 'plain'}
+    >
+      <Canvas label={`バブルソート1回目の各手順。手順${Math.min(k + 1, P20_FRAMES.length)}の配列は ${f.arr.join(' ')}`}>
+        <svg viewBox="0 0 320 84" className={styles.svg}>
+          <GArrayRow x={30} y={12} values={f.arr} cw={48} ch={26} marks={f.marks} />
+          <text x={30} y={72} fontSize={11} fill={MUTED}>
+            {last ? `1回目の結果: [${f.arr.join(', ')}]` : `手順 ${k}/${P20_FRAMES.length - 1}`}
+          </text>
+        </svg>
+      </Canvas>
+      <div className={styles.ctrl}>
+        <Btn small onClick={() => setK(Math.min(P20_FRAMES.length - 1, k + 1))} disabled={last}>
+          次へ ▶
+        </Btn>
+        <Btn small onClick={() => setK(Math.max(0, k - 1))} disabled={k <= 0}>
+          ◀ 戻る
+        </Btn>
+        <Btn small onClick={() => setK(0)} disabled={k === 0}>
+          リセット
+        </Btn>
+      </div>
+      <Note>1回のパスでは隣り合う比較と交換を先頭から繰り返すだけで、最大値が末尾に運ばれる。完全な整列にはパスを繰り返す。</Note>
+    </FigShell>
+  )
+}
+
 export const PRO_FIGURES = {
   'q-pro-1': ProFig1,
   'q-pro-2': ProFig2,
@@ -1230,4 +1362,6 @@ export const PRO_FIGURES = {
   'q-pro-16': ProFig16,
   'q-pro-17': ProFig17,
   'q-pro-18': ProFig18,
+  'q-pro-19': ProFig19,
+  'q-pro-20': ProFig20,
 } as const

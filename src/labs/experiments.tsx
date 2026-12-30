@@ -169,7 +169,7 @@ export function CitationLab() {
           {!ok && <span className={s.verdictReason}>（足りない条件: {missing.join('、')}）</span>}
         </span>
       </div>
-      <Note>引用は「出所明示」「公正な慣行」「必要な範囲」がそろって初めて成立する。1つ欠けると著作権侵害になりうる。</Note>
+      <Note>引用は「出所の明示」「主従関係」「引用部分をそのまま明確に区別すること」「必要な範囲」に加え、公正な慣行に合致することが求められる。1つ欠けると著作権侵害になりうる。</Note>
     </FigureFrame>
   )
 }

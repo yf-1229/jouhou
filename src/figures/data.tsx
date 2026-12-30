@@ -1,5 +1,5 @@
 /**
- * データ（data, q-dat-1〜18）: 問題ごとのインタラクティブ図解。
+ * データ（data, q-dat-1〜20）: 問題ごとのインタラクティブ図解。
  * すべて SVG + DOM。セグメント・ボタン・スライダーで操作できる。
  */
 import { useMemo, useState } from 'react'
@@ -13,6 +13,7 @@ import {
   CellTrack,
   FigShell,
   FigureFrame,
+  LABEL,
   MUTED,
   NGINK,
   Note,
@@ -1425,6 +1426,117 @@ export function DatFig18() {
   )
 }
 
+/* ---------- q-dat-19: 度数分布表からの平均値 ---------- */
+
+const D19_ROWS = [
+  { cls: '10点以上20点未満', mid: 15, n: 2 },
+  { cls: '20点以上30点未満', mid: 25, n: 3 },
+  { cls: '30点以上40点未満', mid: 35, n: 5 },
+] as const
+
+export function DatFig19() {
+  const totalN = D19_ROWS.reduce((s, r) => s + r.n, 0)
+  const total = D19_ROWS.reduce((s, r) => s + r.mid * r.n, 0)
+  const avg = total / totalN
+  return (
+    <FigShell
+      title="図解: 度数分布表の階級値×度数の合計 ÷ 度数で平均を求める"
+      status={`(15×2 + 25×3 + 35×5) ÷ 10 = ${total} ÷ ${totalN} = ${avg}点`}
+      statusKind="ok"
+    >
+      <Canvas label="階級・階級値・度数・階級値かける度数を並べた度数分布表">
+        <svg viewBox="0 0 320 132" className={styles.svg}>
+          <rect x={8} y={8} width={304} height={20} fill={TINT} stroke={BORDER} />
+          <g fontSize={11} fill={LABEL} fontWeight={700}>
+            <text x={66} y={22} textAnchor="middle">階級</text>
+            <text x={148} y={22} textAnchor="middle">階級値</text>
+            <text x={200} y={22} textAnchor="middle">度数</text>
+            <text x={268} y={22} textAnchor="middle">階級値×度数</text>
+          </g>
+          {D19_ROWS.map((r, i) => {
+            const y = 28 + i * 22
+            return (
+              <g key={r.cls} fontSize={11} fill={LABEL}>
+                <rect x={8} y={y} width={304} height={22} fill="var(--color-card)" stroke={BORDER} />
+                <text x={14} y={y + 15}>{r.cls}</text>
+                <text x={148} y={y + 15} textAnchor="middle">{r.mid}</text>
+                <text x={200} y={y + 15} textAnchor="middle">{r.n}</text>
+                <text x={268} y={y + 15} textAnchor="middle" fontWeight={700}>{r.mid * r.n}</text>
+              </g>
+            )
+          })}
+          <g fontSize={11}>
+            <rect x={8} y={94} width={304} height={22} fill="var(--color-success-tint)" stroke="var(--color-success)" />
+            <text x={14} y={109} fill={LABEL}>合計</text>
+            <text x={200} y={109} textAnchor="middle" fill={OKINK} fontWeight={700}>{totalN}</text>
+            <text x={268} y={109} textAnchor="middle" fill={OKINK} fontWeight={700}>{total}</text>
+          </g>
+          <text x={160} y={129} fontSize={11} textAnchor="middle" fill={OKINK} fontWeight={700}>
+            平均 = {total} ÷ {totalN} = {avg}点
+          </text>
+        </svg>
+      </Canvas>
+      <Readout
+        items={[
+          { k: '階級値×度数の合計', v: `${total}` },
+          { k: '度数の合計', v: `${totalN}` },
+          { k: '平均点', v: `${avg}点`, strong: true, ok: true },
+        ]}
+      />
+      <Note>度数分布表から平均値を求めるには、各階級の階級値×度数の合計を全体の度数で割る。度数を重みとして掛け忘れると別の値になる。</Note>
+    </FigShell>
+  )
+}
+
+/* ---------- q-dat-20: 相関係数の範囲と読み方 ---------- */
+
+export function DatFig20() {
+  const [r, setR] = useState(0.9)
+  const desc =
+    r > 0.7
+      ? '1に近い: 強い正の相関（片方が増えると他方も増える）'
+      : r > 0.3
+        ? 'やや正の相関'
+        : r >= -0.3
+          ? '0に近い: 直線的な関係は弱い'
+          : r >= -0.7
+            ? 'やや負の相関'
+            : '-1に近い: 強い負の相関（片方が増えると他方は減る）'
+  return (
+    <FigShell
+      title="図解: 相関係数は -1〜1 の範囲"
+      status={`r = ${r.toFixed(1)} → ${desc}`}
+      statusKind={Math.abs(r) > 0.7 ? 'ok' : 'plain'}
+    >
+      <Slider label="相関係数 r" min={-1} max={1} step={0.1} value={r} onChange={setR} fmt={(v) => v.toFixed(1)} />
+      <Canvas label={`相関係数のものさし。-1が強い負の相関、0が関係なし、1が強い正の相関。現在のrは${r.toFixed(1)}`}>
+        <svg viewBox="0 0 320 84" className={styles.svg}>
+          <text x={160} y={14} fontSize={11} textAnchor="middle" fill={MUTED}>
+            -1（強い負） ← 0（関係が弱い） → 1（強い正）
+          </text>
+          <line x1={20} y1={40} x2={300} y2={40} stroke={BORDER} strokeWidth={2} />
+          {[-1, -0.5, 0, 0.5, 1].map((t) => {
+            const x = 20 + (t + 1) * 140
+            return (
+              <g key={t}>
+                <line x1={x} y1={34} x2={x} y2={46} stroke={BORDER} />
+                <text x={x} y={60} fontSize={11} textAnchor="middle" fill={MUTED}>
+                  {t}
+                </text>
+              </g>
+            )
+          })}
+          <circle cx={20 + (r + 1) * 140} cy={40} r={7} fill={ACCENT} />
+          <text x={160} y={78} fontSize={11} textAnchor="middle" fill={OKINK} fontWeight={700}>
+            相関係数は必ず -1 ≤ r ≤ 1
+          </text>
+        </svg>
+      </Canvas>
+      <Note>0に近いほど直線的な関係が弱く、1を超える値はとらない。また相関が高くても、それだけで因果関係があるとは結論できない。</Note>
+    </FigShell>
+  )
+}
+
 export const DAT_FIGURES = {
   'q-dat-1': DatFig1,
   'q-dat-2': DatFig2,
@@ -1444,4 +1556,6 @@ export const DAT_FIGURES = {
   'q-dat-16': DatFig16,
   'q-dat-17': DatFig17,
   'q-dat-18': DatFig18,
+  'q-dat-19': DatFig19,
+  'q-dat-20': DatFig20,
 } as const

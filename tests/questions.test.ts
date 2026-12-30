@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { questions } from '../src/content/questions'
-import { FIELD_IDS } from '../src/lib/fields'
+import { FIELD_IDS, isFieldId } from '../src/lib/fields'
 
 /** 問題バンク（question.md）の品質チェック。全範囲を網羅できていることを担保する */
 describe('question bank', () => {
+  it('総数82問で、IDが一意である', () => {
+    expect(questions).toHaveLength(82)
+    const ids = questions.map((q) => q.id)
+    expect(new Set(ids).size).toBe(questions.length)
+  })
+
+  it('全問の分野が実在する4分野のいずれかである', () => {
+    for (const q of questions) {
+      expect(isFieldId(q.fieldId), `${q.id} の分野 ${q.fieldId}`).toBe(true)
+    }
+  })
+
   it('4分野それぞれに十分な問数がある', () => {
     for (const f of FIELD_IDS) {
       expect(questions.filter((q) => q.fieldId === f).length, f).toBeGreaterThanOrEqual(10)
