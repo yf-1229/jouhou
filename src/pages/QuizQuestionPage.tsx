@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { TopAppBar } from '@/components/TopAppBar'
 import { CheckIcon, CrossIcon, CircleIcon, StarIcon, FlagIcon } from '@/components/Icons'
 import { ReportDialog } from '@/components/ReportDialog'
+import { CodeText, InlineCode } from '@/components/CodeText'
 import { FIELDS } from '@/lib/fields'
 import { useReducedMotion } from '@/lib/motion'
 import { nextQuestionId } from '@/lib/nextQuestion'
@@ -194,7 +195,8 @@ function QuizQuestionContent() {
           {contextLabel && <span className={ui.chip}>{contextLabel}</span>}
         </div>
 
-        <p className={s.text}>{q.text}</p>
+        {/* 問題文: コードブロック・インラインコード記法を解釈して描画する（Issue #43） */}
+        <CodeText text={q.text} className={s.text} />
         {introText && (
           <p className={ui.lead} aria-live="polite">
             {introText}
@@ -242,7 +244,9 @@ function QuizQuestionContent() {
                     <CircleIcon />
                   )}
                 </span>
-                <span className={s.choiceText}>{choice}</span>
+                <span className={s.choiceText}>
+                  <InlineCode text={choice} />
+                </span>
               </button>
             )
           })}
@@ -274,14 +278,8 @@ function QuizQuestionContent() {
           >
             <div className={s.expInner}>
               <h2 className={ui.sectionTitle}>解説</h2>
-              {q.explanation
-                .split(/\n{2,}/)
-                .filter((para) => para.trim())
-                .map((para, i) => (
-                  <p key={i} className={s.expPara}>
-                    {para}
-                  </p>
-                ))}
+              {/* 解説: 空行で段落分割しつつ、コードブロック・インラインコード記法を解釈する（Issue #43） */}
+              <CodeText text={q.explanation} paragraphs paraClassName={s.expPara} />
               {wrongTag && (
                 <p className={s.misconception}>
                   ありがちな誤解: {wrongTag.label}
