@@ -138,7 +138,7 @@ export function SamplingSizeLab() {
           { k: '計算', v: `${rate}k × ${bits}bit × ${seconds}秒 ÷ 8` },
         ]}
       />
-      <Note>ステレオなら2倍。CDは44.1kHz・16bit・2chで、1秒あたり約176KBになる。</Note>
+      <Note>ステレオなら2倍。CDは44.1kHz・16bit・2chで、1秒あたり約172KB（176,400バイト）になる。</Note>
     </FigureFrame>
   )
 }
@@ -391,7 +391,7 @@ export function PrivacyScopeLab() {
           { k: '総合', v: ok ? '公開可' : '要確認', strong: true, ok, ng: !ok },
         ]}
       />
-      <Note>肖像権は本人の許可が基本。写っているのが自分だけ、顔を隠す、公開範囲を絞ることもリスクを下げる。</Note>
+      <Note>肖像権は本人の許可が基本。写っているのが自分だけであること、顔を隠すこと、公開範囲を絞ることもリスクを下げる。</Note>
     </FigureFrame>
   )
 }
@@ -441,7 +441,7 @@ export function PersonalInfoLab() {
           { k: '判定', v: identified ? '個人情報' : any ? '組合せ次第' : '—', strong: true },
         ]}
       />
-      <Note>氏名や学籍番号など、特定の個人を識別できる情報が個人情報。単独で分からなくても、組合せで個人情報になりうる。</Note>
+      <Note>氏名や学籍番号など、特定の個人を識別できる情報が個人情報。単独で分からなくても、組み合わせで個人情報になりうる。</Note>
     </FigureFrame>
   )
 }
@@ -781,7 +781,7 @@ export function UseRightsLab() {
           <span className={s.verdictReason}>{USAGE_REASONS[usage]}</span>
         </span>
       </div>
-      <Note>著作物は無断で利用するのが原則禁止。例外として認められるのが「引用」で、要件を満たすことが条件。</Note>
+      <Note>著作物の無断利用は原則禁止。例外として認められるのが「引用」で、要件を満たすことが条件。</Note>
     </FigureFrame>
   )
 }

@@ -136,7 +136,7 @@ export function BitOpsLab() {
           { k: '結果', v: `${bitsToValue(result)}`, strong: true },
         ]}
       />
-      <Note>ビットごとに計算し、けた上がりはしない。マスク処理やフラグの管理で使われる。</Note>
+      <Note>ビットごとに計算し、桁上がりはしない。マスク処理やフラグの管理で使われる。</Note>
     </FigureFrame>
   )
 }
@@ -586,7 +586,7 @@ export function DigitalSignatureLab() {
 const MFA_FACTORS = [
   { id: 'password', label: 'パスワード（知識）', breach: 0.1 },
   { id: 'sms', label: 'SMSコード（所持）', breach: 0.05 },
-  { id: 'biometric', label: '生体認証（身体）', breach: 0.01 },
+  { id: 'biometric', label: '生体認証（生体）', breach: 0.01 },
   { id: 'device', label: 'ICカード（所持）', breach: 0.02 },
 ]
 
@@ -818,7 +818,7 @@ const WIFI_COMMENTS: Record<WifiEnc, string> = {
   none: '通信がそのまま見える可能性がある。個人情報の入力は避ける。',
   wep: '短い鍵で、現在は容易に解読できるとされる。使わない。',
   wpa2: '現在教育でも広く使われる基準。WPA3があればそちらを優先。',
-  wpa3: '現在の主要な方式。公衆無線LANでも、これ以上の方式を確認したい。',
+  wpa3: '現在の最新で最も強い方式。公衆無線LANでもWPA3が使えるか確認したい。',
 }
 
 export function WifiChoiceLab() {

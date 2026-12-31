@@ -128,7 +128,7 @@ export const MISCONCEPTION_TAGS: MisconceptionTag[] = misconceptionTagsSchema.pa
   {
     id: 'personal-info-judgment',
     label: '個人情報・肖像権の該当判断のミス',
-    description: '特定の個人を識別できる情報は個人情報。単独で分からなくても組合せで該当しうる。肖像権は本人の許可が基本で、公開範囲を絞ることもリスク低減になる。',
+    description: '特定の個人を識別できる情報は個人情報。単独で分からなくても組み合わせで該当しうる。肖像権は本人の許可が基本で、公開範囲を絞ることもリスク低減になる。',
     labIds: ['personal-info', 'privacy-scope'],
   },
   {
