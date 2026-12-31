@@ -104,7 +104,13 @@ export function loadFromStorage<T>(
   schema: z.ZodType<T, z.ZodTypeDef, unknown>,
   fallback: T,
 ): T {
-  const raw = storage.getItem(key)
+  let raw: string | null
+  try {
+    raw = storage.getItem(key)
+  } catch {
+    /* 一部環境では localStorage のアクセス自体が SecurityError を投げる */
+    return fallback
+  }
   if (raw == null) return fallback
   try {
     return schema.parse(JSON.parse(raw))
@@ -132,9 +138,13 @@ export function saveToStorage<T>(storage: StorageLike, key: string, value: T): b
   }
 }
 
-/** ブラウザの localStorage。テスト環境などで使えない場合は no-op の代替を返す */
+/** ブラウザの localStorage。テスト環境や、localStorage の参照自体が例外を投げる環境では no-op の代替を返す */
 function defaultStorage(): StorageLike {
-  if (typeof localStorage !== 'undefined') return localStorage
+  try {
+    if (typeof localStorage !== 'undefined') return localStorage
+  } catch {
+    /* localStorage の getter が SecurityError を投げる環境がある */
+  }
   return { getItem: () => null, setItem: () => {} }
 }
 
