@@ -365,7 +365,7 @@ button.cell:active {
 .cellMark {
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.25;
   color: var(--color-secondary-label);
@@ -929,7 +929,7 @@ button.cell:active {
 }
 
 .face3dSub {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--color-secondary-label);
 }
 

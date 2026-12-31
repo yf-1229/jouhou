@@ -884,7 +884,7 @@ export function NetFig17() {
   return (
     <FigShell
       title="図解: 家の中の番号と、ネット側の番号"
-      status={nat ? 'NAT（ルータの番号変換）により、プライベートIPのまま外部と通信できる。' : 'NATがないと、内部の番号が同じ他の家の番号と重なってしまう。'}
+      status={nat ? 'NAT（ルータの番号変換）により、プライベートIPのまま外部と通信できる。' : 'NATがないと、プライベートIPのままでは外部とは通信できない。'}
     >
       <View label="家庭内LANの端末がルータを通じて外部と通信する様子">
         <svg viewBox="0 0 320 120" className={styles.svg}>

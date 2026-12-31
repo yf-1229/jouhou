@@ -3,7 +3,7 @@
  * - q-pro-3 / q-pro-4 は、src/lib/dncl-engine.ts のステップ実行エンジンを使う
  * - それ以外は問題に合わせた個別のステップ・シミュレーション図解
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import styles from './figures.module.css'
 import { Segmented } from '@/components/Segmented'
 import { useStepPlayer } from '@/lib/motion'
@@ -46,6 +46,7 @@ function DnclStepper({
   label,
   displayLines,
   lineMap,
+  note,
 }: {
   lines: readonly string[]
   label: string
@@ -53,6 +54,8 @@ function DnclStepper({
   displayLines?: readonly string[]
   /** lines の行番号 → displayLines の行番号。省略時は同じ番号 */
   lineMap?: readonly number[]
+  /** 図の下部に表示する補足注記 */
+  note?: ReactNode
 }) {
   const parsed = useMemo<ParsedProgram>(() => {
     try {
@@ -162,6 +165,7 @@ function DnclStepper({
         ]}
       />
       {parsed.run.error != null && <Note>エラー: {parsed.run.error.message}</Note>}
+      {note && <Note>{note}</Note>}
       {done && <Note>このプログラムは{n}手で実行が終わった。最後の変数の値が「出力（結果）」になる。</Note>}
     </FigureFrame>
   )
@@ -288,6 +292,11 @@ export function ProFig3() {
       displayLines={P3_DISPLAY}
       lineMap={P3_LINE_MAP}
       label="total = total + i を、i=1から5まで5回くり返す"
+      note={
+        <>
+          表示コードの4行目 <code>mean = total ÷ 5</code> は設問のコードにはないが、実行しているプログラムが合計の平均も計算していることを示す行。設問で問うのは total の値だけ。
+        </>
+      }
     />
   )
 }
@@ -468,7 +477,7 @@ export function ProFig7() {
           </text>
         </svg>
       </Canvas>
-      <Note>二次元配列は表のデータに使いやすい。設問の「2行目2列目」は a[2,2]。</Note>
+      <Note>二次元配列は表のデータに使いやすい。図の3行4列・セルの数値は汎用グリッドの例で、設問の「5行3列」の表そのものを再現したものではない。設問の「2行目2列目」は a[2,2]。</Note>
     </FigShell>
   )
 }

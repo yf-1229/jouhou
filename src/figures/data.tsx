@@ -601,6 +601,18 @@ const D7_PTS: [number, number][] = [
   [8, 8.4],
 ]
 
+/** D7_PTS から実データで再計算した最小二乗解（a=切片, b=傾き）。スライダーの刻みに合わせて小数2桁に丸める */
+const D7_LS = (() => {
+  const n = D7_PTS.length
+  const sx = D7_PTS.reduce((s, [x]) => s + x, 0)
+  const sy = D7_PTS.reduce((s, [, y]) => s + y, 0)
+  const sxy = D7_PTS.reduce((s, [x, y]) => s + x * y, 0)
+  const sxx = D7_PTS.reduce((s, [x]) => s + x * x, 0)
+  const b = (n * sxy - sx * sy) / (n * sxx - sx * sx)
+  const a = (sy - b * sx) / n
+  return { a: Math.round(a * 100) / 100, b: Math.round(b * 100) / 100 }
+})()
+
 export function DatFig7() {
   const [a, setA] = useState(0.5) /* 切片 */
   const [b, setB] = useState(0.9) /* 傾き */
@@ -616,7 +628,7 @@ export function DatFig7() {
         <Btn small on onClick={() => { setA(0.5); setB(0.9) }}>
           並びがやや外れた直線にもどす
         </Btn>
-        <Btn small on={false} onClick={() => { setA(0.2); setB(1.02) }}>
+        <Btn small on={false} onClick={() => { setA(D7_LS.a); setB(D7_LS.b) }}>
           点の中心に沿う直線にする
         </Btn>
       </div>
