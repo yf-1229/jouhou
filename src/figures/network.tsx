@@ -524,7 +524,7 @@ export function NetFig10() {
           { k: '−2の中身', v: 'ネットワーク & ブロードキャスト' },
         ]}
       />
-      <Note>設問は「（ネットワーク・ブロードキャストを含まない）最大数」。254は「端末に割り当てられる数」なので、選択肢2とは別物。</Note>
+      <Note>設問は「含めた総数」= 256 が答え。254はネットワーク・ブロードキャストを除いた「端末に割り当てられる数」なので、選択肢2とは別物。</Note>
     </FigShell>
   )
 }
@@ -682,7 +682,7 @@ export function NetFig13() {
           {[
             { t: '① 送信者の秘密鍵で署名', y: 12 },
             { t: '② データ＋署名を送る', y: 46 },
-            { t: '③ 受信者の公開鍵で検証', y: 80 },
+            { t: '③ 送信者の公開鍵で検証', y: 80 },
           ].map((r, i) => (
             <g key={r.t}>
               <GBox x={26} y={r.y} w={268} h={28} rx={8} text={r.t} fs={11} bold={i === 2} fill={i === 2 ? (okSig ? 'var(--color-success-tint)' : 'var(--color-error-tint)') : TINT} stroke={i === 2 ? (okSig ? 'var(--color-success)' : 'var(--color-error)') : ACCENT} ink={i === 2 ? (okSig ? OKINK : NGINK) : LABEL} />
@@ -769,8 +769,8 @@ const THREATS = [
   {
     id: 'brute',
     name: '総当たり攻撃',
-    desc: 'パスワードを辞書から一つずつ試して当てる',
-    lines: ['パスワードを辞書から一つずつ', '試して当てる'],
+    desc: '考えられるパスワードの組み合わせを1つずつ試して当てる',
+    lines: ['考えられる組み合わせを', '1つずつ試して当てる'],
   },
 ] as const
 
@@ -884,7 +884,7 @@ export function NetFig17() {
   return (
     <FigShell
       title="図解: 家の中の番号と、ネット側の番号"
-      status={nat ? 'NAT（ルータの番号変換）により、プライベートIPのまま外部と通信できる。' : 'NATがないと、内部の番号が同じ他の家の番号と重なってしまう。'}
+      status={nat ? 'NAT（ルータの番号変換）により、プライベートIPのまま外部と通信できる。' : 'NATがないと、プライベートIPのままでは外部とは通信できない。'}
     >
       <View label="家庭内LANの端末がルータを通じて外部と通信する様子">
         <svg viewBox="0 0 320 120" className={styles.svg}>

@@ -457,7 +457,15 @@ export const Scene3D: FC<{
   useEffect(() => {
     if (!spin || reduced) return
     const timer = window.setInterval(() => setRot((r) => (r + 1) % SCENE3D_ROTATIONS), 800)
-    return () => window.clearInterval(timer)
+    // 非表示タブでは自動回転を止める（復帰後はユーザーが再開する）
+    const onVisibility = () => {
+      if (document.hidden) setSpin(false)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [spin, reduced])
 
   const turn = (dir: 1 | -1) => {

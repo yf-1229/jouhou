@@ -73,7 +73,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'intellectual-property-scope', 'intellectual-property-scope', 'intellectual-property-scope'],
-    explanation: '特許権は、発明を一定期間独占できる代わりに、その内容を公開する権利である。権利を保有していても行使しなければ、他社の利用を妨げることはないため、技術が広く普及する場合がある。\n\n特許を取得すると必ず他社が製造できなくなるわけではない。著作権は創作した時点で自動的に発生するが、特許のような「公開と交換の取引」はない。秘密裏に独占する仕組みも特許ではない。',
+    explanation: '特許権は、発明を一定期間独占できる権利である。その代わりに、発明の内容は出願を通じて公開される仕組みになっている。権利を保有していても行使しなければ、他社の利用を妨げることはないため、技術が広く普及する場合がある。\n\n特許を取得すると必ず他社が製造できなくなるわけではない。著作権は創作した時点で自動的に発生するが、特許のような「公開と引き換えの独占」はない。秘密裏に独占する仕組みも特許ではない。',
   },
   {
     id: 'q-soc-5',
@@ -107,7 +107,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 1,
     choiceTags: ['personal-info-judgment', null, 'personal-info-judgment', 'personal-info-judgment'],
-    explanation: '人の容姿を無断で撮影・公開すると肖像権、氏名や私生活に関する情報を無断で公開するとプライバシー権が問題になる。名誉を傷つける内容であれば名誉権も関係する。\n\n著作権は創作的な表現を保護する権利で、名前や写真そのものとは直接関係しない。',
+    explanation: '人の容姿を無断で撮影・公開すると肖像権、氏名や私生活に関する情報を無断で公開するとプライバシー権が問題になる。名誉を傷つける内容であれば名誉権も関係する。\n\n著作権は創作的な表現を保護する権利であり、写っている人の肖像や氏名そのものを保護する権利ではない。',
   },
   {
     id: 'q-soc-7',
@@ -186,7 +186,7 @@ export const questions: Question[] = questionsSchema.parse([
     text: '学校の1年生を対象に、部活動への満足度を調べるアンケートを設計するとき、最も適切なものはどれか。',
     choices: [
       '選択肢を過不足なく列挙し、回答者が選びやすいようにまとめる',
-      '回答者の大半が選ぶと予想される答えを、最初にもっとも大きく提示する',
+      '回答者の大半が選ぶと予想される答えを、最初に最も大きく提示する',
       '自由記述のみで、回答者が自由に書けるようにする',
       '配布数と回収数の差が大きいほど、回答率としてよいものとする',
     ],
@@ -260,7 +260,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'unit-confusion', 'unit-confusion', 'unit-confusion'],
-    explanation: '解像度（横×縦の画素数）は3840×2160 = 1920×1080 の4倍になる。同じ物理的サイズで表示すると、1画素の大きさが半分になり、より細かい表現が可能になる。\n\n色の数やフレームレートは解像度とは別の指標である。4Kの画像は画素数が4倍なので、同じ圧縮条件ならデータ量も増える。ただし、ディスプレイの解像度が上がっても、表示する画像の画素数が同じなら画像データの情報量は変わらない。',
+    explanation: '解像度（横×縦の画素数）で比べると、3840×2160 は 1920×1080 の4倍になる。同じ物理的サイズで表示すると、1画素の大きさが半分になり、より細かい表現が可能になる。\n\n色の数やフレームレートは解像度とは別の指標である。4Kの画像は画素数が4倍なので、同じ圧縮条件ならデータ量も増える。ただし、ディスプレイの解像度が上がっても、表示する画像の画素数が同じなら画像データの情報量は変わらない。',
   },
   {
     id: 'q-soc-16',
@@ -396,7 +396,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'protocol-role-confusion', 'protocol-role-confusion', 'protocol-role-confusion'],
-    explanation: 'DNSは、ドメイン名とIPアドレスを対応させる仕組みである。\n\nDHCPは端末にIPアドレスを自動で割り当てる、FTPはファイルを転送する、SMTPはメールを送信するプロトコルで、いずれも名前解決の役割は持たない。',
+    explanation: 'DNSは、ドメイン名とIPアドレスを対応させる仕組みである。\n\nDHCPは端末にIPアドレスを自動で割り当てるプロトコル、FTPはファイルを転送するプロトコル、SMTPはメールを送信するプロトコルであり、いずれも名前解決の役割は持たない。',
   },
   {
     id: 'q-net-3',
@@ -523,7 +523,7 @@ export const questions: Question[] = questionsSchema.parse([
     difficulty: 3,
     topic: 'ネットワーク・IPアドレスとサブネットマスク',
     source: 'IPアドレスとサブネット',
-    text: 'サブネットマスクが 255.255.255.0（/24）のネットワークで、ネットワークアドレスとブロードキャストアドレスを含め、表すことのできるIPアドレスの総数は幾つか。',
+    text: 'サブネットマスクが 255.255.255.0（/24）のネットワークで、ネットワークアドレスとブロードキャストアドレスを含め、表すことのできるIPアドレスの総数はいくつか。',
     choices: [
       '128',
       '254',
@@ -651,7 +651,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'private-ip-meaning', 'private-ip-meaning', 'private-ip-meaning'],
-    explanation: '192.168.x.x などのプライベートIPアドレスは、外部（インターネット）へ公開されない内部用の番号である。通信速度には直接影響しない。ルータのNAT（アドレス変換）によって外部とは通信できる。\n\n家庭のLANもインターネットにつながっており、公開・非公開で決まるので、選択肢3は誤りである。',
+    explanation: '192.168.x.x などのプライベートIPアドレスは、外部（インターネット）へ公開されない内部用の番号である。通信速度には直接影響しない。ルータのNAT（アドレス変換）によって外部とは通信できる。\n\n家庭のLANもインターネットに接続されているので、「外部と接続されていないから」という選択肢3の説明は誤りである。',
   },
   {
     id: 'q-net-18',
@@ -787,7 +787,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'branch-order', 'branch-order', 'branch-order'],
-    explanation: '擬似言語のプログラム表記では、条件分岐は「もし 〜 ならば:」と「そうでなければ:」を使い、処理をインデントで下げて書く。`end` は使わない。\n\n繰り返しは「〜しながら繰り返す:」、入力は「入力する()」、表示は「表示する()」のように書く。選択肢2は繰り返しの構文であり、条件分岐ではない。',
+    explanation: '擬似言語のプログラム表記では、条件分岐は「もし 〜 ならば:」と「そうでなければ:」を使い、処理をインデントで下げて書く。`end` は使わない。\n\n繰り返しは「〜しながら繰り返す:」、入力は「入力する()」、表示は「表示する()」のように書く。選択肢2は条件分岐の構文に「繰り返す」を混ぜた誤った表記であり、繰り返しの構文「〜しながら繰り返す:」とも異なる。',
   },
   {
     id: 'q-pro-5',
@@ -855,7 +855,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 1,
     choiceTags: ['algorithm-step-confusion', null, 'algorithm-step-confusion', 'algorithm-step-confusion'],
-    explanation: '逐次探索は先頭から順に1件ずつ値を比較する探索で、n件のデータでは平均 n/2回、最悪 n回の比較が必要である。たまたま先頭で発見すれば1回で終わることもある。\n\n並べ替えを行わないことが逐次探索の特徴である。二分探索は並べ替え済みのデータであることを前提とする。',
+    explanation: '逐次探索は先頭から順に1件ずつ値を比較する探索で、n件のデータでは平均 n/2回、最悪 n回の比較が必要である。たまたま先頭で発見すれば1回で終わることもある。\n\n並べ替えを行わないことが逐次探索の特徴である。二分探索は、データが並べ替え済みであることを前提とする。',
   },
   {
     id: 'q-pro-9',
@@ -872,7 +872,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 1,
     choiceTags: ['algorithm-step-confusion', null, 'algorithm-step-confusion', 'algorithm-step-confusion'],
-    explanation: '二分探索は、並んだデータの「中央付近」と比較して、探したい値が小さければ前半を、大きければ後半だけを残し、範囲を半分ずつ狭めながら進む。100件なら最大でも約7回の比較で到達できる。\n\n選択肢1は逐次探索、選択肢3・4は並べ替えを伴う手順であり、二分探索には並べ替え済みのデータが必要である。',
+    explanation: '二分探索は、並んだデータの「中央付近」と比較して、探したい値が小さければ前半だけを、大きければ後半だけを残し、範囲を半分ずつ狭めながら進む。100件なら最大でも約7回の比較で到達できる。\n\n選択肢1は逐次探索、選択肢3・4は並べ替えを伴う手順であり、二分探索には並べ替え済みのデータが必要である。',
   },
   {
     id: 'q-pro-10',
@@ -923,7 +923,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'algorithm-step-confusion', 'algorithm-step-confusion', 'algorithm-step-confusion'],
-    explanation: 'データ数が増えたとき、比較回数の増え方の目安が計算量である。逐次探索は最悪 n 回なので O(n)、二分探索は範囲を半分ずつ狭めるので O(log n)、選択ソートは二重の繰り返しで O(n²) となる。\n\nO(n²) は n が少し増えるだけで大きく増える計算量であり、n を変えたときの増え方の違いに注目するとよい。',
+    explanation: 'データ数が増えたとき、比較回数の増え方の目安が計算量である。逐次探索は最悪 n 回なので O(n)、二分探索は範囲を半分ずつ狭めるので O(log n)、選択ソートは二重の繰り返しで O(n²) となる。\n\nO(n²) は、n がわずかに増えただけで計算量が大きく増える計算量であり、n を変えたときの増え方の違いに注目するとよい。',
   },
   {
     id: 'q-pro-13',
@@ -991,7 +991,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'simulation-trials', 'simulation-trials', 'simulation-trials'],
-    explanation: 'モデルは、現実の現象を簡単化したルールとして表す。乱数を使う場合を確率的モデルと呼び、1回の結果ではなく何百回もくり返したときの傾向（度数分布）を見る。\n\n実測値をそのまま答えにするのではなく、簡略化したモデルで「何が起きるか」を調べ、その結果を実際の状況と比べ、必要ならモデルを修正する。',
+    explanation: 'モデルは、現実の現象を簡単化したルールとして表す。乱数を使う場合を確率モデルと呼び、1回の結果ではなく何百回もくり返したときの傾向（度数分布）を見る。\n\n実測値をそのまま答えにするのではなく、簡略化したモデルで「何が起きるか」を調べ、その結果を実際の状況と比べ、必要ならモデルを修正する。',
   },
   {
     id: 'q-pro-17',
@@ -1042,7 +1042,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 1,
     choiceTags: ['loop-count', null, 'assignment-overwrite', 'loop-count'],
-    explanation: 'A[1]=4, A[2]=2, A[3]=7, A[4]=5, A[5]=1 に対し、3より大きいのは 4・7・5 なので、sum = 0 + 4 + 7 + 5 = 16 となる。\n\n選択肢1の3は「3より大きい要素の個数」、選択肢3の19は「配列の全要素の合計」であり、条件を無視して足したり個数を値と取り違えたりした誤り。選択肢4の22は桁を読み違えた計算ミス。',
+    explanation: 'A[1]=4, A[2]=2, A[3]=7, A[4]=5, A[5]=1 に対し、3より大きいのは 4・7・5 なので、sum = 0 + 4 + 7 + 5 = 16 となる。\n\n選択肢1の3は「3より大きい要素の個数」、選択肢3の19は「配列の全要素の合計」であり、条件を無視して足したり個数を値と取り違えたりした誤り。選択肢4の22は計算ミスによる値である。',
   },
   {
     id: 'q-pro-20',
@@ -1059,7 +1059,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'algorithm-step-confusion', 'algorithm-step-confusion', 'algorithm-step-confusion'],
-    explanation: '1回目のパスでは隣り合う要素を先頭から順に比較する。(5,3)→交換で [3,5,4,1,2]、(5,4)→交換で [3,4,5,1,2]、(5,1)→交換で [3,4,1,5,2]、(5,2)→交換で [3,4,1,2,5] となり、最大値の5が末尾に運ばれる。比較は4回、交換も4回。\n\n選択肢2はパスを繰り返して完全に整列させた結果、選択肢3は最後の交換をし忘れた途中経過、選択肢4は交換を一度もしなかった場合であり、いずれも1回目のパスの結果ではない。\n\n## データ活用（data）',
+    explanation: '1回目のパスでは隣り合う要素を先頭から順に比較する。(5,3)→交換で [3,5,4,1,2]、(5,4)→交換で [3,4,5,1,2]、(5,1)→交換で [3,4,1,5,2]、(5,2)→交換で [3,4,1,2,5] となり、最大値の5が末尾に運ばれる。比較は4回、交換も4回。\n\n選択肢2はパスを繰り返して完全に整列させた結果、選択肢3は3回目以降の交換をし忘れた途中経過、選択肢4は交換を一度もしなかった場合であり、いずれも1回目のパスの結果ではない。\n\n## データ活用（data）',
   },
   {
     id: 'q-dat-1',
@@ -1101,7 +1101,7 @@ export const questions: Question[] = questionsSchema.parse([
     difficulty: 1,
     topic: '統計・最頻値と値域',
     source: '代表値',
-    text: 'データ 3, 5, 5, 8, 5, 10 について、最頻値（度数最大の値）と値域として正しいものはどれか。',
+    text: 'データ 3, 5, 5, 8, 5, 10 について、最頻値（度数最大の値）と値域の組合せとして正しいものはどれか。',
     choices: [
       '最頻値 5、値域 7',
       '最頻値 3、値域 5',
@@ -1188,7 +1188,7 @@ export const questions: Question[] = questionsSchema.parse([
     source: '外れ値と欠損値の扱い',
     text: 'アンケートを集計したところ、明らかに打ち間違えたと思われる値10000と、未回答の空欄が1つずつあった。これらの扱いとして最も適切なものはどれか。',
     choices: [
-      '10000は記入ミスとして修正するか欠損値として扱い、欠損値は削除・代表値での補完などを決めたうえで、集計結果とその理由を記す',
+      '10000は記入ミスとして修正するか欠損値として扱う。欠損値は削除・代表値での補完などを決めたうえで、集計結果とその理由を記す',
       '10000も欠損値も、そのまま平均値に含めてよい',
       '10000も欠損値も、すべて削除してよい',
       '10000も欠損値も、すべて0に置き換えればよい',
@@ -1212,7 +1212,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'scale-level-confusion', 'scale-level-confusion', 'scale-level-confusion'],
-    explanation: '名義尺度は分類の違いだけを表し、順序尺度は大小の順序を表す。間隔尺度は差に意味があるが0は基準点にすぎず、比例尺度は0が「無」を意味し比も考えられる。\n\n性別は名義尺度、5段階の満足度は順序尺度、気温は0℃が氷点なので間隔尺度、身長は0cmが長さの無い状態なので比例尺度である。',
+    explanation: '名義尺度は分類の違いだけを表し、順序尺度は大小の順序を表す。間隔尺度は差に意味があるが0は基準点にすぎず、比例尺度は0が「無」を意味し比も考えられる。\n\n性別は名義尺度、5段階の満足度は順序尺度、気温は0℃が氷点なので間隔尺度、身長は0cmが長さのない状態なので比例尺度である。',
   },
   {
     id: 'q-dat-10',
@@ -1229,7 +1229,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'db-sql-role-confusion', 'db-sql-role-confusion', 'db-sql-role-confusion'],
-    explanation: '主キーは、表の中で同じ値を取らない（一意な）列で、行を識別するために使う。選択肢2は外部キーの説明である。\n\n主キーは行の識別に使う。表同士を関係づけるときは、相手表の主キーを参照する外部キーを使う。',
+    explanation: '主キーは、表の中で同じ値を取らない（一意な）列で、行を識別するために使う。選択肢2は外部キーの説明である。\n\n表同士を関係づけるときは、相手表の主キーを参照する外部キーを使う。',
   },
   {
     id: 'q-dat-11',
@@ -1348,7 +1348,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'visualization-reading', 'visualization-reading', 'visualization-reading'],
-    explanation: '移動平均は、隣り合う一定期間の平均を順に並べる処理で、短い周期の変動（ノイズ）をならし、季節変動のような長い周期の変化を見やすくする。\n\n元のデータの個数や合計は変わらないが、移動平均の系列は元のデータより短くなる（直近3か月の平均なら最初の2か月分が使えないため、2点少なくなる）。値そのものを並べるのではなく「直近3か月の平均」を並べる点に注意する。',
+    explanation: '移動平均は、隣り合う一定期間の平均を順に並べる処理で、短い周期の変動（ノイズ）をならし、季節変動のような長い周期の変化を見やすくする。\n\n元のデータの個数や合計は変わらない。系列の長さについては、先頭を除いて系列を作ると元より「期間−1」点短くなる方式と、実験のように先頭を少ない区間の平均で埋めて元データと同じ長さに保つ方式がある。値そのものを並べるのではなく「直近3か月の平均」を並べる点に注意する。',
   },
   {
     id: 'q-dat-18',
@@ -1365,7 +1365,7 @@ export const questions: Question[] = questionsSchema.parse([
     ],
     answerIndex: 0,
     choiceTags: [null, 'visualization-reading', 'visualization-reading', 'visualization-reading'],
-    explanation: '時系列データ（時間軸順に並んだデータ）は、折れ線グラフで表し、時間の経過による増減や傾向を読み取ることができる。隣接する期間の値を比べることで、変化の大きさを具体的に説明できる。\n\n時系列データは、時間順に複数の値が並んでいることで、変化や傾向を読み取れる点が特徴である。',
+    explanation: '時系列データ（時間軸順に並んだデータ）は、折れ線グラフで表し、時間の経過による増減や傾向を読み取ることができる。隣接する期間の値を比べることで、変化の大きさを具体的に説明できる。',
   },
   {
     id: 'q-dat-19',

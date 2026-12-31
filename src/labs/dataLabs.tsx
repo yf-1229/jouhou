@@ -451,7 +451,7 @@ type ScaleId = (typeof SCALE_OPTIONS)[number]['value']
 const SCALES: Record<ScaleId, { level: string; example: string; ops: string }> = {
   blood: { level: '名義尺度', example: 'A・B・O・AB', ops: '等しいかどうか' },
   satisfaction: { level: '順序尺度', example: '1〜5の5段階', ops: '大小の比較' },
-  temperature: { level: '間隔尺度', example: '10℃・20℃・30℃', ops: '差の比較（20℃は10℃より10高い）' },
+  temperature: { level: '間隔尺度', example: '10℃・20℃・30℃', ops: '差の比較（20℃は10℃より10℃高い）' },
   height: { level: '比例尺度', example: '150cm・160cm・170cm', ops: '比の比較（160cmは80cmの2倍）' },
 }
 

@@ -1,0 +1,26 @@
+.page {
+  padding-top: 4px;
+}
+
+.date {
+  margin: 0;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--color-secondary-label);
+}
+
+.body {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.list {
+  margin: 8px 0 0;
+  padding-left: 1.25em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}

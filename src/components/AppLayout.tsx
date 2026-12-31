@@ -87,6 +87,9 @@ export function AppLayout() {
           <p>
             <NavLink to="/articles">対策記事</NavLink>
           </p>
+          <p>
+            <NavLink to="/privacy">プライバシーポリシー</NavLink>
+          </p>
           <p>本サイトは非公式の学習サイトです。大学入試センターとは関係ありません。</p>
         </footer>
       </div>

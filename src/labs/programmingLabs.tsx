@@ -535,7 +535,7 @@ export function LinearSearchLab() {
     <FigureFrame
       badge="実験"
       title="逐次探索で、先頭から1個ずつ比べる"
-      status={`${target}を探すと、先頭から${comparisons}個めで見つかる（壊しても配列は並べ替えない）。`}
+      status={`${target}を探すと、先頭から${comparisons}個めで見つかる（探しても配列は並べ替えない）。`}
     >
       <Slider
         label="探す値の位置"
@@ -648,7 +648,7 @@ export function FivePartsLab() {
       status={
         complete
           ? '正解。制御装置と演算装置を合わせてCPUと呼ぶ。'
-          : `五大装置は5つ。今 ${picked.length}個 選んでいる（うち構成は ${correct.length}個）。`
+          : `五大装置は5つ。いま${picked.length}個選んでいます（うち正しいのは${correct.length}個）。`
       }
       statusKind={complete ? 'ok' : 'plain'}
     >

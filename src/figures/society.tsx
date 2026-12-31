@@ -69,7 +69,7 @@ export function SocFig1() {
               transition: 'transform var(--motion-step) var(--ease-emphasized)',
             }}
           />
-          <rect x={116} y={18} width={88} height={88} rx={8} fill="none" stroke={BORDER} strokeDasharray="4 3" />
+          <rect x={138} y={40} width={44} height={44} rx={6} fill="none" stroke={BORDER} strokeDasharray="4 3" />
           <text x={160} y={66} fontSize={14} textAnchor="middle" fill={ok ? '#fff' : NGINK} fontWeight={700}>
             送信
           </text>
@@ -102,7 +102,7 @@ export function SocFig1() {
 const SOC2_CASES = [
   { id: 'url', label: 'URLだけ書いて使用', ok: false, why: '出典の明示だけでは足りない。「公正な慣行」「主要部分を改変しない」など引用の条件も満たす必要がある。' },
   { id: 'quote', label: '引用の条件を満たす', ok: true, why: '出所明示・公正な慣行・正当な目的の範囲内を満たせば、許諾なしの「引用」が認められる場合がある。' },
-  { id: 'search', label: '検索で見つけた画像をそのまま使用', ok: false, why: '検索は利用の許可とは別。著作権者的許諾のない利用は原則、侵害になる。' },
+  { id: 'search', label: '検索で見つけた画像をそのまま使用', ok: false, why: '検索は利用の許可とは別。著作権者の許諾のない利用は原則、侵害になる。' },
   { id: 'mod', label: '改変して投稿', ok: false, why: '主要な表現を変えることは引用の条件に反し、同一性保持権の侵害に当たり得る。' },
 ] as const
 
@@ -139,7 +139,7 @@ export function SocFig2() {
   )
 }
 
-/* ---------- q-soc-3: 引用の3条件 ---------- */
+/* ---------- q-soc-3: 引用の要件チェック（設問の正解の観点） ---------- */
 
 const COND3 = ['出所を明示した', '公正な慣行に合致している', '主要な部分を改変していない'] as const
 
@@ -150,7 +150,7 @@ export function SocFig3() {
   return (
     <FigShell
       title="図解: 条件を満たしているか順にチェック"
-      status={all ? '3条件すべてが当てはまる → 引用として認められ得る。' : `まだ満たしていない条件が${3 - n}つある → 引用としては成立しない。`}
+      status={all ? 'チェック項目がすべて当てはまる → 引用として認められ得る。' : `まだ満たしていない項目が${3 - n}つある → 引用としては成立しない。`}
       statusKind={all ? 'ok' : 'ng'}
     >
       <Col>
@@ -177,7 +177,7 @@ export function SocFig3() {
         </span>
         <span className={styles.barValue}>{all ? 'OK' : 'NG'}</span>
       </div>
-      <Note>引用した割合の多寡（「半分以下ならよい」）、順番の入れ替え、著作者名の省略は、どの条件にも含まれない。</Note>
+      <Note>引用した割合の多寡（「半分以下ならよい」）、順番の入れ替え、著作者名の省略は、どの項目にも含まれない。なお、解説でいう「引用の3条件」（主従関係・明瞭区別性・出所の明示）は別観点で、設問の正解は出所の明示＋公正な慣行＋正当な範囲である。</Note>
     </FigShell>
   )
 }
@@ -189,7 +189,7 @@ const IP_ROWS = [
     { k: '発生', lines: ['出願・審査を経て成立'] },
     { k: '公開', lines: ['内容を公開する（独占と交換）'] },
     { k: '独占', lines: ['一定期間だけ独占できる'] },
-    { k: '他社', lines: ['許諾を受ければ製作できる', '→ 普及が進む'] },
+    { k: '他社', lines: ['許諾を受ければ製造できる', '→ 普及が進む'] },
   ],
   [
     { k: '発生', lines: ['創作した時点で自動的に発生'] },
@@ -285,13 +285,13 @@ export function SocFig5() {
           <text x={40} y={112} fontSize={11} textAnchor="middle" fill={MUTED}>
             創作時点
           </text>
-          <line x1={40} y1={92} x2={268} y2={92} stroke={ACCENT} strokeWidth={3} />
-          <text x={154} y={80} fontSize={11} textAnchor="middle" fill={OKINK} fontWeight={700}>
-            自動的に保護が続く
+          <line x1={40} y1={92} x2={239.5} y2={92} stroke={ACCENT} strokeWidth={3} />
+          <text x={140} y={80} fontSize={11} textAnchor="middle" fill={OKINK} fontWeight={700}>
+            自動的に保護が続く（死後70年まで）
           </text>
-          <circle cx={272} cy={92} r={6} fill={MUTED} />
-          <text x={272} y={112} fontSize={11} textAnchor="middle" fill={MUTED}>
-            保護期間の終了
+          <circle cx={239.5} cy={92} r={6} fill={MUTED} />
+          <text x={239.5} y={112} fontSize={11} textAnchor="middle" fill={MUTED}>
+            保護期間の終了（70年）
           </text>
           <line x1={40 + (228 * year) / 80} y1={84} x2={40 + (228 * year) / 80} y2={100} stroke={year < 70 ? 'var(--color-success)' : 'var(--color-warning)'} strokeWidth={2} />
         </svg>
@@ -343,7 +343,7 @@ export function SocFig6() {
           </text>
         </svg>
       </View>
-      <Note>著作権は「創作した表現」にただわれる権利。人の名前や写真そのものは、通常は誰かの著作物ではない。</Note>
+      <Note>著作権は「創作した表現」に宿る権利。人の名前や写真そのものは、通常は誰かの著作物ではない。</Note>
     </FigShell>
   )
 }
@@ -677,7 +677,7 @@ export function SocFig13() {
           <path d="M 16 60 Q 52 4 88 60 T 160 60 T 232 60 T 304 60" stroke={MUTED} strokeWidth={1.5} fill="none" />
           <line x1={16} y1={60} x2={304} y2={60} stroke={BORDER} />
           {xs.map((x, i) => (
-            <circle key={i} cx={x} cy={60 - 30 * Math.sin(i * 2.5)} r={3.5} fill={ok ? 'var(--color-success)' : 'var(--color-error)'} />
+            <circle key={i} cx={x} cy={60 - 28 * Math.sin((2 * Math.PI * (x - 16)) / 144)} r={3.5} fill={ok ? 'var(--color-success)' : 'var(--color-error)'} />
           ))}
           <text x={160} y={110} fontSize={11} textAnchor="middle" fill={ok ? OKINK : NGINK} fontWeight={700}>
             {ok ? 'サンプル点が元の波を忠実に拾えている' : 'サンプル点が疎で、別の低い波と見分けがつかない'}
@@ -704,8 +704,24 @@ export function SocFig13() {
 export function SocFig14() {
   const [bits, setBits] = useState(2)
   const levels = 2 ** bits
-  const step = 82 / Math.max(1, levels - 1)
+  // 元波 y = 112 − 44·sin(2π(x−16)/168)（振幅44、範囲68〜156）に合わせて正規化する
+  const CY = 112
+  const AMP = 44
+  const step = (2 * AMP) / Math.max(1, levels - 1)
   const stair = Array.from({ length: levels }, (_, i) => i)
+  const waveY = (x: number) => CY - AMP * Math.sin((2 * Math.PI * (x - 16)) / 168)
+  const N = 48
+  const qPts = Array.from({ length: N + 1 }, (_, i) => {
+    const x = 16 + (i * 288) / N
+    // raw を波の振幅で正規化（−0.5〜0.5）。段 k は 0..levels−1 にクランプする
+    const raw = (CY - waveY(x)) / (2 * AMP)
+    const k = Math.min(levels - 1, Math.max(0, Math.round((raw + 0.5) * Math.max(1, levels - 1))))
+    return { x, y: CY + AMP - k * step }
+  })
+  const qPath = qPts.reduce(
+    (acc, p, i) => (i === 0 ? `M ${p.x.toFixed(2)} ${p.y.toFixed(2)}` : `${acc} L ${p.x.toFixed(2)} ${qPts[i - 1]!.y.toFixed(2)} L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`),
+    '',
+  )
   return (
     <FigShell
       title="図解: 量子化ビット数を増やす"
@@ -713,20 +729,13 @@ export function SocFig14() {
     >
       <Slider label="量子化ビット数 [bit]" value={bits} min={1} max={5} step={1} onChange={setBits} fmt={(v) => `${v} bit（${2 ** v}段階）`} />
       <View label={`量子化ビット数${bits}ビットで音量の段階を表す様子`}>
-        <svg viewBox="0 0 320 136" className={styles.svg}>
+        <svg viewBox="0 0 320 168" className={styles.svg}>
           <path d="M 16 112 Q 60 24 100 112 T 184 112 T 268 112 L 304 112" stroke={MUTED} strokeWidth={1.5} fill="none" strokeDasharray="4 3" />
           {stair.map((i) => (
-            <line key={i} x1={16} y1={112 - i * step} x2={304} y2={112 - i * step} stroke={BORDER} strokeDasharray="2 4" opacity={0.4} />
+            <line key={i} x1={16} y1={CY + AMP - i * step} x2={304} y2={CY + AMP - i * step} stroke={BORDER} strokeDasharray="2 4" opacity={0.4} />
           ))}
-          <path
-            d={`M 16 112 ${stair
-              .map((i) => `L ${16 + (i * 288) / Math.max(1, levels - 1)} ${112 - i * step}`)
-              .join(' ')}`}
-            stroke={ACCENT}
-            strokeWidth={2}
-            fill="none"
-          />
-          <text x={160} y={130} fontSize={11} textAnchor="middle" fill={MUTED}>
+          <path d={qPath} stroke={ACCENT} strokeWidth={2} fill="none" />
+          <text x={160} y={164} fontSize={11} textAnchor="middle" fill={MUTED}>
             {levels}段階の音量を表せる（1標本あたり {bits} ビット）
           </text>
         </svg>
