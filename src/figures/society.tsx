@@ -69,7 +69,7 @@ export function SocFig1() {
               transition: 'transform var(--motion-step) var(--ease-emphasized)',
             }}
           />
-          <rect x={116} y={18} width={88} height={88} rx={8} fill="none" stroke={BORDER} strokeDasharray="4 3" />
+          <rect x={138} y={40} width={44} height={44} rx={6} fill="none" stroke={BORDER} strokeDasharray="4 3" />
           <text x={160} y={66} fontSize={14} textAnchor="middle" fill={ok ? '#fff' : NGINK} fontWeight={700}>
             送信
           </text>
@@ -139,7 +139,7 @@ export function SocFig2() {
   )
 }
 
-/* ---------- q-soc-3: 引用の3条件 ---------- */
+/* ---------- q-soc-3: 引用の要件チェック（設問の正解の観点） ---------- */
 
 const COND3 = ['出所を明示した', '公正な慣行に合致している', '主要な部分を改変していない'] as const
 
@@ -150,7 +150,7 @@ export function SocFig3() {
   return (
     <FigShell
       title="図解: 条件を満たしているか順にチェック"
-      status={all ? '3条件すべてが当てはまる → 引用として認められ得る。' : `まだ満たしていない条件が${3 - n}つある → 引用としては成立しない。`}
+      status={all ? 'チェック項目がすべて当てはまる → 引用として認められ得る。' : `まだ満たしていない項目が${3 - n}つある → 引用としては成立しない。`}
       statusKind={all ? 'ok' : 'ng'}
     >
       <Col>
@@ -177,7 +177,7 @@ export function SocFig3() {
         </span>
         <span className={styles.barValue}>{all ? 'OK' : 'NG'}</span>
       </div>
-      <Note>引用した割合の多寡（「半分以下ならよい」）、順番の入れ替え、著作者名の省略は、どの条件にも含まれない。</Note>
+      <Note>引用した割合の多寡（「半分以下ならよい」）、順番の入れ替え、著作者名の省略は、どの項目にも含まれない。なお、解説でいう「引用の3条件」（主従関係・明瞭区別性・出所の明示）は別観点で、設問の正解は出所の明示＋公正な慣行＋正当な範囲である。</Note>
     </FigShell>
   )
 }
@@ -285,13 +285,13 @@ export function SocFig5() {
           <text x={40} y={112} fontSize={11} textAnchor="middle" fill={MUTED}>
             創作時点
           </text>
-          <line x1={40} y1={92} x2={268} y2={92} stroke={ACCENT} strokeWidth={3} />
-          <text x={154} y={80} fontSize={11} textAnchor="middle" fill={OKINK} fontWeight={700}>
-            自動的に保護が続く
+          <line x1={40} y1={92} x2={239.5} y2={92} stroke={ACCENT} strokeWidth={3} />
+          <text x={140} y={80} fontSize={11} textAnchor="middle" fill={OKINK} fontWeight={700}>
+            自動的に保護が続く（死後70年まで）
           </text>
-          <circle cx={272} cy={92} r={6} fill={MUTED} />
-          <text x={272} y={112} fontSize={11} textAnchor="middle" fill={MUTED}>
-            保護期間の終了
+          <circle cx={239.5} cy={92} r={6} fill={MUTED} />
+          <text x={239.5} y={112} fontSize={11} textAnchor="middle" fill={MUTED}>
+            保護期間の終了（70年）
           </text>
           <line x1={40 + (228 * year) / 80} y1={84} x2={40 + (228 * year) / 80} y2={100} stroke={year < 70 ? 'var(--color-success)' : 'var(--color-warning)'} strokeWidth={2} />
         </svg>
@@ -677,7 +677,7 @@ export function SocFig13() {
           <path d="M 16 60 Q 52 4 88 60 T 160 60 T 232 60 T 304 60" stroke={MUTED} strokeWidth={1.5} fill="none" />
           <line x1={16} y1={60} x2={304} y2={60} stroke={BORDER} />
           {xs.map((x, i) => (
-            <circle key={i} cx={x} cy={60 - 30 * Math.sin(i * 2.5)} r={3.5} fill={ok ? 'var(--color-success)' : 'var(--color-error)'} />
+            <circle key={i} cx={x} cy={60 - 28 * Math.sin((2 * Math.PI * (x - 16)) / 144)} r={3.5} fill={ok ? 'var(--color-success)' : 'var(--color-error)'} />
           ))}
           <text x={160} y={110} fontSize={11} textAnchor="middle" fill={ok ? OKINK : NGINK} fontWeight={700}>
             {ok ? 'サンプル点が元の波を忠実に拾えている' : 'サンプル点が疎で、別の低い波と見分けがつかない'}
@@ -706,6 +706,19 @@ export function SocFig14() {
   const levels = 2 ** bits
   const step = 82 / Math.max(1, levels - 1)
   const stair = Array.from({ length: levels }, (_, i) => i)
+  // 元波 y = 112 − 44·sin(2π(x−16)/168) を quantized = round(raw·(levels−1))/(levels−1) で階段化
+  const waveY = (x: number) => 112 - 44 * Math.sin((2 * Math.PI * (x - 16)) / 168)
+  const N = 48
+  const qPts = Array.from({ length: N + 1 }, (_, i) => {
+    const x = 16 + (i * 288) / N
+    const raw = (112 - waveY(x)) / 82
+    const q = Math.round(raw * Math.max(1, levels - 1)) / Math.max(1, levels - 1)
+    return { x, y: 112 - q * 82 }
+  })
+  const qPath = qPts.reduce(
+    (acc, p, i) => (i === 0 ? `M ${p.x.toFixed(2)} ${p.y.toFixed(2)}` : `${acc} L ${p.x.toFixed(2)} ${qPts[i - 1]!.y.toFixed(2)} L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`),
+    '',
+  )
   return (
     <FigShell
       title="図解: 量子化ビット数を増やす"
@@ -718,14 +731,7 @@ export function SocFig14() {
           {stair.map((i) => (
             <line key={i} x1={16} y1={112 - i * step} x2={304} y2={112 - i * step} stroke={BORDER} strokeDasharray="2 4" opacity={0.4} />
           ))}
-          <path
-            d={`M 16 112 ${stair
-              .map((i) => `L ${16 + (i * 288) / Math.max(1, levels - 1)} ${112 - i * step}`)
-              .join(' ')}`}
-            stroke={ACCENT}
-            strokeWidth={2}
-            fill="none"
-          />
+          <path d={qPath} stroke={ACCENT} strokeWidth={2} fill="none" />
           <text x={160} y={130} fontSize={11} textAnchor="middle" fill={MUTED}>
             {levels}段階の音量を表せる（1標本あたり {bits} ビット）
           </text>

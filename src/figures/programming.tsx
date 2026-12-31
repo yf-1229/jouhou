@@ -979,22 +979,26 @@ function makeRng(seed: number): () => number {
   }
 }
 
-type SimRes = { waits: number[]; maxWait: number; meanWait: number }
+type SimRes = { waits: number[]; maxWait: number; meanWait: number; maxInLine: number }
 
-/** 8人の来館者が訪れ、先頭の来館者の対応時間を serviceMin として待ち時間を記録していく */
+/** 8人の来館者が訪れ、先頭の来館者の対応時間を serviceMin として待ち時間と並ぶ人数を記録していく */
 function simulateLine(seed: number, serviceMin: number): SimRes {
   const rng = makeRng(seed + 7)
   let arrive = 0
-  let finish = -1
+  const finish: number[] = []
   const waits: number[] = []
+  let maxInLine = 0
   for (let i = 0; i < 8; i++) {
     if (i > 0) arrive += 2 + Math.floor(rng() * 5) /* 来館者の間隔は2〜6分（乱数） */
-    const start = Math.max(arrive, finish)
+    const start = Math.max(arrive, finish[i - 1] ?? -1)
     waits.push(start - arrive)
-    finish = start + serviceMin
+    let inLine = 1
+    for (let j = 0; j < i; j++) if (finish[j]! > arrive) inLine += 1
+    maxInLine = Math.max(maxInLine, inLine)
+    finish.push(start + serviceMin)
   }
   const maxWait = Math.max(...waits)
-  return { waits, maxWait, meanWait: waits.reduce((a, b) => a + b, 0) / waits.length }
+  return { waits, maxWait, meanWait: waits.reduce((a, b) => a + b, 0) / waits.length, maxInLine }
 }
 
 /* ---------- q-pro-16: 乱数を多数回使う理由 ---------- */
@@ -1006,7 +1010,7 @@ export function ProFig16() {
     const m = new Map<number, number>()
     for (const s of seeds) {
       const r = simulateLine(s, 4)
-      m.set(r.maxWait, (m.get(r.maxWait) ?? 0) + 1)
+      m.set(r.maxInLine, (m.get(r.maxInLine) ?? 0) + 1)
     }
     return m
   }, [seeds])
@@ -1016,7 +1020,7 @@ export function ProFig16() {
       title="図解: たった1回 vs たくさんの回数"
       status={
         latest
-          ? `最新の1回: 最長待ち ${latest.maxWait}分・平均 ${latest.meanWait.toFixed(1)}分。${seeds.length >= 100 ? '100回以上試したので傾向が見えてきた。' : '回数を重ねると結果の分布が安定してくる。'}`
+          ? `最新の1回: 最大で ${latest.maxInLine}人が並んだ（待ち時間の最長は ${latest.maxWait}分）。${seeds.length >= 100 ? '100回以上試したので傾向が見えてきた。' : '回数を重ねると結果の分布が安定してくる。'}`
           : '「1回試す」を押すと、乱数による来館パターンを1つ再現する。'
       }
     >
@@ -1032,7 +1036,7 @@ export function ProFig16() {
         </Btn>
         <span className={styles.note}>試した回数: {seeds.length}</span>
       </div>
-      <View label="乱数で出た「最長待ち」の分布">
+      <View label="乱数で出た「最大待ち人数」の分布">
         <svg viewBox="0 0 320 128" className={styles.svg}>
           <line x1={16} y1={96} x2={304} y2={96} stroke={BORDER} />
           {seeds.length > 0
@@ -1045,7 +1049,7 @@ export function ProFig16() {
                       {c === 0 ? '' : `${c}回`}
                     </text>
                     <text x={36 + v * 34} y={112} fontSize={11} textAnchor="middle" fill={MUTED}>
-                      {v}分
+                      {v}人
                     </text>
                   </g>
                 )
@@ -1074,13 +1078,11 @@ export function ProFig17() {
     }),
     [],
   )
-  const avg = (rows: SimRes[]) => rows.reduce((a, r) => a + r.meanWait, 0) / rows.length
-  const avgMax = (rows: SimRes[]) => rows.reduce((a, r) => a + r.maxWait, 0) / rows.length
+  const avgMaxLine = (rows: SimRes[]) => rows.reduce((a, r) => a + r.maxInLine, 0) / rows.length
   const histOf = (rows: SimRes[]) => {
     const m = new Map<number, number>()
     for (const r of rows) {
-      const key = Math.round(r.meanWait)
-      m.set(key, (m.get(key) ?? 0) + 1)
+      m.set(r.maxInLine, (m.get(r.maxInLine) ?? 0) + 1)
     }
     return m
   }
@@ -1090,9 +1092,9 @@ export function ProFig17() {
   return (
     <FigShell
       title="図解: 対応時間を4分から3分に短くしてみる"
-      status={`対応4分: 平均待ち ≈ ${avg(res.s4).toFixed(1)}分・最長待ちの平均 ≈ ${avgMax(res.s4).toFixed(1)}分 → 対応3分: 平均待ち ≈ ${avg(res.s3).toFixed(1)}分・最長待ちの平均 ≈ ${avgMax(res.s3).toFixed(1)}分。分布が左（待ち時間が短い）に寄る。`}
+      status={`対応4分: 最大待ち人数の平均 ≈ ${avgMaxLine(res.s4).toFixed(1)}人 → 対応3分: ≈ ${avgMaxLine(res.s3).toFixed(1)}人。最大待ち人数の分布が左（人数が少ない側）に寄る。`}
     >
-      <View label="100回のシミュレーションで、平均待ち時間の分布を比べる">
+      <View label="100回のシミュレーションで、最大待ち人数の分布を比べる">
         <svg viewBox="0 0 320 110" className={styles.svg}>
           <rect x={226} y={4} width={8} height={8} rx={2} fill={TINT} stroke={ACCENT} />
           <text x={238} y={14} fontSize={11} fill={MUTED}>
@@ -1108,7 +1110,7 @@ export function ProFig17() {
               <rect x={14 + x * 42} y={88 - ((h4.get(x) ?? 0) / maxC) * 66} width={15} height={((h4.get(x) ?? 0) / maxC) * 66} rx={2} fill={TINT} stroke={ACCENT} />
               <rect x={32 + x * 42} y={88 - ((h3.get(x) ?? 0) / maxC) * 66} width={15} height={((h3.get(x) ?? 0) / maxC) * 66} rx={2} fill="var(--color-success-tint)" stroke="var(--color-success)" />
               <text x={30 + x * 42} y={100} fontSize={11} textAnchor="middle" fill={MUTED}>
-                {x}分
+                {x}人
               </text>
             </g>
           ))}

@@ -518,15 +518,18 @@ export function SamplingRateLab() {
     >
       <Slider label="標本化周波数 [kHz]" value={rate} min={2} max={44} onChange={setRate} fmt={(v) => `${v}kHz`} />
       <Canvas label="元の波と、標本化した点" interactive>
-        <svg viewBox="0 0 320 112" className={fig.svg} role="img" aria-label={`${rate}kHzで標本化。1kHzの波には${enough ? '足りる' : '足りない'}`}>
+        <svg viewBox="0 0 320 122" className={fig.svg} role="img" aria-label={`${rate}kHzで標本化。1kHzの波には${enough ? '足りる' : '足りない'}`}>
           <line x1={16} y1={56} x2={304} y2={56} stroke="var(--color-border)" strokeWidth={1} />
           <polyline points={wave.join(' ')} fill="none" stroke="var(--color-secondary-label)" strokeWidth={2} />
           <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="var(--color-accent)" strokeWidth={1} opacity={0.55} />
           {points.map((p, i) => (
             <circle key={i} cx={p.x} cy={p.y} r={2.5} fill="var(--color-accent)" />
           ))}
-          <text x={160} y={106} fontSize={11} textAnchor="middle" fill="var(--color-secondary-label)">
-            灰色の線 = 元の波（1kHz） ／ 青い点 = 標本点（細い線で結んだ波）
+          <text x={160} y={104} fontSize={11} textAnchor="middle" fill="var(--color-secondary-label)">
+            灰色の線 = 元の波（1kHz）
+          </text>
+          <text x={160} y={117} fontSize={11} textAnchor="middle" fill="var(--color-secondary-label)">
+            青い点 = 標本点（細い線で結んだ波）
           </text>
         </svg>
       </Canvas>

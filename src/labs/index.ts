@@ -34,7 +34,7 @@ export const LABS: Lab[] = [
     title: '著作権の保護期間をたどる',
     summary: '作者の死後の年数を動かして、保護が続く範囲を見る',
     takeaway: '日本では原則、作者の死後70年まで著作権が保護される。期間が終わると、作品は広く利用できる。',
-    questionId: 'q-soc-5',
+    questionId: 'q-soc-19',
   },
   {
     id: 'sampling-size',
@@ -251,7 +251,7 @@ export const LABS: Lab[] = [
     title: 'パスワードの破られにくさを測る',
     summary: '長さと使う文字の種類から、組み合わせ数を比べる',
     takeaway: '長さを1文字増やすと、組み合わせは文字の種類の数だけ増える。長さと種類の両方が効く。',
-    questionId: 'q-net-14',
+    questionId: 'q-net-15',
   },
   {
     id: 'protocol-stack',
@@ -317,7 +317,7 @@ export const LABS: Lab[] = [
     title: '多要素認証の強さを比べる',
     summary: '認証の要素を組み合わせて、突破される確率を見る',
     takeaway: '知識・所持・生体のうち複数の要素を組み合わせると、1つ破られても突破されにくい。',
-    questionId: 'q-net-16',
+    questionId: 'q-net-14',
   },
   {
     id: 'nat',
@@ -347,7 +347,7 @@ export const LABS: Lab[] = [
     summary: '手口の説明を選んで、フィッシングやDoSなどの名前と結びつける',
     takeaway:
       'フィッシングは偽サイトで情報を盗み、DoS攻撃は大量のリクエストで停止させ、中間者攻撃は途中で盗聴・改ざんし、総当たり攻撃はパスワードを1つずつ試す。',
-    questionId: 'q-net-15',
+    questionId: 'q-net-16',
   },
   {
     id: 'wifi-choice',
@@ -548,7 +548,7 @@ export const LABS: Lab[] = [
     title: 'ヒストグラムの階級幅を変える',
     summary: '階級の幅を変えて、分布の形の見え方を比べる',
     takeaway: '同じデータでも、階級の幅を変えると山の見え方が変わる。幅を決めてから分布を読む。',
-    questionId: 'q-dat-2',
+    questionId: 'q-dat-19',
   },
   {
     id: 'correlation',

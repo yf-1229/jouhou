@@ -660,7 +660,7 @@ export function DatFig8() {
   const [mode, setMode] = useState<'asis' | 'fixed'>('asis')
   const asisValues = D8_ROWS.map((r) => r.v ?? 0)
   const meanAsis = asisValues.reduce((s, v) => s + v, 0) / asisValues.length
-  const fixedValues = D8_ROWS.filter((r) => r.tag !== 'G').map((r) => r.v as number)
+  const fixedValues = D8_ROWS.filter((r) => r.tag !== 'G' && r.v != null).map((r) => r.v as number)
   const meanFixed = fixedValues.reduce((s, v) => s + v, 0) / fixedValues.length
   const mean = mode === 'asis' ? meanAsis : meanFixed
   return (
