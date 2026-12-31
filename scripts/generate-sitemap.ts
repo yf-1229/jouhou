@@ -5,7 +5,7 @@
  * 対象URLはコンテンツ定義（src/content, src/labs）から組み立てる。
  *   /, /fields, /fields/:fieldId, /labs, /labs/:labId（全件）,
  *   /quiz, /quiz/:id（全件）, /terms, /terms/:termId（全件）,
- *   /articles, /articles/:slug（全件）
+ *   /articles, /articles/:slug（全件）, /privacy
  * /admin・/dev/*・/records・/settings は含めない。
  *
  * 手書きの陳腐化を防ぐため、生成結果をコミットし、tests/seo.test.ts で
@@ -41,6 +41,7 @@ const paths: string[] = [
   ...terms.map((t) => `/terms/${t.id}`),
   '/articles',
   ...articles.map((a) => `/articles/${a.slug}`),
+  '/privacy',
 ]
 
 const xml =

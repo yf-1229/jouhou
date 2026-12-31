@@ -14,6 +14,7 @@ import ArticlesPage from './pages/ArticlesPage'
 import ArticleDetailPage from './pages/ArticleDetailPage'
 import RecordsPage from './pages/RecordsPage'
 import SettingsPage from './pages/SettingsPage'
+import PrivacyPage from './pages/PrivacyPage'
 import AdminPage from './pages/AdminPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/articles/:slug" element={<ArticleDetailPage />} />
           <Route path="/records" element={<RecordsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           {import.meta.env.DEV && <Route path="/dev/figures" element={<DevFiguresPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

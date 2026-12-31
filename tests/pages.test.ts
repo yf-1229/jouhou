@@ -43,7 +43,7 @@ describe('404ページ（Issue #6）', () => {
   })
 
   it('存在するパスは従来どおり描画される（404にならない）', () => {
-    for (const path of ['/', '/quiz', '/terms', '/fields', '/labs', '/records', '/settings']) {
+    for (const path of ['/', '/quiz', '/terms', '/fields', '/labs', '/records', '/settings', '/privacy']) {
       const html = renderAt(path)
       expect(html, path).not.toContain('お探しのページは見つかりませんでした')
     }

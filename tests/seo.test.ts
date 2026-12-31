@@ -27,6 +27,7 @@ const expectedPaths = [
   ...terms.map((t) => `/terms/${t.id}`),
   '/articles',
   ...articles.map((a) => `/articles/${a.slug}`),
+  '/privacy',
 ]
 
 describe('robots.txt', () => {
