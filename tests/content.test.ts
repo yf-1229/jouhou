@@ -47,9 +47,9 @@ describe('content validation', () => {
     }
   })
 
-  it('図解: 72問それぞれに1つずつ存在し、問題IDと1対1で対応する', () => {
-    expect(QUESTION_FIGURE_IDS.length).toBe(72)
-    expect(new Set(QUESTION_FIGURE_IDS).size).toBe(72)
+  it('図解: 82問それぞれに1つずつ存在し、問題IDと1対1で対応する', () => {
+    expect(QUESTION_FIGURE_IDS.length).toBe(82)
+    expect(new Set(QUESTION_FIGURE_IDS).size).toBe(82)
     const figIds = new Set<string>(QUESTION_FIGURE_IDS)
     const qIds = new Set(questions.map((q) => q.id))
     for (const id of figIds) {
@@ -60,11 +60,12 @@ describe('content validation', () => {
     }
   })
 
-  it('図解: 4分野それぞれに18問分ある', () => {
+  it('図解: 4分野それぞれに問題と同数の図解がある（society 21 / network 21 / programming 20 / data 20）', () => {
     const figIds = new Set<string>(QUESTION_FIGURE_IDS)
+    const expected: Record<string, number> = { society: 21, network: 21, programming: 20, data: 20 }
     for (const f of FIELD_IDS) {
       const qs = questions.filter((q) => q.fieldId === f)
-      expect(qs.length, f).toBe(18)
+      expect(qs.length, f).toBe(expected[f])
       for (const q of qs) expect(figIds.has(q.id), `${q.id} の図解`).toBe(true)
     }
   })

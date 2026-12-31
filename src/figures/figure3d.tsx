@@ -98,17 +98,56 @@ const Figure3D: FC<{
             renderer.dispose()
           }
         } else {
-          const start = performance.now()
+          let frame = 0
+          let running = false
+          let onScreen = true
+          let hidden = document.hidden
+          let base = performance.now()
+          let pausedAt = base
           const loop = (now: number) => {
-            const t = (now - start) / 1000
+            const t = (now - base) / 1000
             handle.update(t)
             syncReadout()
             renderer.render(threeScene, camera)
             frame = requestAnimationFrame(loop)
           }
-          let frame = requestAnimationFrame(loop)
+          const stop = () => {
+            if (running) {
+              running = false
+              cancelAnimationFrame(frame)
+              pausedAt = performance.now()
+            }
+          }
+          const startLoop = () => {
+            // 「画面内 かつ タブ表示中」のときだけ再開する
+            if (!running && !disposed && onScreen && !hidden) {
+              running = true
+              // 停止していた時間を差し引き、再開時に t が飛ばないようにする
+              base += performance.now() - pausedAt
+              frame = requestAnimationFrame(loop)
+            }
+          }
+          // 画面外・非表示タブでは描画を止める（表示中の見た目・挙動は不変）
+          const visibility = new IntersectionObserver(
+            (entries) => {
+              onScreen = entries.some((e) => e.isIntersecting)
+              if (onScreen) startLoop()
+              else stop()
+            },
+            { rootMargin: '100px' },
+          )
+          visibility.observe(stage)
+          const onVisibility = () => {
+            hidden = document.hidden
+            if (hidden) stop()
+            else startLoop()
+          }
+          document.addEventListener('visibilitychange', onVisibility)
+          startLoop()
           cleanup = () => {
-            cancelAnimationFrame(frame)
+            stop()
+            visibility.disconnect()
+            document.removeEventListener('visibilitychange', onVisibility)
             observer.disconnect()
             handle.dispose()
             renderer.dispose()

@@ -15,7 +15,7 @@ import { THREE_FIGURES } from './figure3d'
 import { Segmented } from '@/components/Segmented'
 import styles from './figures.module.css'
 
-/** 図解が存在する問題のID一覧（全72問） */
+/** 図解が存在する問題のID一覧（全82問） */
 export const QUESTION_FIGURE_IDS = [
   ...Object.keys(SOC_FIGURES),
   ...Object.keys(NET_FIGURES),

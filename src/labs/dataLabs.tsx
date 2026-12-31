@@ -259,7 +259,7 @@ export function MovingAverageLab() {
           { k: '移動平均の最終月', v: smoothed[smoothed.length - 1].toFixed(1), strong: true },
         ]}
       />
-      <Note>期間を長くするほど滑らかになるが、変化への反応は遅れる。最初の数か月は平均するデータが少ない。</Note>
+      <Note>期間を長くするほど滑らかになるが、変化への反応は遅れる。先頭の期間はデータがそろわないため、ここでは少ない区間の平均で埋めている（そこを除いて系列を作ると、元より「期間−1」点短くなる）。</Note>
     </FigureFrame>
   )
 }

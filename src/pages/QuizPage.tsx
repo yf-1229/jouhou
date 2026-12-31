@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { TopAppBar } from '@/components/TopAppBar'
 import { Segmented } from '@/components/Segmented'
+import { InlineCode } from '@/components/CodeText'
 import { StarIcon } from '@/components/Icons'
 import { FIELDS } from '@/lib/fields'
 import { useStore } from '@/lib/store'
@@ -148,7 +149,9 @@ export default function QuizPage() {
                       </span>
                     )}
                   </span>
-                  <span className={ui.rowTitle}>{q.text.split('\n')[0]}</span>
+                  <span className={ui.rowTitle}>
+                    <InlineCode text={q.text.split('\n')[0]} />
+                  </span>
                   {q.topic && <span className={s.rowTopic}>{q.topic}</span>}
                 </Link>
                 <button

@@ -148,3 +148,65 @@ export function tooMany(retryAfter: number): Response {
   res.headers.set('retry-after', String(retryAfter))
   return res
 }
+
+/**
+ * JSON body をバイト長上限つきで読む（POST/PATCH 共通）。
+ * - Content-Length が上限を超える場合は body を読まず 413
+ * - Content-Length が無い・実際の長さと異なる場合も、最大 maxBytes までしか読まず、超過したら 413
+ * - 読めた場合は JSON パースし、失敗時は従来どおり 400
+ */
+export async function readJsonBody(
+  request: Request,
+  maxBytes: number,
+): Promise<{ ok: true; body: unknown } | { ok: false; res: Response }> {
+  const contentLength = Number(request.headers.get('content-length') ?? '0')
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    return { ok: false, res: json({ error: 'リクエストが大きすぎます。' }, 413) }
+  }
+  let text: string | null
+  try {
+    text = await readTextCapped(request, maxBytes)
+  } catch {
+    return { ok: false, res: json({ error: 'リクエストの形式が正しくありません。' }, 400) }
+  }
+  if (text === null) {
+    return { ok: false, res: json({ error: 'リクエストが大きすぎます。' }, 413) }
+  }
+  try {
+    return { ok: true, body: JSON.parse(text) }
+  } catch {
+    return { ok: false, res: json({ error: 'リクエストの形式が正しくありません。' }, 400) }
+  }
+}
+
+/** body を最大 maxBytes まで読んで text で返す。超過したら null。読込エラーは例外で通知する */
+async function readTextCapped(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return ''
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (value && value.byteLength > 0) {
+        total += value.byteLength
+        if (total > maxBytes) {
+          await reader.cancel().catch(() => undefined)
+          return null
+        }
+        chunks.push(value)
+      }
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  // 分割されたマルチバイト文字も壊れないよう、バイト列を結合してから decode する
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    merged.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return new TextDecoder().decode(merged)
+}

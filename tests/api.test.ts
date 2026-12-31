@@ -18,6 +18,7 @@ import {
   type Env,
 } from '../functions/api/_lib'
 import { MAX_REPORT_BODY_BYTES, onRequestPost, QUESTION_ID_PATTERN } from '../functions/api/reports'
+import { onRequestPatch } from '../functions/api/reports/[id]'
 import { questions } from '../src/content/questions'
 
 /* ---------- questionId 正規表現 ---------- */
@@ -319,6 +320,208 @@ describe('onRequestPost（報告API POST）', () => {
     const { db, calls } = mockDb()
     const res = await onRequestPost(makeCtx(postRequest(validBody), makeEnv(db)))
     expect(res.status).toBe(403)
+    expect(calls.length).toBe(0)
+  })
+})
+
+/* ---------- PATCH /api/reports/:id の検証分岐（ctx はモック） ---------- */
+
+describe('onRequestPatch（報告API PATCH）', () => {
+  beforeEach(() => {
+    buckets.clear()
+  })
+
+  function mockDb(changes = 1) {
+    const calls: { sql: string; values: unknown[] }[] = []
+    const db = {
+      prepare(sql: string) {
+        return {
+          bind(...values: unknown[]) {
+            return {
+              run: async () => {
+                calls.push({ sql, values })
+                return { meta: { changes } }
+              },
+            }
+          },
+        }
+      },
+    }
+    return { db: db as unknown as Env['DB'], calls }
+  }
+
+  let ipSeq = 0
+  function patchRequest(body: string, extraHeaders: Record<string, string> = {}): Request {
+    ipSeq += 1
+    // レート制限（1分30件）にかからないよう、テストごとに別IPを使う
+    return new Request('https://jouhou.branchead.com/api/reports/abc', {
+      method: 'PATCH',
+      headers: {
+        'content-type': 'application/json',
+        'CF-Connecting-IP': `10.1.0.${ipSeq}`,
+        Authorization: 'Bearer admin-secret',
+        ...extraHeaders,
+      },
+      body,
+    })
+  }
+
+  function makeCtx(request: Request, env: Env) {
+    return { request, env, params: { id: 'abc' } } as unknown as Parameters<typeof onRequestPatch>[0]
+  }
+
+  const baseEnv = { ADMIN_TOKEN: 'admin-secret' } as unknown as Env
+
+  it('Content-Length が上限を超える場合は body を読まず 413', async () => {
+    const { db, calls } = mockDb()
+    // body はわざと不正なJSONにする（読まれていれば 400 になるはずなので 413 なら読んでいない証拠）
+    const res = await onRequestPatch(
+      makeCtx(patchRequest('not-json{', { 'content-length': String(MAX_REPORT_BODY_BYTES + 1) }), { ...baseEnv, DB: db }),
+    )
+    expect(res.status).toBe(413)
+    expect(calls.length).toBe(0)
+  })
+
+  it('管理トークンが一致しなければ 401 で更新しない', async () => {
+    const { db, calls } = mockDb()
+    const req = patchRequest(JSON.stringify({ status: 'resolved' }), { Authorization: 'Bearer wrong' })
+    const res = await onRequestPatch(makeCtx(req, { ...baseEnv, DB: db }))
+    expect(res.status).toBe(401)
+    expect(calls.length).toBe(0)
+  })
+
+  it('ADMIN_TOKEN 未設定なら fail-closed で 401', async () => {
+    const { db, calls } = mockDb()
+    const res = await onRequestPatch(makeCtx(patchRequest(JSON.stringify({ status: 'resolved' })), { DB: db } as unknown as Env))
+    expect(res.status).toBe(401)
+    expect(calls.length).toBe(0)
+  })
+
+  it('status が不正なら 400 で更新しない', async () => {
+    const { db, calls } = mockDb()
+    const res = await onRequestPatch(makeCtx(patchRequest(JSON.stringify({ status: 'x' })), { ...baseEnv, DB: db }))
+    expect(res.status).toBe(400)
+    expect(calls.length).toBe(0)
+  })
+
+  it('正常系: 200 で status を更新する', async () => {
+    const { db, calls } = mockDb(1)
+    const res = await onRequestPatch(
+      makeCtx(patchRequest(JSON.stringify({ status: 'resolved' })), { ...baseEnv, DB: db }),
+    )
+    expect(res.status).toBe(200)
+    expect(calls.length).toBe(1)
+    expect(calls[0].values).toEqual(['resolved', 'abc'])
+  })
+
+  it('対象が存在しない場合は 404', async () => {
+    const { db } = mockDb(0)
+    const res = await onRequestPatch(
+      makeCtx(patchRequest(JSON.stringify({ status: 'open' })), { ...baseEnv, DB: db }),
+    )
+    expect(res.status).toBe(404)
+  })
+})
+
+/* ---------- body 読込の上限（Content-Length が無い/実際と異なる場合の回帰テスト） ---------- */
+
+describe('readJsonBody による上限つき body 読込（POST/PATCH 共通）', () => {
+  beforeEach(() => {
+    buckets.clear()
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  let ipSeq = 0
+  function streamRequest(url: string, method: string, bodyText: string, extraHeaders: Record<string, string> = {}): Request {
+    ipSeq += 1
+    // ストリーム body にすると content-length ヘッダが付かない（チャンク転送相当）
+    const bytes = new TextEncoder().encode(bodyText)
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bytes)
+        controller.close()
+      },
+    })
+    return new Request(url, {
+      method,
+      headers: { 'content-type': 'application/json', 'CF-Connecting-IP': `10.9.0.${ipSeq}`, ...extraHeaders },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit)
+  }
+
+  function mockDb() {
+    const calls: { sql: string; values: unknown[] }[] = []
+    const db = {
+      prepare(sql: string) {
+        return {
+          bind(...values: unknown[]) {
+            return {
+              run: async () => {
+                calls.push({ sql, values })
+                return { meta: { changes: 1 } }
+              },
+            }
+          },
+        }
+      },
+    }
+    return { db: db as unknown as Env['DB'], calls }
+  }
+
+  const postEnv = (db: Env['DB']) =>
+    ({ DB: db, HCAPTCHA_SECRET: 'secret', HCAPTCHA_HOSTNAME: 'jouhou.branchead.com' }) as unknown as Env
+  const patchEnv = (db: Env['DB']) => ({ DB: db, ADMIN_TOKEN: 'admin-secret' }) as unknown as Env
+
+  it('POST: content-length 無しで上限超の body は 413（保存しない）', async () => {
+    const { db, calls } = mockDb()
+    const big = 'x'.repeat(MAX_REPORT_BODY_BYTES + 1)
+    const req = streamRequest('https://jouhou.branchead.com/api/reports', 'POST', big)
+    const res = await onRequestPost({ request: req, env: postEnv(db) } as unknown as Parameters<typeof onRequestPost>[0])
+    expect(res.status).toBe(413)
+    expect(calls.length).toBe(0)
+  })
+
+  it('POST: content-length 無しでも上限以内の正常 JSON は従来どおり処理される（不正IDで 400）', async () => {
+    const { db, calls } = mockDb()
+    const body = JSON.stringify({ questionId: 'bad-id', category: 'typo', message: 'm', captchaToken: 't' })
+    const req = streamRequest('https://jouhou.branchead.com/api/reports', 'POST', body)
+    const res = await onRequestPost({ request: req, env: postEnv(db) } as unknown as Parameters<typeof onRequestPost>[0])
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { error: string }).error).toBe('問題IDが正しくありません。')
+    expect(calls.length).toBe(0)
+  })
+
+  it('PATCH: content-length が実際より小さくても上限超の body は 413（更新しない）', async () => {
+    const { db, calls } = mockDb()
+    const big = 'y'.repeat(MAX_REPORT_BODY_BYTES + 1)
+    const req = streamRequest('https://jouhou.branchead.com/api/reports/abc', 'PATCH', big, {
+      'content-length': '10',
+      Authorization: 'Bearer admin-secret',
+    })
+    const res = await onRequestPatch({
+      request: req,
+      env: patchEnv(db),
+      params: { id: 'abc' },
+    } as unknown as Parameters<typeof onRequestPatch>[0])
+    expect(res.status).toBe(413)
+    expect(calls.length).toBe(0)
+  })
+
+  it('PATCH: 上限以内の非 JSON body は従来どおり 400', async () => {
+    const { db, calls } = mockDb()
+    const req = streamRequest('https://jouhou.branchead.com/api/reports/abc', 'PATCH', 'not-json{', {
+      Authorization: 'Bearer admin-secret',
+    })
+    const res = await onRequestPatch({
+      request: req,
+      env: patchEnv(db),
+      params: { id: 'abc' },
+    } as unknown as Parameters<typeof onRequestPatch>[0])
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { error: string }).error).toBe('リクエストの形式が正しくありません。')
     expect(calls.length).toBe(0)
   })
 })

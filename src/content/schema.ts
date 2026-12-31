@@ -43,6 +43,35 @@ export const misconceptionTagSchema = z.object({
   labIds: z.array(z.string().min(1)).min(1),
 })
 
+/** 対策記事（/articles）の1本分。関連IDは実在するものだけを指す（テストで検証） */
+export const articleLinkSchema = z.object({
+  label: z.string().min(1),
+  /** サイト内リンク（/labs/:id など）。先頭は必ず / */
+  to: z.string().regex(/^\/[^\s]*$/, '内部リンクは / で始まるパスにしてください'),
+})
+
+export const articleSectionSchema = z.object({
+  heading: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).min(1),
+  /** セクション末尾に出す内部リンク（実験・演習・用語などへの誘導） */
+  links: z.array(articleLinkSchema).optional(),
+})
+
+export const articleSchema = z.object({
+  /** URL の :slug。kebab-case */
+  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug は kebab-case で書いてください'),
+  /** 検索意図を含むタイトル（usePageTitle と h1 に使う） */
+  title: z.string().min(1),
+  /** meta description 用の概要（120字前後） */
+  description: z.string().min(1),
+  /** 公開日（YYYY-MM-DD） */
+  publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  sections: z.array(articleSectionSchema).min(1),
+  relatedLabIds: z.array(z.string().min(1)),
+  relatedQuestionIds: z.array(z.string().min(1)),
+  relatedTermIds: z.array(z.string().min(1)),
+})
+
 export const dnclProgramSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -53,10 +82,14 @@ export const dnclProgramSchema = z.object({
 
 export type Term = z.infer<typeof termSchema>
 export type Question = z.infer<typeof questionSchema>
+export type Article = z.infer<typeof articleSchema>
+export type ArticleSection = z.infer<typeof articleSectionSchema>
+export type ArticleLink = z.infer<typeof articleLinkSchema>
 export type DnclProgram = z.infer<typeof dnclProgramSchema>
 export type MisconceptionTag = z.infer<typeof misconceptionTagSchema>
 
 export const termsSchema = z.array(termSchema)
 export const questionsSchema = z.array(questionSchema)
+export const articlesSchema = z.array(articleSchema)
 export const dnclProgramsSchema = z.array(dnclProgramSchema)
 export const misconceptionTagsSchema = z.array(misconceptionTagSchema)

@@ -4,6 +4,25 @@
   display: flex;
 }
 
+/* スキップリンク: 通常は視覚的に隠し、フォーカス時だけ左上に表示する */
+.skipLink {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 40;
+  padding: 8px 12px;
+  background: var(--color-label);
+  color: var(--color-bg);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  font-size: var(--text-caption);
+  transform: translateY(-300%);
+}
+
+.skipLink:focus-visible {
+  transform: none;
+}
+
 /* --- サイドバー（768px以上） --- */
 .sidebar {
   display: none;

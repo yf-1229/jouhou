@@ -1,0 +1,26 @@
+/* コードブロック（Issue #43）: 等幅・改行とインデントを保持する pre 相当 */
+.codeBlock {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.codeBlock code {
+  font-family: var(--font-mono);
+  white-space: pre;
+}
+
+/* インラインコード（Issue #43）: code 相当で本文と区別する */
+.inlineCode {
+  padding: 1px 5px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}

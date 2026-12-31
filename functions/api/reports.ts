@@ -11,6 +11,7 @@ import {
   isCategory,
   json,
   rateLimit,
+  readJsonBody,
   tooMany,
   verifyCaptcha,
   type Env,
@@ -22,7 +23,7 @@ type Ctx = { request: Request; env: Env }
 /** 保存する問題IDの形式（q-<分野>-<番号>。テストからも参照できるよう export） */
 export const QUESTION_ID_PATTERN = /^q-(soc|net|pro|dat)-\d{1,3}$/
 
-/** POST の body 上限（16kB目安。超過時は body を読まずに 413 で弾く） */
+/** POST/PATCH の body 上限（16kB目安。超過時は 413 で弾く） */
 export const MAX_REPORT_BODY_BYTES = 16 * 1024
 
 export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
@@ -40,12 +41,10 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const secret = ctx.env.HCAPTCHA_SECRET
   if (!secret) return json({ error: 'サーバー側の設定が完了していません（hCaptchaシークレット）。' }, 500)
 
-  let body: unknown
-  try {
-    body = await ctx.request.json()
-  } catch {
-    return json({ error: 'リクエストの形式が正しくありません。' }, 400)
-  }
+  // 上限つきで body を読み、超過時は 413、JSON パース失敗時は 400（従来どおり）
+  const parsed = await readJsonBody(ctx.request, MAX_REPORT_BODY_BYTES)
+  if (!parsed.ok) return parsed.res
+  const body = parsed.body
   const { questionId, category, message, captchaToken } = (body ?? {}) as {
     questionId?: unknown
     category?: unknown

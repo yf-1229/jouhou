@@ -25,6 +25,9 @@ const sideCls = ({ isActive }: { isActive: boolean }) =>
 export function AppLayout() {
   return (
     <div className={styles.app}>
+      <a href="#content" className={styles.skipLink}>
+        本文へスキップ
+      </a>
       <nav className={styles.sidebar} aria-label="サイトナビゲーション">
         <NavLink to="/" className={styles.brand}>
           jouhou
@@ -74,12 +77,15 @@ export function AppLayout() {
       </nav>
 
       <div className={styles.main}>
-        <main className={styles.content} id="content">
+        <main className={styles.content} id="content" tabIndex={-1}>
           <Outlet />
         </main>
         <footer className={styles.footer}>
           <p>
             運営: <a href="https://branchead.com" target="_blank" rel="noopener noreferrer">branchead</a>
+          </p>
+          <p>
+            <NavLink to="/articles">対策記事</NavLink>
           </p>
           <p>本サイトは非公式の学習サイトです。大学入試センターとは関係ありません。</p>
         </footer>

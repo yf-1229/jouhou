@@ -5,13 +5,13 @@ import QuestionFigure, { QUESTION_FIGURE_IDS } from '../src/figures'
 import { THREE_FIGURE_IDS } from '../src/figures/figure3d'
 
 /**
- * 全72本の図解をSSRで描画するスモークテスト。
+ * 全82本の図解をSSRで描画するスモークテスト。
  * - 参照エラーやフック順序の破壊を早期に検出する
  * - SVG内にHTML（div/table/button/p/span/Calc）が入っていないことを確認する
  */
 describe('question figures', () => {
-  it('全72本がSSRで例外なく描画される', () => {
-    expect(QUESTION_FIGURE_IDS.length).toBe(72)
+  it('全82本がSSRで例外なく描画される', () => {
+    expect(QUESTION_FIGURE_IDS.length).toBe(82)
     for (const id of QUESTION_FIGURE_IDS) {
       const html = renderToStaticMarkup(createElement(QuestionFigure, { id }))
       expect(html.length, `${id} が空`).toBeGreaterThan(0)

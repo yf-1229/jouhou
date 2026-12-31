@@ -10,6 +10,8 @@ import QuizQuestionPage from './pages/QuizQuestionPage'
 import LabsPage from './pages/LabsPage'
 import TermsPage from './pages/TermsPage'
 import TermDetailPage from './pages/TermDetailPage'
+import ArticlesPage from './pages/ArticlesPage'
+import ArticleDetailPage from './pages/ArticleDetailPage'
 import RecordsPage from './pages/RecordsPage'
 import SettingsPage from './pages/SettingsPage'
 import AdminPage from './pages/AdminPage'
@@ -39,6 +41,8 @@ export default function App() {
           <Route path="/labs/:labId" element={<LabDetailPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/terms/:termId" element={<TermDetailPage />} />
+          <Route path="/articles" element={<ArticlesPage />} />
+          <Route path="/articles/:slug" element={<ArticleDetailPage />} />
           <Route path="/records" element={<RecordsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           {import.meta.env.DEV && <Route path="/dev/figures" element={<DevFiguresPage />} />}
