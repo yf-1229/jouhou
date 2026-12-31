@@ -131,3 +131,8 @@
 - **機能概要**: コード監査（localStorage のキーと送信有無、報告API（functions/api/reports）の送信項目とD1保存・hCaptcha検証、管理者認証（Bearer ADMIN_TOKEN のみで一般ユーザーのログインなし）、AdSense手動枠の読込条件とフォールバック、アクセス解析の有無、外部スクリプト・フォント・CSP、Capacitorアプリ版の権限と報告無効化）の結果に基づき、`/privacy` にプライバシーポリシーページを新設した（制定日・最終改定日 2026-12-31。取得する情報/利用目的/第三者提供・外部送信/広告/Cookie・localStorage/アクセス解析/保持期間・削除/未成年への配慮/改定/お問い合わせの構成。既存トークン・角丸スケール 8/6/4px のみ使用）。サイト共通フッター（AppLayout）に「プライバシーポリシー」リンクを1つ追加し、`scripts/generate-sitemap.ts` に `/privacy` を追加して `public/sitemap.xml` を再生成（202件）。テストは `tests/privacy.test.ts` に新設（ルート描画・フッター導線・sitemap包含）し、`tests/pages.test.ts` と `tests/seo.test.ts` の期待パスに `/privacy` を追随した。robots.txt は `/` 全許可で /admin・/dev/ のみ Disallow のため変更不要。
 - **利用理由への効果**: アプリストア申請や広告（AdSense）審査で必須となるプライバシーポリシーURLがサイト内に整備され、利用者もデータの扱いを確認できるようになる。
 - **互換性**: 既存URL・localStorage 形式（`jouhou.store.v1` schemaVersion 1）・報告API・問題/実験IDは不変。新規依存なし。
+## 2026-12-31 — 敵対的セキュリティテストの追加と堅牢化（tests/adversarial-security.test.ts。脆弱性の詳細は非公開のため記載しない）
+## 2026-12-31 — 敵対的セキュリティテスト第2パス（tests/adversarial-security.test.ts に19件追加し計59件。脆弱性の詳細は非公開のため記載しない）
+- **重点確認の観点**: レート制限（IPヘッダ欠落時フォールバック、退避時の自己リセット不可、管理系/公開系のバケツ分離、メモリ上限）、CAPTCHA（検証先のエラー/例外/不正JSON時のfail-closed、hostname検証、トークン再送時の毎回検証）、全エラー経路のヘッダと入力反射、管理GETの有界性（LIMIT 200・単一クエリ）とPATCHの404/書き込み回数、報告POSTの連投・16KB境界・偽content-length・Unicode/サロゲート、_headers/_routesの適用範囲、クライアント保存データ（破損・巨大・例外環境）。
+- **結果**: 重大な問題は検出されず。軽微な堅牢性の問題1件を発見し最小修正（`loadFromStorage` と `defaultStorage` で storage アクセス例外を fallback に吸収。互換性に影響なし）＋回帰テストを追加済み。
+- **互換性**: 既存API・localStorage形式は不変。
