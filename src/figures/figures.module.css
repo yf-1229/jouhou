@@ -1053,3 +1053,33 @@ button.cell:active {
   color: var(--color-label);
   font-variant-numeric: tabular-nums;
 }
+
+.threeControls {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.threeLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-secondary-label);
+}
+
+.threeLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.threeSwatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border);
+}

@@ -7,9 +7,10 @@
  * - WebGL が使えない環境では通常の図解（SVG）に戻れる
  */
 import { useEffect, useRef, useState, type FC, type ReactNode } from 'react'
-import { Canvas, FigureFrame } from './parts'
+import { Btn, Canvas, FigureFrame } from './parts'
 import { useReducedMotion } from '@/lib/motion'
 import styles from './figures.module.css'
+import ui from '@/styles/ui.module.css'
 
 type ThreeModule = typeof import('three')
 
@@ -35,12 +36,28 @@ const Figure3D: FC<{
   label: string
   scene: ThreeScene
   note?: ReactNode
-}> = ({ title, label, scene, note }) => {
+  /** 色分けの凡例（スウォッチ＋説明文を常設表示する） */
+  legend?: { color: string; label: string }[]
+}> = ({ title, label, scene, note, legend }) => {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const readRef = useRef<HTMLSpanElement>(null)
+  const liveRef = useRef<HTMLSpanElement>(null)
+  const pausedRef = useRef(false)
+  const controlsRef = useRef<{ stop: () => void; start: () => void; syncLive: () => void } | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [paused, setPaused] = useState(false)
   const reduced = useReducedMotion()
+
+  // 一時停止/再生（reduced-motion時の静止画表示には影響しない）
+  const togglePause = () => {
+    const next = !pausedRef.current
+    pausedRef.current = next
+    setPaused(next)
+    if (next) controlsRef.current?.stop()
+    else controlsRef.current?.start()
+    controlsRef.current?.syncLive()
+  }
 
   useEffect(() => {
     const stage = stageRef.current
@@ -49,6 +66,8 @@ const Figure3D: FC<{
 
     let disposed = false
     let cleanup: (() => void) | void
+    pausedRef.current = false
+    setPaused(false)
 
     const run = async () => {
       let THREE: ThreeModule
@@ -81,18 +100,28 @@ const Figure3D: FC<{
         const observer = new ResizeObserver(resize)
         observer.observe(stage)
 
-        const syncReadout = () => {
+        // 視覚表示は毎フレーム更新。読み上げ用(aria-live)は約1秒間隔に抑える
+        let lastLiveAt = -Infinity
+        const syncReadout = (forceLive = false) => {
           if (!handle.readout) return
           const text = handle.readout()
           const el = readRef.current
           if (el && el.textContent !== text) el.textContent = text
+          const live = liveRef.current
+          const now = performance.now()
+          if (live && (forceLive || now - lastLiveAt >= 1000)) {
+            if (live.textContent !== text) live.textContent = text
+            lastLiveAt = now
+          }
         }
 
         if (reduced) {
+          controlsRef.current = null
           handle.update(0)
-          syncReadout()
+          syncReadout(true)
           renderer.render(threeScene, camera)
           cleanup = () => {
+            controlsRef.current = null
             observer.disconnect()
             handle.dispose()
             renderer.dispose()
@@ -119,8 +148,8 @@ const Figure3D: FC<{
             }
           }
           const startLoop = () => {
-            // 「画面内 かつ タブ表示中」のときだけ再開する
-            if (!running && !disposed && onScreen && !hidden) {
+            // 「画面内 かつ タブ表示中 かつ 一時停止中でない」ときだけ再開する
+            if (!running && !disposed && onScreen && !hidden && !pausedRef.current) {
               running = true
               // 停止していた時間を差し引き、再開時に t が飛ばないようにする
               base += performance.now() - pausedAt
@@ -143,9 +172,11 @@ const Figure3D: FC<{
             else startLoop()
           }
           document.addEventListener('visibilitychange', onVisibility)
+          controlsRef.current = { stop, start: startLoop, syncLive: () => syncReadout(true) }
           startLoop()
           cleanup = () => {
             stop()
+            controlsRef.current = null
             visibility.disconnect()
             document.removeEventListener('visibilitychange', onVisibility)
             observer.disconnect()
@@ -187,10 +218,35 @@ const Figure3D: FC<{
           )}
         </div>
       </Canvas>
+      {!reduced && state === 'ready' && (
+        <div className={styles.threeControls}>
+          <Btn
+            small
+            on={paused}
+            ariaPressed={paused}
+            ariaLabel={paused ? '3Dアニメーションを再生する' : '3Dアニメーションを一時停止する'}
+            onClick={togglePause}
+          >
+            {paused ? '再生する' : '一時停止する'}
+          </Btn>
+        </div>
+      )}
       <p className={styles.threeRead}>
         <span ref={readRef} className={styles.threeReadVal} />
+        {/* 読み上げ専用のaria-live領域。視覚表示とは別に約1秒間隔で更新し、読み上げ洪水を防ぐ */}
+        <span ref={liveRef} className={ui.srOnly} role="status" aria-live="polite" aria-atomic="true" />
         {note}
       </p>
+      {legend && (
+        <p className={styles.threeLegend}>
+          {legend.map((item) => (
+            <span key={item.label} className={styles.threeLegendItem}>
+              <span className={styles.threeSwatch} style={{ background: item.color }} aria-hidden="true" />
+              {item.label}
+            </span>
+          ))}
+        </p>
+      )}
     </FigureFrame>
   )
 }
@@ -280,12 +336,12 @@ const scene256: ThreeScene = ({ THREE, scene, camera }) => {
       camera.lookAt(0, 0, 0)
     },
     readout: () =>
-      `${value}（2進 ${
+      `256通りのうち ${value + 1} 番目（値 ${value}、2進 ${
         value
           .toString(2)
           .padStart(8, '0')
           .replace(/(.{4})/, '$1 ')
-      }）／256通りめ`,
+      }）`,
     dispose: () => {
       geometry.dispose()
       material.dispose()
@@ -496,6 +552,11 @@ export const THREE_FIGURES: Record<string, FC> = {
       label="8ビットのカウンタが0から255まで数え上げる様子。16×16＝256個のキューブが、対応する状態の数だけ光っていく"
       scene={scene256}
       note="1個のキューブが1通り。8ビットで0〜255の256通りになる。"
+      legend={[
+        { color: '#dadde3', label: 'まだ数えていないキューブ' },
+        { color: '#007aff', label: '数え済み（ビットが1）のキューブ' },
+        { color: '#ff9500', label: 'いまの値のキューブ' },
+      ]}
     />
   ),
   'q-net-11': () => (
@@ -504,6 +565,14 @@ export const THREE_FIGURES: Record<string, FC> = {
       label="送信側から4つのパケットが2つの経路に分かれて送られ、到着順が前後しても受信側で番号順に組み直される"
       scene={scenePackets}
       note="経路ごとに速さが違うため到着順は前後する。失われたパケットだけを再送すればよい。"
+      legend={[
+        { color: '#007aff', label: 'パケット1' },
+        { color: '#34c759', label: 'パケット2' },
+        { color: '#ff9500', label: 'パケット3' },
+        { color: '#ff3b30', label: 'パケット4' },
+        { color: '#8e8e93', label: '中継ルータ' },
+        { color: '#1c1c1e', label: '受信側' },
+      ]}
     />
   ),
   'q-soc-18': () => (
@@ -512,6 +581,11 @@ export const THREE_FIGURES: Record<string, FC> = {
       label="左が画像の画素の並び。右の大きな1画素を奥に引き離すと、赤・緑・青の3層に分解される"
       scene={sceneRgbLayers}
       note="1920×1080画素なら 1920 × 1080 × 3バイト ≒ 6MB。"
+      legend={[
+        { color: '#ff3b30', label: 'R（赤）の層' },
+        { color: '#34c759', label: 'G（緑）の層' },
+        { color: '#007aff', label: 'B（青）の層' },
+      ]}
     />
   ),
 }

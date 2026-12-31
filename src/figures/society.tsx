@@ -704,16 +704,19 @@ export function SocFig13() {
 export function SocFig14() {
   const [bits, setBits] = useState(2)
   const levels = 2 ** bits
-  const step = 82 / Math.max(1, levels - 1)
+  // 元波 y = 112 − 44·sin(2π(x−16)/168)（振幅44、範囲68〜156）に合わせて正規化する
+  const CY = 112
+  const AMP = 44
+  const step = (2 * AMP) / Math.max(1, levels - 1)
   const stair = Array.from({ length: levels }, (_, i) => i)
-  // 元波 y = 112 − 44·sin(2π(x−16)/168) を quantized = round(raw·(levels−1))/(levels−1) で階段化
-  const waveY = (x: number) => 112 - 44 * Math.sin((2 * Math.PI * (x - 16)) / 168)
+  const waveY = (x: number) => CY - AMP * Math.sin((2 * Math.PI * (x - 16)) / 168)
   const N = 48
   const qPts = Array.from({ length: N + 1 }, (_, i) => {
     const x = 16 + (i * 288) / N
-    const raw = (112 - waveY(x)) / 82
-    const q = Math.round(raw * Math.max(1, levels - 1)) / Math.max(1, levels - 1)
-    return { x, y: 112 - q * 82 }
+    // raw を波の振幅で正規化（−0.5〜0.5）。段 k は 0..levels−1 にクランプする
+    const raw = (CY - waveY(x)) / (2 * AMP)
+    const k = Math.min(levels - 1, Math.max(0, Math.round((raw + 0.5) * Math.max(1, levels - 1))))
+    return { x, y: CY + AMP - k * step }
   })
   const qPath = qPts.reduce(
     (acc, p, i) => (i === 0 ? `M ${p.x.toFixed(2)} ${p.y.toFixed(2)}` : `${acc} L ${p.x.toFixed(2)} ${qPts[i - 1]!.y.toFixed(2)} L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`),
@@ -726,13 +729,13 @@ export function SocFig14() {
     >
       <Slider label="量子化ビット数 [bit]" value={bits} min={1} max={5} step={1} onChange={setBits} fmt={(v) => `${v} bit（${2 ** v}段階）`} />
       <View label={`量子化ビット数${bits}ビットで音量の段階を表す様子`}>
-        <svg viewBox="0 0 320 136" className={styles.svg}>
+        <svg viewBox="0 0 320 168" className={styles.svg}>
           <path d="M 16 112 Q 60 24 100 112 T 184 112 T 268 112 L 304 112" stroke={MUTED} strokeWidth={1.5} fill="none" strokeDasharray="4 3" />
           {stair.map((i) => (
-            <line key={i} x1={16} y1={112 - i * step} x2={304} y2={112 - i * step} stroke={BORDER} strokeDasharray="2 4" opacity={0.4} />
+            <line key={i} x1={16} y1={CY + AMP - i * step} x2={304} y2={CY + AMP - i * step} stroke={BORDER} strokeDasharray="2 4" opacity={0.4} />
           ))}
           <path d={qPath} stroke={ACCENT} strokeWidth={2} fill="none" />
-          <text x={160} y={130} fontSize={11} textAnchor="middle" fill={MUTED}>
+          <text x={160} y={164} fontSize={11} textAnchor="middle" fill={MUTED}>
             {levels}段階の音量を表せる（1標本あたり {bits} ビット）
           </text>
         </svg>
