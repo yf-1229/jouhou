@@ -61,7 +61,7 @@ npx wrangler pages dev dist                                    # Functions + 静
 - `public/_routes.json` により Functions の起動範囲を `/api/*` に限定している（静的ページのリクエストでFunctionsを消費しない）
 - 管理者ページは `/admin` をURL直打ちで開き、`ADMIN_TOKEN` と一致するトークンを入力すると報告一覧を取得・更新できる。トークン値は端末の sessionStorage に保存する（タブを閉じると消える。報告データ自体はD1のみ）
 
-### Cloudflare Pages のビルド設定（重要: 出力ディレクトリは必ず `dist`）
+### Cloudflare Pages のビルド設定（重要: Build command は必ず `npm run build`、出力ディレクトリは必ず `dist`）
 
 Cloudflare Pages プロジェクトのダッシュボードのビルド設定（**設定 → ビルド設定（Build configuration）**。メニュー名はダッシュボードの UI 変更で表記が揺れることがあるので、「ビルド」「Build configuration」などのキーワードで探す）は次の値にする（ビルド設定はリポジトリ内のファイルではなくダッシュボード側が正規の管理場所。詳細は後述の wrangler.toml の注意を参照）。
 
@@ -74,6 +74,8 @@ Cloudflare Pages プロジェクトのダッシュボードのビルド設定（
 
 - ソースの `index.html` は `<script type="module" src="/src/main.tsx">` を参照しており、配信された `.tsx` は未知の MIME タイプ（`application/octet-stream`）+ `X-Content-Type-Options: nosniff` のためモジュールとして実行できず、コンソールに `main.tsx:1 Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "application/octet-stream"` が出る
 - ルート直下には `manifest.json` が無い（`public/manifest.json` にある）ため、SPA フォールバックで `index.html`（HTML）が返り、コンソールに `Manifest: Line: 1, column: 1, Syntax error` が出る
+
+**Build command を未設定（空欄）のままにするとビルド自体がスキップされ、`dist` が生成されない。** 出力ディレクトリが正しく `dist` に設定されていても、この設定ミスだけでデプロイが失敗する。症状は Pages のビルドログで `No build command specified. Skipping build step.` の直後に `Error: Output directory dist not found` が出る、というもの（2026-12-28 の本番障害事例）。対処は **Build command に `npm run build` を設定する**こと。**出力ディレクトリを `dist` に直すだけでは直らない**（ビルドコマンドが無いため dist が生成されず、同じエラーになる）。この誤りはダッシュボード側の設定のみで起きるため、リポジトリ側の `npm run check:dist` では直接検出できない。ただし CI（`.github/workflows/deploy-pages.yml` の `verify-cloudflare-dist` ジョブ）で `npm run build && npm run check:dist` を実行しており、リポジトリが Cloudflare Pages 用（base=/）の正しい dist を生成できることは push のたびに検証される。
 
 **デプロイ後の確認方法**（ブラウザの開発者ツール、または curl でも可。確認の要点はステータスコードではなく「返ってくる中身が生ソースでないこと」）:
 
